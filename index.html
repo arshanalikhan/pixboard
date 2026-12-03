@@ -4,301 +4,452 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pixboard | Free Online Design Editor</title>
-  <meta name="description" content="Pixboard is a free, open source design editor that runs in your browser. Make social posts, posters, slides and more.">
+  <meta name="description" content="Pixboard is a free, open source design editor that runs in your browser. Make social posts, presentations, posters, videos and more.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Poppins:wght@400;600;800&family=Montserrat:wght@400;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=Lobster&family=Pacifico&family=Roboto+Mono:wght@400;700&family=Oswald:wght@400;700&family=Dancing+Script:wght@400;700&family=Merriweather:wght@400;700&family=Raleway:wght@400;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <img src="favicon.svg" alt="" width="28" height="28">
-      <span>Pixboard</span>
-    </div>
-    <input id="designName" class="design-name" value="Untitled design" aria-label="Design name">
-    <div class="topbar-group">
-      <button class="btn ghost" id="btnNew" title="New design">New</button>
-      <button class="btn ghost" id="btnOpen" title="Open a .pixboard.json project">Open</button>
-      <button class="btn ghost" id="btnSave" title="Download project file">Save</button>
-      <input type="file" id="openFile" accept=".json,application/json" hidden>
-    </div>
-    <div class="topbar-group">
-      <button class="icon-btn" id="btnUndo" title="Undo (Ctrl+Z)">
-        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-      </button>
-      <button class="icon-btn" id="btnRedo" title="Redo (Ctrl+Y)">
-        <svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
-      </button>
-    </div>
-    <div class="topbar-group">
-      <select id="sizePreset" class="select" title="Design size">
-        <option value="1080x1080">Square post (1080 x 1080)</option>
-        <option value="1080x1350">Portrait post (1080 x 1350)</option>
-        <option value="1080x1920">Story (1080 x 1920)</option>
-        <option value="1280x720">Thumbnail (1280 x 720)</option>
-        <option value="1920x1080">Presentation (1920 x 1080)</option>
-        <option value="1200x628">Link banner (1200 x 628)</option>
-        <option value="1500x500">Header banner (1500 x 500)</option>
-        <option value="1240x1754">A4 poster (1240 x 1754)</option>
-        <option value="1050x600">Business card (1050 x 600)</option>
-        <option value="custom">Custom size...</option>
-      </select>
-    </div>
+
+<!-- ======================= HOME ======================= -->
+<div id="home" class="home" hidden>
+  <header class="home-top">
+    <a class="brand" href="#/" aria-label="Pixboard home"><img src="favicon.svg" alt="" width="30" height="30"><span>Pixboard</span></a>
     <div class="spacer"></div>
-    <div class="dropdown">
-      <button class="btn primary" id="btnDownload">Download</button>
-      <div class="dropdown-menu" id="downloadMenu">
-        <label class="field">File type
-          <select id="exportType" class="select">
-            <option value="png">PNG (image)</option>
-            <option value="jpeg">JPG (smaller image)</option>
-            <option value="pdf">PDF (all pages)</option>
-            <option value="svg">SVG (vector)</option>
-          </select>
-        </label>
-        <label class="field">Quality
-          <select id="exportScale" class="select">
-            <option value="1">1x</option>
-            <option value="2" selected>2x (sharper)</option>
-            <option value="3">3x</option>
-          </select>
-        </label>
-        <label class="check"><input type="checkbox" id="exportAll"> All pages (PNG/JPG as separate files)</label>
-        <label class="check"><input type="checkbox" id="exportTransparent"> Transparent background (PNG)</label>
-        <button class="btn primary full" id="btnDoExport">Download</button>
+    <button class="btn ghost" id="homeImport" title="Open a .pixboard.json project file"><span data-icon="folder-open"></span><span class="lbl">Open file</span></button>
+    <button class="btn primary" id="homeCreate"><span data-icon="plus"></span>Create a design</button>
+  </header>
+  <main class="home-main">
+    <section class="hero">
+      <h1>What will you design today?</h1>
+      <label class="home-search"><span data-icon="search"></span><input id="homeSearch" type="search" placeholder="Search your designs and templates" autocomplete="off"></label>
+      <div class="type-strip" id="typeStrip"></div>
+    </section>
+    <section class="home-section">
+      <div class="section-head">
+        <h2 id="recentTitle">Recent designs</h2>
+        <div class="seg" id="recentFilter"><button class="on" data-f="all">All</button><button data-f="starred">Starred</button><button data-f="trash">Trash</button></div>
+        <div class="spacer"></div>
+        <button class="btn ghost small" id="emptyTrash" hidden><span data-icon="trash-2"></span>Empty trash</button>
+      </div>
+      <p class="muted small" id="trashNote" hidden>Designs in the trash are deleted for good after 30 days. Restore one to keep editing it.</p>
+      <div class="design-grid" id="designGrid"></div>
+    </section>
+    <section class="home-section">
+      <div class="section-head"><h2>Templates</h2><span class="muted" id="tplCount"></span></div>
+      <div class="chip-row" id="homeTplCats"></div>
+      <div class="tpl-grid" id="homeTplGrid"></div>
+    </section>
+    <footer class="home-foot muted small">Pixboard is free and open source. Your designs are saved in this browser only. Save a project file to move them to another device.</footer>
+  </main>
+</div>
+
+<!-- ======================= EDITOR ======================= -->
+<div id="editor" class="editor" hidden>
+  <header class="topbar">
+    <button class="top-btn" id="btnHome" title="Home"><span data-icon="home"></span><span class="lbl">Home</span></button>
+    <div class="menu-wrap">
+      <button class="top-btn" id="btnFile">File</button>
+      <div class="menu" id="fileMenu" hidden>
+        <div class="menu-head"><strong id="fileMenuName">Untitled design</strong><span class="muted" id="fileMenuSize"></span></div>
+        <button data-cmd="new"><span data-icon="plus"></span>Create new design</button>
+        <button data-cmd="copy"><span data-icon="copy-plus"></span>Make a copy</button>
+        <button data-cmd="upload"><span data-icon="upload"></span>Upload files</button>
+        <hr>
+        <button data-cmd="rulers"><span data-icon="ruler"></span>Show rulers and guides<kbd>Shift+R</kbd></button>
+        <button data-cmd="guides"><span data-icon="columns-3"></span>Add guides...</button>
+        <button data-cmd="clearGuides"><span data-icon="eraser"></span>Clear guides</button>
+        <button data-cmd="margins"><span data-icon="square-dashed"></span>Show margins</button>
+        <button data-cmd="bleed"><span data-icon="scan"></span>Show print bleed</button>
+        <hr>
+        <button data-cmd="find"><span data-icon="replace"></span>Find and replace text<kbd>Ctrl+F</kbd></button>
+        <button data-cmd="save"><span data-icon="save"></span>Save project file<kbd>Ctrl+S</kbd></button>
+        <button data-cmd="open"><span data-icon="folder-open"></span>Open project file</button>
+        <button data-cmd="download"><span data-icon="download"></span>Download</button>
+        <hr>
+        <button data-cmd="shortcuts"><span data-icon="keyboard"></span>Keyboard shortcuts<kbd>?</kbd></button>
+        <button data-cmd="delete" class="danger"><span data-icon="trash-2"></span>Move to trash</button>
       </div>
     </div>
+    <button class="top-btn" id="btnResize"><span data-icon="maximize"></span><span class="lbl">Resize</span></button>
+    <span class="top-sep"></span>
+    <button class="top-btn icon" id="btnUndo" title="Undo (Ctrl+Z)"><span data-icon="undo-2"></span></button>
+    <button class="top-btn icon" id="btnRedo" title="Redo (Ctrl+Y)"><span data-icon="redo-2"></span></button>
+    <span class="save-status" id="saveStatus" title="All changes saved"><span data-icon="cloud-check"></span></span>
+    <div class="spacer"></div>
+    <input id="designName" class="design-name" value="Untitled design" aria-label="Design name" spellcheck="false">
+    <button class="top-btn" id="btnPresent" title="Present (Ctrl+Alt+P)"><span data-icon="play"></span><span class="lbl">Present</span></button>
+    <button class="top-btn solid" id="btnShare"><span data-icon="share-2"></span><span class="lbl">Share</span></button>
+    <button class="top-btn primary" id="btnDownload"><span data-icon="download"></span><span class="lbl">Download</span></button>
   </header>
 
   <div class="app">
     <nav class="rail" aria-label="Tools">
-      <button class="rail-btn active" data-panel="templates">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-        <span>Templates</span>
-      </button>
-      <button class="rail-btn" data-panel="text">
-        <svg viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
-        <span>Text</span>
-      </button>
-      <button class="rail-btn" data-panel="elements">
-        <svg viewBox="0 0 24 24"><circle cx="7.5" cy="7.5" r="4"/><rect x="13" y="13" width="8" height="8" rx="1"/><path d="m17 3 4 7h-8z"/></svg>
-        <span>Elements</span>
-      </button>
-      <button class="rail-btn" data-panel="uploads">
-        <svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-        <span>Uploads</span>
-      </button>
-      <button class="rail-btn" data-panel="background">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 15 5-5 4 4 3-3 6 6"/></svg>
-        <span>Background</span>
-      </button>
-      <button class="rail-btn" data-panel="layers">
-        <svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>
-        <span>Layers</span>
-      </button>
+      <button class="rail-btn active" data-panel="templates"><span data-icon="layout-template"></span><span>Design</span></button>
+      <button class="rail-btn" data-panel="elements"><span data-icon="shapes"></span><span>Elements</span></button>
+      <button class="rail-btn" data-panel="text"><span data-icon="type"></span><span>Text</span></button>
+      <button class="rail-btn" data-panel="brand"><span data-icon="briefcase"></span><span>Brand</span></button>
+      <button class="rail-btn" data-panel="uploads"><span data-icon="upload"></span><span>Uploads</span></button>
+      <button class="rail-btn" data-panel="photos"><span data-icon="image"></span><span>Photos</span></button>
+      <button class="rail-btn" data-panel="draw"><span data-icon="pen-tool"></span><span>Draw</span></button>
+      <button class="rail-btn" data-panel="background"><span data-icon="paint-bucket"></span><span>Background</span></button>
+      <button class="rail-btn" data-panel="layers"><span data-icon="layers"></span><span>Layers</span></button>
     </nav>
 
     <aside class="panel" id="leftPanel">
-      <section class="panel-page active" data-page="templates">
-        <h2>Templates</h2>
-        <p class="muted">Click a template to apply it to the current page.</p>
-        <div class="template-grid" id="templateGrid"></div>
-      </section>
+      <div class="panel-head" id="panelHead" hidden>
+        <button class="icon-btn" id="panelBack" title="Back"><span data-icon="arrow-left"></span></button>
+        <h2 id="panelTitle"></h2>
+        <button class="icon-btn" id="panelClose" title="Close"><span data-icon="x"></span></button>
+      </div>
+      <div class="panel-body">
 
-      <section class="panel-page" data-page="text">
-        <h2>Text</h2>
-        <button class="text-add heading" data-text="heading">Add a heading</button>
-        <button class="text-add subheading" data-text="subheading">Add a subheading</button>
-        <button class="text-add body" data-text="body">Add a little bit of body text</button>
-        <h3>Font combinations</h3>
-        <div class="combo-grid" id="comboGrid"></div>
-      </section>
+        <!-- Templates -->
+        <section class="panel-page active" data-page="templates">
+          <label class="search"><span data-icon="search"></span><input id="tplSearch" type="search" placeholder="Search templates"></label>
+          <div class="chip-row" id="tplCats"></div>
+          <p class="muted small" id="tplHint">Templates for any size. Click one to use it on this page.</p>
+          <div class="tpl-masonry" id="tplGrid"></div>
+        </section>
 
-      <section class="panel-page" data-page="elements">
-        <h2>Elements</h2>
-        <h3>Shapes</h3>
-        <div class="shape-grid" id="shapeGrid"></div>
-        <h3>Lines</h3>
-        <div class="shape-grid" id="lineGrid"></div>
-        <h3>Decorative</h3>
-        <div class="shape-grid" id="decoGrid"></div>
-      </section>
+        <!-- Elements -->
+        <section class="panel-page" data-page="elements">
+          <label class="search"><span data-icon="search"></span><input id="elSearch" type="search" placeholder="Search icons, stickers and shapes"></label>
+          <div id="elBrowse"></div>
+          <div id="elResults" hidden></div>
+        </section>
 
-      <section class="panel-page" data-page="uploads">
-        <h2>Uploads</h2>
-        <label class="upload-drop" id="uploadDrop">
-          <input type="file" id="uploadInput" accept="image/*" multiple hidden>
-          <strong>Upload images</strong>
-          <span class="muted">or drag and drop them here or onto the page. You can also paste with Ctrl+V.</span>
-        </label>
-        <div class="upload-grid" id="uploadGrid"></div>
-      </section>
+        <!-- Text -->
+        <section class="panel-page" data-page="text">
+          <label class="search"><span data-icon="search"></span><input id="textSearch" type="search" placeholder="Search fonts and combinations"></label>
+          <button class="btn primary full" id="addTextBox"><span data-icon="type"></span>Add a text box</button>
+          <div id="brandTextStyles"></div>
+          <h3>Default text styles</h3>
+          <button class="text-add heading" data-text="heading">Add a heading</button>
+          <button class="text-add subheading" data-text="subheading">Add a subheading</button>
+          <button class="text-add body" data-text="body">Add a little bit of body text</button>
+          <h3>Dynamic text</h3>
+          <div class="tile-row">
+            <button class="tile" id="addPageNumbers"><span data-icon="list-ordered"></span>Page numbers</button>
+            <button class="tile" id="addStickyNote"><span data-icon="sticky-note"></span>Sticky note</button>
+          </div>
+          <h3>Font combinations</h3>
+          <div class="combo-grid" id="comboGrid"></div>
+        </section>
 
-      <section class="panel-page" data-page="background">
-        <h2>Background</h2>
-        <label class="field">Custom color <input type="color" id="bgColor" value="#ffffff"></label>
-        <h3>Solid colors</h3>
-        <div class="swatch-grid" id="bgSwatches"></div>
-        <h3>Gradients</h3>
-        <div class="swatch-grid" id="bgGradients"></div>
-      </section>
+        <!-- Brand -->
+        <section class="panel-page" data-page="brand">
+          <p class="muted small">Your brand kit is saved in this browser and is available in every design.</p>
+          <div class="kit-block">
+            <div class="kit-head"><h3>Logos</h3><label class="btn ghost small"><input type="file" id="brandLogoInput" accept="image/*" multiple hidden><span data-icon="plus"></span>Add</label></div>
+            <div class="upload-grid" id="brandLogos"></div>
+          </div>
+          <div class="kit-block">
+            <div class="kit-head"><h3>Brand colors</h3><button class="btn ghost small" id="brandAddColor"><span data-icon="plus"></span>Add</button></div>
+            <div class="swatch-grid" id="brandColors"></div>
+            <button class="btn ghost small full" id="brandApplyColors">Apply brand colors to this page</button>
+          </div>
+          <div class="kit-block">
+            <h3>Brand fonts</h3>
+            <div class="brand-font-row"><span>Heading</span><button class="select-btn" data-bfont="heading"></button></div>
+            <div class="brand-font-row"><span>Subheading</span><button class="select-btn" data-bfont="subheading"></button></div>
+            <div class="brand-font-row"><span>Body</span><button class="select-btn" data-bfont="body"></button></div>
+          </div>
+        </section>
 
-      <section class="panel-page" data-page="layers">
-        <h2>Layers</h2>
-        <p class="muted">Top of the list is in front. Click to select.</p>
-        <ul class="layer-list" id="layerList"></ul>
-      </section>
+        <!-- Uploads -->
+        <section class="panel-page" data-page="uploads">
+          <label class="upload-drop" id="uploadDrop">
+            <input type="file" id="uploadInput" accept="image/*,.svg" multiple hidden>
+            <span data-icon="upload"></span>
+            <strong>Upload files</strong>
+            <span class="muted small">Images and SVGs. Or drag and drop them anywhere, or paste with Ctrl+V.</span>
+          </label>
+          <div class="upload-grid" id="uploadGrid"></div>
+        </section>
+
+        <!-- Photos -->
+        <section class="panel-page" data-page="photos">
+          <label class="search"><span data-icon="search"></span><input id="photoSearch" type="search" placeholder="Search millions of free photos"></label>
+          <div class="chip-row" id="photoChips"></div>
+          <div class="seg small" id="photoKind"><button class="on" data-k="photograph">Photos</button><button data-k="illustration">Illustrations</button><button data-k="all">All</button></div>
+          <div class="photo-masonry" id="photoGrid"></div>
+          <button class="btn ghost full" id="photoMore" hidden>Load more</button>
+          <p class="muted small credit">Photos from Openverse and Picsum (openly licensed). Click a photo to add it, or drag it onto a frame.</p>
+        </section>
+
+        <!-- Draw -->
+        <section class="panel-page" data-page="draw">
+          <div class="tool-row" id="drawTools">
+            <button class="tool on" data-brush="pen"><span data-icon="pen-tool"></span>Pen</button>
+            <button class="tool" data-brush="marker"><span data-icon="brush"></span>Marker</button>
+            <button class="tool" data-brush="highlighter"><span data-icon="highlighter"></span>Highlighter</button>
+            <button class="tool" data-brush="eraser"><span data-icon="eraser"></span>Eraser</button>
+          </div>
+          <label class="field">Color <span class="color-chip" id="drawColorChip"></span></label>
+          <div class="swatch-grid" id="drawSwatches"></div>
+          <label class="field">Size <input type="range" id="drawSize" min="1" max="80" value="8"></label>
+          <label class="field">Transparency <input type="range" id="drawOpacity" min="10" max="100" value="100"></label>
+          <button class="btn primary full" id="drawDone">Done drawing</button>
+          <p class="muted small">Draw directly on the page. Each stroke becomes an element you can move, recolor or delete.</p>
+        </section>
+
+        <!-- Background -->
+        <section class="panel-page" data-page="background">
+          <div class="row"><button class="btn ghost small" id="bgPick"><span class="color-chip" id="bgChip"></span>Background color</button>
+            <button class="btn ghost small" id="bgRemoveImg">Remove image</button></div>
+          <h3>Solid colors</h3>
+          <div class="swatch-grid" id="bgSwatches"></div>
+          <h3>Gradients</h3>
+          <div class="swatch-grid" id="bgGradients"></div>
+          <h3>Photo backgrounds</h3>
+          <div class="photo-masonry two" id="bgPhotos"></div>
+          <h3>Patterns</h3>
+          <div class="swatch-grid big" id="bgPatterns"></div>
+        </section>
+
+        <!-- Layers -->
+        <section class="panel-page" data-page="layers">
+          <p class="muted small">Top of the list is in front. Drag to reorder, click to select.</p>
+          <ul class="layer-list" id="layerList"></ul>
+        </section>
+
+        <!-- ===== Contextual pages (opened from the toolbar) ===== -->
+        <section class="panel-page" data-page="color" data-title="Color">
+          <div id="colorPanel"></div>
+        </section>
+
+        <section class="panel-page" data-page="fonts" data-title="Font">
+          <label class="search"><span data-icon="search"></span><input id="fontSearch" type="search" placeholder="Search fonts"></label>
+          <div class="chip-row" id="fontCats"></div>
+          <div class="font-list" id="fontList"></div>
+        </section>
+
+        <section class="panel-page" data-page="effects" data-title="Effects">
+          <div id="effectsPanel"></div>
+        </section>
+
+        <section class="panel-page" data-page="animate" data-title="Animate">
+          <div id="animatePanel"></div>
+        </section>
+
+        <section class="panel-page" data-page="position" data-title="Position">
+          <div id="positionPanel"></div>
+        </section>
+
+        <section class="panel-page" data-page="adjust" data-title="Edit image">
+          <div id="adjustPanel"></div>
+        </section>
+
+        <section class="panel-page" data-page="data" data-title="Edit data">
+          <div id="dataPanel"></div>
+        </section>
+      </div>
     </aside>
 
     <main class="workspace" id="workspace">
-      <div class="canvas-scroller" id="scroller">
-        <div class="canvas-holder" id="canvasHolder">
-          <canvas id="c"></canvas>
+      <div class="ctxbar" id="ctxbar"></div>
+      <div class="stage" id="stage">
+        <canvas class="ruler h" id="rulerH" hidden></canvas>
+        <canvas class="ruler v" id="rulerV" hidden></canvas>
+        <div class="ruler-corner" id="rulerCorner" hidden></div>
+        <div class="canvas-scroller" id="scroller">
+          <div class="canvas-holder" id="canvasHolder">
+            <div class="page-tools" id="pageTools">
+              <span class="page-label" id="pageLabel">Page 1</span>
+              <span class="spacer"></span>
+              <button class="icon-btn small" data-pt="up" title="Move page up"><span data-icon="chevron-up"></span></button>
+              <button class="icon-btn small" data-pt="down" title="Move page down"><span data-icon="chevron-down"></span></button>
+              <button class="icon-btn small" data-pt="dup" title="Duplicate page"><span data-icon="copy"></span></button>
+              <button class="icon-btn small" data-pt="del" title="Delete page"><span data-icon="trash-2"></span></button>
+              <button class="icon-btn small" data-pt="add" title="Add page"><span data-icon="plus"></span></button>
+            </div>
+            <canvas id="c"></canvas>
+            <button class="add-page-btn" id="btnAddPageBelow"><span data-icon="plus"></span>Add page</button>
+          </div>
         </div>
+        <div class="floatbar" id="floatbar" hidden>
+          <button data-fb="dup" title="Duplicate (Ctrl+D)"><span data-icon="copy"></span></button>
+          <button data-fb="lock" title="Lock"><span data-icon="lock-open"></span></button>
+          <button data-fb="del" title="Delete"><span data-icon="trash-2"></span></button>
+          <button data-fb="more" title="More"><span data-icon="ellipsis"></span></button>
+        </div>
+        <div class="hud" id="hud" hidden></div>
       </div>
       <div class="bottombar">
+        <button class="bb-btn" id="btnNotes" title="Speaker notes"><span data-icon="notebook-pen"></span><span class="lbl">Notes</span></button>
+        <button class="bb-btn" id="btnPagesToggle" title="Show or hide pages"><span data-icon="layout-grid"></span><span class="lbl">Pages</span></button>
         <div class="pages" id="pageStrip"></div>
-        <button class="btn ghost small" id="btnAddPage" title="Add page">+ Page</button>
         <div class="spacer"></div>
-        <button class="icon-btn small" id="zoomOut" title="Zoom out">-</button>
+        <button class="icon-btn small" id="zoomOut" title="Zoom out (Ctrl -)"><span data-icon="minus"></span></button>
         <input type="range" id="zoomRange" min="10" max="300" value="50" aria-label="Zoom">
-        <button class="icon-btn small" id="zoomIn" title="Zoom in">+</button>
-        <button class="btn ghost small" id="zoomFit" title="Fit to screen"><span id="zoomLabel">50%</span></button>
+        <button class="icon-btn small" id="zoomIn" title="Zoom in (Ctrl +)"><span data-icon="plus"></span></button>
+        <button class="bb-btn" id="zoomFit" title="Fit to screen (Ctrl 0)"><span id="zoomLabel">50%</span></button>
+        <span class="page-count" id="pageCount">1 / 1</span>
+        <button class="icon-btn small" id="btnGridView" title="Grid view"><span data-icon="grid-2x2"></span></button>
+        <button class="icon-btn small" id="btnFullscreen" title="Present full screen"><span data-icon="maximize-2"></span></button>
+      </div>
+      <div class="notes-panel" id="notesPanel" hidden>
+        <textarea id="notesText" placeholder="Add speaker notes for this page"></textarea>
       </div>
     </main>
-
-    <aside class="props" id="props">
-      <div class="props-empty" id="propsEmpty">
-        <h2>Design</h2>
-        <p class="muted">Select something on the page to edit it.</p>
-        <div class="kbd-help">
-          <div><kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo</div>
-          <div><kbd>Ctrl</kbd>+<kbd>Y</kbd> Redo</div>
-          <div><kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>V</kbd> Copy, paste</div>
-          <div><kbd>Ctrl</kbd>+<kbd>D</kbd> Duplicate</div>
-          <div><kbd>Del</kbd> Delete</div>
-          <div><kbd>Arrows</kbd> Nudge (Shift for 10px)</div>
-          <div><kbd>Ctrl</kbd>+<kbd>G</kbd> Group</div>
-          <div>Scroll + <kbd>Ctrl</kbd> Zoom</div>
-        </div>
-      </div>
-
-      <div class="props-body" id="propsBody" hidden>
-        <div class="props-actions">
-          <button class="icon-btn" id="actDuplicate" title="Duplicate (Ctrl+D)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button>
-          <button class="icon-btn" id="actLock" title="Lock or unlock"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
-          <button class="icon-btn" id="actGroup" title="Group or ungroup (Ctrl+G)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/><path d="M7 15v2a2 2 0 0 0 2 2h2M15 7h2a2 2 0 0 1 2 2v2"/></svg></button>
-          <button class="icon-btn danger" id="actDelete" title="Delete (Del)"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 15h10l1-15"/></svg></button>
-        </div>
-
-        <div class="prop-section" data-for="text">
-          <h3>Text</h3>
-          <label class="field">Font
-            <select id="pFont" class="select"></select>
-          </label>
-          <div class="row">
-            <label class="field">Size <input type="number" id="pFontSize" min="4" max="800"></label>
-            <label class="field">Line height <input type="number" id="pLineHeight" min="0.5" max="4" step="0.05"></label>
-          </div>
-          <label class="field">Letter spacing <input type="range" id="pCharSpacing" min="-200" max="1000" step="10"></label>
-          <div class="toggle-row">
-            <button class="tog" id="pBold" title="Bold"><b>B</b></button>
-            <button class="tog" id="pItalic" title="Italic"><i>I</i></button>
-            <button class="tog" id="pUnderline" title="Underline"><u>U</u></button>
-            <button class="tog" id="pUpper" title="Uppercase">Aa</button>
-            <span class="sep"></span>
-            <button class="tog" data-align="left" title="Align left"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14"/></svg></button>
-            <button class="tog" data-align="center" title="Align center"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M5 18h14"/></svg></button>
-            <button class="tog" data-align="right" title="Align right"><svg viewBox="0 0 24 24"><path d="M4 6h16M10 12h10M6 18h14"/></svg></button>
-          </div>
-        </div>
-
-        <div class="prop-section" data-for="fill">
-          <h3>Color</h3>
-          <div class="row">
-            <label class="field">Fill <input type="color" id="pFill"></label>
-            <label class="field">Border <input type="color" id="pStroke"></label>
-          </div>
-          <label class="field">Border width <input type="range" id="pStrokeWidth" min="0" max="40" step="1"></label>
-          <div class="prop-section-inner" data-for="rect">
-            <label class="field">Corner radius <input type="range" id="pRadius" min="0" max="300" step="1"></label>
-          </div>
-        </div>
-
-        <div class="prop-section" data-for="image">
-          <h3>Image adjustments</h3>
-          <label class="field">Brightness <input type="range" id="fBrightness" min="-1" max="1" step="0.05" value="0"></label>
-          <label class="field">Contrast <input type="range" id="fContrast" min="-1" max="1" step="0.05" value="0"></label>
-          <label class="field">Saturation <input type="range" id="fSaturation" min="-1" max="1" step="0.05" value="0"></label>
-          <label class="field">Blur <input type="range" id="fBlur" min="0" max="1" step="0.02" value="0"></label>
-          <div class="row">
-            <label class="check"><input type="checkbox" id="fGray"> Black and white</label>
-            <label class="check"><input type="checkbox" id="fSepia"> Sepia</label>
-          </div>
-          <button class="btn ghost small" id="fReset">Reset adjustments</button>
-        </div>
-
-        <div class="prop-section" data-for="any">
-          <h3>Effects</h3>
-          <label class="field">Transparency <input type="range" id="pOpacity" min="0" max="1" step="0.01"></label>
-          <label class="check"><input type="checkbox" id="pShadow"> Drop shadow</label>
-          <div class="row">
-            <button class="btn ghost small" id="pFlipX">Flip horizontal</button>
-            <button class="btn ghost small" id="pFlipY">Flip vertical</button>
-          </div>
-        </div>
-
-        <div class="prop-section" data-for="any">
-          <h3>Position</h3>
-          <div class="align-grid">
-            <button class="tog" data-palign="left" title="Align to left of page">Left</button>
-            <button class="tog" data-palign="hcenter" title="Center horizontally">Center</button>
-            <button class="tog" data-palign="right" title="Align to right of page">Right</button>
-            <button class="tog" data-palign="top" title="Align to top of page">Top</button>
-            <button class="tog" data-palign="vcenter" title="Center vertically">Middle</button>
-            <button class="tog" data-palign="bottom" title="Align to bottom of page">Bottom</button>
-          </div>
-          <div class="align-grid">
-            <button class="tog" id="zFront" title="Bring to front">To front</button>
-            <button class="tog" id="zForward" title="Bring forward">Forward</button>
-            <button class="tog" id="zBackward" title="Send backward">Backward</button>
-            <button class="tog" id="zBack" title="Send to back">To back</button>
-          </div>
-          <div class="row">
-            <label class="field">X <input type="number" id="pX"></label>
-            <label class="field">Y <input type="number" id="pY"></label>
-          </div>
-          <div class="row">
-            <label class="field">W <input type="number" id="pW" min="1"></label>
-            <label class="field">H <input type="number" id="pH" min="1"></label>
-          </div>
-          <label class="field">Rotation <input type="number" id="pAngle" min="-360" max="360"></label>
-        </div>
-      </div>
-    </aside>
   </div>
 
-  <dialog id="sizeDialog" class="dialog">
-    <form method="dialog">
-      <h2>Custom size</h2>
-      <div class="row">
-        <label class="field">Width (px) <input type="number" id="customW" min="50" max="8000" value="1200"></label>
-        <label class="field">Height (px) <input type="number" id="customH" min="50" max="8000" value="800"></label>
-      </div>
-      <div class="dialog-actions">
-        <button class="btn ghost" value="cancel">Cancel</button>
-        <button class="btn primary" value="ok" id="customOk">Apply</button>
-      </div>
-    </form>
-  </dialog>
+  <div class="grid-view" id="gridView" hidden>
+    <div class="grid-view-head"><h2>Pages</h2><span class="muted">Drag to reorder. Double-click a page to edit it.</span><div class="spacer"></div><button class="btn" id="gridViewClose">Done</button></div>
+    <div class="grid-view-body" id="gridViewBody"></div>
+  </div>
+</div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- ======================= OVERLAYS ======================= -->
+<div class="menu ctx-menu" id="ctxMenu" hidden></div>
+<div class="popover" id="popover" hidden></div>
 
-  <script src="vendor/fabric.min.js"></script>
-  <script src="vendor/jspdf.umd.min.js"></script>
-  <script src="js/templates.js"></script>
-  <script src="js/app.js"></script>
+<div class="present" id="present" hidden>
+  <canvas id="presentCanvas"></canvas>
+  <div class="present-ui" id="presentUi">
+    <button class="icon-btn" id="presentPrev" title="Previous"><span data-icon="chevron-left"></span></button>
+    <span id="presentCount">1 / 1</span>
+    <button class="icon-btn" id="presentNext" title="Next"><span data-icon="chevron-right"></span></button>
+    <button class="icon-btn" id="presentAuto" title="Autoplay (A)"><span data-icon="play"></span></button>
+    <button class="icon-btn" id="presentNotesBtn" title="Speaker notes (N)"><span data-icon="notebook-pen"></span></button>
+    <button class="icon-btn" id="presentFull" title="Full screen (F)"><span data-icon="maximize-2"></span></button>
+    <button class="icon-btn" id="presentExit" title="Exit (Esc)"><span data-icon="x"></span></button>
+  </div>
+  <div class="present-notes" id="presentNotes" hidden></div>
+  <div class="view-banner" id="viewBanner" hidden><span>You are viewing a shared Pixboard design.</span><button class="btn primary small" id="viewEdit">Edit a copy</button></div>
+</div>
+
+<dialog id="dlgCreate" class="dialog wide">
+  <div class="dlg-head"><h2>Create a design</h2><button class="icon-btn" data-close><span data-icon="x"></span></button></div>
+  <label class="search"><span data-icon="search"></span><input id="createSearch" type="search" placeholder="What would you like to create?" autocomplete="off"></label>
+  <div class="type-list" id="createTypes"></div>
+  <h3>Custom size</h3>
+  <div class="row end">
+    <label class="field">Width <input type="number" id="createW" min="16" max="8000" value="1080"></label>
+    <label class="field">Height <input type="number" id="createH" min="16" max="8000" value="1080"></label>
+    <label class="field">Unit <select id="createUnit" class="select"><option value="px">px</option><option value="in">in</option><option value="mm">mm</option><option value="cm">cm</option></select></label>
+    <button class="btn primary" id="createCustom">Create new design</button>
+  </div>
+</dialog>
+
+<dialog id="dlgResize" class="dialog wide">
+  <div class="dlg-head"><h2>Resize design</h2><button class="icon-btn" data-close><span data-icon="x"></span></button></div>
+  <label class="search"><span data-icon="search"></span><input id="resizeSearch" type="search" placeholder="Search sizes"></label>
+  <div class="row end">
+    <label class="field">Width <input type="number" id="resizeW" min="16" max="8000"></label>
+    <label class="field">Height <input type="number" id="resizeH" min="16" max="8000"></label>
+    <label class="field">Unit <select id="resizeUnit" class="select"><option value="px">px</option><option value="in">in</option><option value="mm">mm</option><option value="cm">cm</option></select></label>
+  </div>
+  <div class="type-list compact" id="resizeTypes"></div>
+  <label class="check"><input type="checkbox" id="resizeScale" checked> Scale content to fit the new size</label>
+  <div class="dialog-actions">
+    <button class="btn" id="resizeCopy">Copy and resize</button>
+    <button class="btn primary" id="resizeApply">Resize this design</button>
+  </div>
+</dialog>
+
+<dialog id="dlgDownload" class="dialog">
+  <div class="dlg-head"><h2>Download</h2><button class="icon-btn" data-close><span data-icon="x"></span></button></div>
+  <label class="field">File type
+    <select id="exportType" class="select">
+      <option value="png">PNG (best for images)</option>
+      <option value="jpeg">JPG (small file size)</option>
+      <option value="pdf">PDF Standard</option>
+      <option value="pdfprint">PDF Print (with bleed and crop marks)</option>
+      <option value="svg">SVG (vector)</option>
+      <option value="video">Video (animated)</option>
+      <option value="gif">GIF (animated)</option>
+      <option value="json">Pixboard project file</option>
+    </select>
+  </label>
+  <div class="ex-opt" data-ex="png jpeg pdf pdfprint">
+    <label class="field">Size <span class="val" id="exportScaleVal">2x</span><input type="range" id="exportScale" min="0.5" max="4" step="0.5" value="2"></label>
+    <div class="muted small" id="exportDims"></div>
+  </div>
+  <div class="ex-opt" data-ex="jpeg pdf">
+    <label class="field">Quality <span class="val" id="exportQualityVal">90</span><input type="range" id="exportQuality" min="30" max="100" step="5" value="90"></label>
+  </div>
+  <label class="check ex-opt" data-ex="png"><input type="checkbox" id="exportTransparent"> Transparent background</label>
+  <label class="field ex-opt" data-ex="png jpeg pdf pdfprint svg video gif">Pages
+    <select id="exportPages" class="select"><option value="current">Current page</option><option value="all">All pages</option><option value="custom">Custom range</option></select>
+  </label>
+  <input class="ex-range" id="exportRange" placeholder="For example 1-3, 5" hidden>
+  <div class="ex-opt" data-ex="video gif">
+    <label class="field">Seconds per page <span class="val" id="exportDurVal">5s</span><input type="range" id="exportDur" min="1" max="15" step="0.5" value="5"></label>
+    <p class="muted small">Animations and page transitions are included. Video downloads as MP4 when your browser supports it, otherwise WebM.</p>
+  </div>
+  <div class="progress" id="exportProgress" hidden><div></div></div>
+  <button class="btn primary full" id="btnDoExport">Download</button>
+</dialog>
+
+<dialog id="dlgShare" class="dialog">
+  <div class="dlg-head"><h2>Share this design</h2><button class="icon-btn" data-close><span data-icon="x"></span></button></div>
+  <p class="muted small">Pixboard runs fully in your browser. A share link carries the whole design inside the link itself, so anyone with it can view it and make their own editable copy. Nothing is uploaded.</p>
+  <div class="share-row"><input id="shareLink" readonly><button class="btn primary" id="shareCopy">Copy link</button></div>
+  <p class="muted small" id="shareNote"></p>
+  <div class="tile-row three">
+    <button class="tile" id="shareDownload"><span data-icon="download"></span>Download</button>
+    <button class="tile" id="sharePresent"><span data-icon="presentation"></span>Present</button>
+    <button class="tile" id="shareProject"><span data-icon="save"></span>Project file</button>
+  </div>
+</dialog>
+
+<dialog id="dlgGuides" class="dialog">
+  <div class="dlg-head"><h2>Add guides</h2><button class="icon-btn" data-close><span data-icon="x"></span></button></div>
+  <div class="tile-row three" id="guidePresets"></div>
+  <div class="row">
+    <label class="field">Columns <input type="number" id="guideCols" min="0" max="24" value="3"></label>
+    <label class="field">Rows <input type="number" id="guideRows" min="0" max="24" value="0"></label>
+  </div>
+  <div class="row">
+    <label class="field">Gap (px) <input type="number" id="guideGap" min="0" max="500" value="0"></label>
+    <label class="field">Margin (px) <input type="number" id="guideMargin" min="0" max="1000" value="0"></label>
+  </div>
+  <div class="dialog-actions"><button class="btn" data-close>Cancel</button><button class="btn primary" id="guidesApply">Add guides</button></div>
+</dialog>
+
+<dialog id="dlgFind" class="dialog floating">
+  <div class="dlg-head"><h2>Find and replace</h2><button class="icon-btn" data-close><span data-icon="x"></span></button></div>
+  <label class="field">Find <input type="text" id="findText"></label>
+  <label class="field">Replace with <input type="text" id="replaceText"></label>
+  <label class="check"><input type="checkbox" id="findCase"> Match case</label>
+  <p class="muted small" id="findInfo"></p>
+  <div class="dialog-actions"><button class="btn" id="findNext">Find next</button><button class="btn" id="replaceOne">Replace</button><button class="btn primary" id="replaceAll">Replace all</button></div>
+</dialog>
+
+<dialog id="dlgShortcuts" class="dialog wide">
+  <div class="dlg-head"><h2>Keyboard shortcuts</h2><button class="icon-btn" data-close><span data-icon="x"></span></button></div>
+  <div class="shortcut-grid" id="shortcutGrid"></div>
+</dialog>
+
+<dialog id="dlgLink" class="dialog">
+  <div class="dlg-head"><h2>Link</h2><button class="icon-btn" data-close><span data-icon="x"></span></button></div>
+  <label class="field">Web address <input type="text" id="linkUrl" placeholder="https://example.com"></label>
+  <p class="muted small">Links work in PDF downloads and in presentations.</p>
+  <div class="dialog-actions"><button class="btn" id="linkRemove">Remove link</button><button class="btn primary" id="linkSave">Done</button></div>
+</dialog>
+
+<input type="file" id="openFile" accept=".json,application/json" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/fabric.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/ui-icons.js"></script>
+<script src="js/fonts.js"></script>
+<script src="js/store.js"></script>
+<script src="js/templates-featured.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/core.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/elements.js"></script>
+<script src="js/animate.js"></script>
+<script src="js/export.js"></script>
+<script src="js/features.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>

@@ -1,187 +1,625 @@
-/* Pixboard starter templates.
- * Each template returns a Fabric.js canvas JSON (background + objects).
- * Add your own by pushing a new entry to window.PIX_TEMPLATES.
+/* Pixboard template library.
+ * Templates are generated from a set of layouts, color palettes and copy for each design type,
+ * so every category gets several distinct starting points. Each template's build(W, H)
+ * returns Fabric.js canvas JSON.
  */
 (function () {
-  function text(str, o) {
-    return Object.assign({
-      type: 'textbox', text: str, left: 0, top: 0, width: 400,
-      fontFamily: 'Inter', fontSize: 40, fill: '#1d2230', textAlign: 'left',
-      lineHeight: 1.16, charSpacing: 0, fontWeight: 'normal', splitByGrapheme: false, styles: {}
-    }, o);
+  'use strict';
+
+  /* ---------- Design types (sizes) ---------- */
+  var TYPES = [
+    { id: 'ig-post', name: 'Instagram post', w: 1080, h: 1080, group: 'Social media' },
+    { id: 'ig-portrait', name: 'Instagram portrait', w: 1080, h: 1350, group: 'Social media' },
+    { id: 'story', name: 'Story', w: 1080, h: 1920, group: 'Social media' },
+    { id: 'fb-post', name: 'Facebook post', w: 1200, h: 630, group: 'Social media' },
+    { id: 'x-post', name: 'X post', w: 1600, h: 900, group: 'Social media' },
+    { id: 'pin', name: 'Pinterest pin', w: 1000, h: 1500, group: 'Social media' },
+    { id: 'yt-thumb', name: 'YouTube thumbnail', w: 1280, h: 720, group: 'Video' },
+    { id: 'yt-banner', name: 'YouTube banner', w: 2560, h: 1440, group: 'Video' },
+    { id: 'video', name: 'Video (16:9)', w: 1920, h: 1080, group: 'Video' },
+    { id: 'li-banner', name: 'LinkedIn banner', w: 1584, h: 396, group: 'Social media' },
+    { id: 'fb-cover', name: 'Facebook cover', w: 1640, h: 624, group: 'Social media' },
+    { id: 'presentation', name: 'Presentation (16:9)', w: 1920, h: 1080, group: 'Business' },
+    { id: 'presentation-43', name: 'Presentation (4:3)', w: 1440, h: 1080, group: 'Business' },
+    { id: 'doc', name: 'A4 document', w: 1240, h: 1754, group: 'Business' },
+    { id: 'resume', name: 'Resume', w: 1240, h: 1754, group: 'Business' },
+    { id: 'biz-card', name: 'Business card', w: 1050, h: 600, group: 'Business' },
+    { id: 'logo', name: 'Logo', w: 500, h: 500, group: 'Business' },
+    { id: 'email-header', name: 'Email header', w: 600, h: 200, group: 'Marketing' },
+    { id: 'infographic', name: 'Infographic', w: 800, h: 2000, group: 'Marketing' },
+    { id: 'poster', name: 'Poster', w: 1800, h: 2400, group: 'Print' },
+    { id: 'flyer', name: 'Flyer (Letter)', w: 1275, h: 1650, group: 'Print' },
+    { id: 'invite', name: 'Invitation (5x7)', w: 1500, h: 2100, group: 'Print' },
+    { id: 'postcard', name: 'Postcard', w: 1800, h: 1200, group: 'Print' },
+    { id: 'certificate', name: 'Certificate', w: 2000, h: 1414, group: 'Print' },
+    { id: 'menu', name: 'Menu', w: 1240, h: 1754, group: 'Print' },
+    { id: 'desktop-wallpaper', name: 'Desktop wallpaper', w: 1920, h: 1080, group: 'Personal' },
+    { id: 'phone-wallpaper', name: 'Phone wallpaper', w: 1080, h: 1920, group: 'Personal' }
+  ];
+  function type(id) { for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i]; return TYPES[0]; }
+
+  /* ---------- Palettes ---------- */
+  var P = {
+    sunset: { bg: '#ff6a3d', bg2: '#ffb347', ink: '#ffffff', accent: '#1d2230', accent2: '#ffe066', soft: 'rgba(255,255,255,0.16)' },
+    ocean: { bg: '#0b3d91', bg2: '#1fa2ff', ink: '#ffffff', accent: '#ffd166', accent2: '#06d6a0', soft: 'rgba(255,255,255,0.12)' },
+    mint: { bg: '#e8f6f1', bg2: '#c6ece0', ink: '#13322b', accent: '#0f9d8a', accent2: '#ff7a59', soft: 'rgba(15,157,138,0.12)' },
+    night: { bg: '#101820', bg2: '#243b55', ink: '#ffffff', accent: '#fee715', accent2: '#ff5f5f', soft: 'rgba(254,231,21,0.12)' },
+    cream: { bg: '#f4efe6', bg2: '#e9dfcf', ink: '#2b2118', accent: '#c2703d', accent2: '#6b8f71', soft: 'rgba(194,112,61,0.12)' },
+    berry: { bg: '#6a11cb', bg2: '#f72585', ink: '#ffffff', accent: '#ffd60a', accent2: '#4cc9f0', soft: 'rgba(255,255,255,0.14)' },
+    forest: { bg: '#1b4332', bg2: '#2d6a4f', ink: '#f1faee', accent: '#b7e4c7', accent2: '#ffb703', soft: 'rgba(183,228,199,0.14)' },
+    blush: { bg: '#fde2e4', bg2: '#fad2e1', ink: '#3d2c3e', accent: '#e5687a', accent2: '#8e7dbe', soft: 'rgba(229,104,122,0.14)' },
+    mono: { bg: '#ffffff', bg2: '#f1f3f5', ink: '#111111', accent: '#111111', accent2: '#e63946', soft: 'rgba(0,0,0,0.06)' },
+    lemon: { bg: '#fff3b0', bg2: '#ffe066', ink: '#1d2230', accent: '#e63946', accent2: '#2b4c7e', soft: 'rgba(230,57,70,0.12)' },
+    slate: { bg: '#1d2230', bg2: '#2f3545', ink: '#f8f9fa', accent: '#0f9d8a', accent2: '#ffb347', soft: 'rgba(15,157,138,0.16)' },
+    sky: { bg: '#eaf4ff', bg2: '#cfe6ff', ink: '#0b2545', accent: '#2575fc', accent2: '#ff6a3d', soft: 'rgba(37,117,252,0.12)' },
+    coral: { bg: '#ff7f6e', bg2: '#ffb4a2', ink: '#2d1e2f', accent: '#ffffff', accent2: '#2d1e2f', soft: 'rgba(255,255,255,0.2)' },
+    gold: { bg: '#14110f', bg2: '#2a2420', ink: '#f5e6c8', accent: '#d4af37', accent2: '#f5e6c8', soft: 'rgba(212,175,55,0.14)' },
+    lilac: { bg: '#ede7f6', bg2: '#d1c4e9', ink: '#311b92', accent: '#7c4dff', accent2: '#ff4081', soft: 'rgba(124,77,255,0.12)' },
+    tomato: { bg: '#e63946', bg2: '#a8202c', ink: '#ffffff', accent: '#f1faee', accent2: '#ffd166', soft: 'rgba(255,255,255,0.14)' }
+  };
+
+  /* ---------- Font sets ---------- */
+  var F = {
+    bold: { h: 'Bebas Neue', hw: 'normal', b: 'Inter', cond: true },
+    modern: { h: 'Montserrat', hw: '900', b: 'Inter' },
+    editorial: { h: 'Playfair Display', hw: 'bold', b: 'Inter', serif: true },
+    elegant: { h: 'Great Vibes', hw: 'normal', b: 'Cormorant Garamond', script: true },
+    friendly: { h: 'Fredoka', hw: '700', b: 'Nunito' },
+    tech: { h: 'Space Grotesk', hw: 'bold', b: 'DM Sans' },
+    classic: { h: 'Cinzel', hw: 'bold', b: 'EB Garamond', serif: true },
+    punchy: { h: 'Anton', hw: 'normal', b: 'Roboto', cond: true },
+    retro: { h: 'Righteous', hw: 'normal', b: 'Josefin Sans' },
+    hand: { h: 'Permanent Marker', hw: 'normal', b: 'Patrick Hand' },
+    slab: { h: 'Alfa Slab One', hw: 'normal', b: 'Barlow' },
+    clean: { h: 'Outfit', hw: '700', b: 'DM Sans' },
+    magazine: { h: 'DM Serif Display', hw: 'normal', b: 'Work Sans', serif: true },
+    corporate: { h: 'Plus Jakarta Sans', hw: '800', b: 'Open Sans' }
+  };
+
+  /* ---------- Stock photos (Picsum, Unsplash license) ---------- */
+  var PH = {
+    mountain: 1018, lake: 1015, forest: 1043, beach: 1053, city: 1067, desk: 0, laptop: 180, coffee: 425,
+    food: 292, flowers: 106, road: 1071, people: 1005, woman: 64, workspace: 48, architecture: 1040, sea: 1039,
+    nature: 1036, books: 24, camera: 250, fashion: 996, fruit: 1080, plant: 152, sky: 1003, music: 145
+  };
+  function photo(key, w, h) {
+    var id = PH[key] != null ? PH[key] : key;
+    return 'https://picsum.photos/id/' + id + '/' + Math.round(w) + '/' + Math.round(h);
   }
-  function rect(o) { return Object.assign({ type: 'rect', left: 0, top: 0, width: 100, height: 100, fill: '#0f9d8a', rx: 0, ry: 0, strokeWidth: 0 }, o); }
-  function circle(o) { return Object.assign({ type: 'circle', left: 0, top: 0, radius: 50, fill: '#0f9d8a', strokeWidth: 0 }, o); }
-  function tri(o) { return Object.assign({ type: 'triangle', left: 0, top: 0, width: 100, height: 100, fill: '#0f9d8a', strokeWidth: 0 }, o); }
-  function lin(w, h, stops) {
-    return { type: 'linear', gradientUnits: 'pixels', coords: { x1: 0, y1: 0, x2: w, y2: h },
+
+  /* ---------- Object helpers ---------- */
+  // Text boxes carry fit hints (planned width and line count). Once the real font is loaded the editor
+  // shrinks any text that wraps onto more lines than planned or has a word wider than its box.
+  function T(str, o) {
+    var t = Object.assign({ type: 'textbox', text: str, left: 0, top: 0, width: 400, fontFamily: 'Inter', fontSize: 40,
+      fill: '#1d2230', textAlign: 'left', lineHeight: 1.16, charSpacing: 0, fontWeight: 'normal', splitByGrapheme: false, styles: {} }, o);
+    t.pbFitW = t.width;
+    if (fitLines[t.fontSize]) t.pbFitLines = Math.max(fitLines[t.fontSize], String(str).split('\n').length);
+    return t;
+  }
+  function R(o) { return Object.assign({ type: 'rect', left: 0, top: 0, width: 100, height: 100, fill: '#000', rx: 0, ry: 0, strokeWidth: 0 }, o); }
+  function C(o) { return Object.assign({ type: 'circle', left: 0, top: 0, radius: 50, fill: '#000', strokeWidth: 0 }, o); }
+  function POLY(points, o) { return Object.assign({ type: 'polygon', points: points, left: 0, top: 0, fill: '#000', strokeWidth: 0 }, o); }
+  function PATH(d, o) { return Object.assign({ type: 'path', path: d, fill: '#000', strokeWidth: 0 }, o); }
+  // A photo frame: the app crops the image to cover the box after loading (pbFit).
+  function IMG(src, x, y, w, h, clip, extra) {
+    return Object.assign({ type: 'image', src: src, crossOrigin: 'anonymous', left: x, top: y, width: w, height: h, scaleX: 1, scaleY: 1,
+      pbFit: 'cover', pbBoxW: w, pbBoxH: h, pbClip: clip || '', pbRadius: 0, name: 'Photo', strokeWidth: 0 }, extra || {});
+  }
+  function lin(w, h, stops, vertical) {
+    return { type: 'linear', gradientUnits: 'pixels', coords: vertical ? { x1: 0, y1: 0, x2: 0, y2: h } : { x1: 0, y1: 0, x2: w, y2: h },
       colorStops: stops.map(function (c, i) { return { offset: i / (stops.length - 1), color: c }; }) };
   }
+  // Rough font size so a string fits the width in the given number of lines.
+  var fitLines = {};
+  function fit(str, width, max, font, lines) {
+    var f = (font && font.cond) ? 0.42 : (font && font.script) ? 0.42 : (font && font.serif) ? 0.52 : 0.58;
+    var longest = 0;
+    String(str).split('\n').forEach(function (l) { longest = Math.max(longest, l.length); });
+    var per = Math.max(1, Math.ceil(longest / (lines || 1)));
+    var size = Math.max(10, Math.min(max, width / (per * f)));
+    fitLines[size] = lines || 1;
+    return size;
+  }
 
-  window.PIX_TEMPLATES = [
-    {
-      name: 'Big sale post', w: 1080, h: 1080,
-      build: function (W, H) {
-        return {
-          background: lin(W, H, ['#ff6a3d', '#ffb347']),
-          objects: [
-            circle({ left: 640, top: -160, radius: 340, fill: 'rgba(255,255,255,0.16)' }),
-            circle({ left: -180, top: 700, radius: 300, fill: 'rgba(255,255,255,0.12)' }),
-            text('WEEKEND', { left: 90, top: 250, width: 900, fontFamily: 'Bebas Neue', fontSize: 120, fill: '#fff', charSpacing: 200 }),
-            text('SALE', { left: 80, top: 340, width: 920, fontFamily: 'Bebas Neue', fontSize: 360, fill: '#fff', lineHeight: 0.9 }),
-            rect({ left: 90, top: 720, width: 470, height: 110, rx: 55, ry: 55, fill: '#1d2230' }),
-            text('UP TO 50% OFF', { left: 90, top: 750, width: 470, fontFamily: 'Montserrat', fontWeight: 'bold', fontSize: 44, fill: '#fff', textAlign: 'center' }),
-            text('Shop now at yourstore.com', { left: 90, top: 900, width: 900, fontFamily: 'Inter', fontSize: 36, fill: '#fff' })
-          ]
-        };
-      }
-    },
-    {
-      name: 'Quote card', w: 1080, h: 1080,
-      build: function (W, H) {
-        return {
-          background: '#f4efe6',
-          objects: [
-            rect({ left: 60, top: 60, width: 960, height: 960, fill: 'rgba(0,0,0,0)', stroke: '#1d2230', strokeWidth: 4 }),
-            text('“', { left: 90, top: 120, width: 900, fontFamily: 'Playfair Display', fontSize: 300, fill: '#c2703d', textAlign: 'center', lineHeight: 1 }),
-            text('Design is not just what it looks like. Design is how it works.', { left: 140, top: 400, width: 800, fontFamily: 'Playfair Display', fontStyle: 'italic', fontSize: 64, fill: '#1d2230', textAlign: 'center', lineHeight: 1.25 }),
-            rect({ left: 490, top: 800, width: 100, height: 4, fill: '#c2703d' }),
-            text('YOUR NAME', { left: 140, top: 840, width: 800, fontFamily: 'Montserrat', fontWeight: 'bold', fontSize: 30, fill: '#1d2230', textAlign: 'center', charSpacing: 300 })
-          ]
-        };
-      }
-    },
-    {
-      name: 'Video thumbnail', w: 1280, h: 720,
-      build: function (W, H) {
-        return {
-          background: lin(W, H, ['#141e30', '#243b55']),
-          objects: [
-            rect({ left: 780, top: 0, width: 500, height: 720, fill: '#ffd60a' }),
-            tri({ left: 780, top: 720, width: 300, height: 720, fill: '#ffd60a', angle: 180, flipX: true }),
-            text('10 TIPS', { left: 60, top: 120, width: 760, fontFamily: 'Bebas Neue', fontSize: 210, fill: '#ffd60a', lineHeight: 0.9 }),
-            text('TO DESIGN FASTER', { left: 64, top: 330, width: 700, fontFamily: 'Bebas Neue', fontSize: 110, fill: '#ffffff', lineHeight: 0.95 }),
-            rect({ left: 64, top: 570, width: 260, height: 70, rx: 12, ry: 12, fill: '#e63946' }),
-            text('NEW VIDEO', { left: 64, top: 584, width: 260, fontFamily: 'Montserrat', fontWeight: 'bold', fontSize: 34, fill: '#fff', textAlign: 'center' }),
-            circle({ left: 900, top: 200, radius: 160, fill: '#141e30' }),
-            text('Add your photo here', { left: 900, top: 340, width: 320, fontFamily: 'Inter', fontSize: 22, fill: '#ffd60a', textAlign: 'center' })
-          ]
-        };
-      }
-    },
-    {
-      name: 'Event poster', w: 1240, h: 1754,
-      build: function (W, H) {
-        return {
-          background: '#101820',
-          objects: [
-            circle({ left: 220, top: 260, radius: 400, fill: '#fee715' }),
-            circle({ left: 520, top: 520, radius: 260, fill: '#ff5f5f' }),
-            text('SUMMER', { left: 80, top: 1080, width: 1080, fontFamily: 'Bebas Neue', fontSize: 260, fill: '#fee715', lineHeight: 0.9 }),
-            text('MUSIC FESTIVAL', { left: 84, top: 1300, width: 1080, fontFamily: 'Montserrat', fontWeight: 'bold', fontSize: 72, fill: '#ffffff', charSpacing: 150 }),
-            rect({ left: 84, top: 1440, width: 1072, height: 3, fill: '#ffffff' }),
-            text('JULY 21 - 23  |  CITY PARK  |  10 AM ONWARDS', { left: 84, top: 1480, width: 1072, fontFamily: 'Inter', fontWeight: 'bold', fontSize: 36, fill: '#fee715' }),
-            text('Tickets at yourfestival.com', { left: 84, top: 1560, width: 1072, fontFamily: 'Inter', fontSize: 34, fill: '#c9ced6' })
-          ]
-        };
-      }
-    },
-    {
-      name: 'Presentation title', w: 1920, h: 1080,
-      build: function (W, H) {
-        return {
-          background: '#ffffff',
-          objects: [
-            rect({ left: 0, top: 0, width: 760, height: 1080, fill: '#0f9d8a' }),
-            circle({ left: 520, top: 640, radius: 260, fill: '#0b7d6e' }),
-            text('Q3', { left: 120, top: 140, width: 520, fontFamily: 'Poppins', fontWeight: 'bold', fontSize: 260, fill: '#ffffff' }),
-            text('Project Update', { left: 880, top: 380, width: 940, fontFamily: 'Poppins', fontWeight: 'bold', fontSize: 120, fill: '#1d2230', lineHeight: 1.05 }),
-            text('Results, learnings and next steps for the team', { left: 884, top: 560, width: 900, fontFamily: 'Inter', fontSize: 44, fill: '#6b7385' }),
-            rect({ left: 884, top: 700, width: 140, height: 8, fill: '#0f9d8a' }),
-            text('Presented by Your Name', { left: 884, top: 760, width: 900, fontFamily: 'Inter', fontWeight: 'bold', fontSize: 34, fill: '#1d2230' })
-          ]
-        };
-      }
-    },
-    {
-      name: 'Business card', w: 1050, h: 600,
-      build: function (W, H) {
-        return {
-          background: '#fbfaf7',
-          objects: [
-            rect({ left: 0, top: 0, width: 24, height: 600, fill: '#2b4c7e' }),
-            text('Alex Morgan', { left: 90, top: 150, width: 800, fontFamily: 'Merriweather', fontWeight: 'bold', fontSize: 64, fill: '#2b4c7e' }),
-            text('PRODUCT DESIGNER', { left: 92, top: 240, width: 800, fontFamily: 'Montserrat', fontSize: 26, fill: '#6b7385', charSpacing: 300 }),
-            rect({ left: 92, top: 310, width: 80, height: 4, fill: '#d9a441' }),
-            text('+1 555 0100\nhello@example.com\nexample.com', { left: 92, top: 350, width: 600, fontFamily: 'Inter', fontSize: 28, fill: '#1d2230', lineHeight: 1.4 }),
-            circle({ left: 760, top: 330, radius: 110, fill: '#2b4c7e' }),
-            text('AM', { left: 760, top: 395, width: 220, fontFamily: 'Merriweather', fontWeight: 'bold', fontSize: 80, fill: '#fbfaf7', textAlign: 'center' })
-          ]
-        };
-      }
-    },
-    {
-      name: 'Story announcement', w: 1080, h: 1920,
-      build: function (W, H) {
-        return {
-          background: lin(0, H, ['#6a11cb', '#2575fc']),
-          objects: [
-            rect({ left: 90, top: 520, width: 900, height: 880, rx: 40, ry: 40, fill: '#ffffff' }),
-            text('BIG NEWS', { left: 90, top: 300, width: 900, fontFamily: 'Montserrat', fontWeight: 'bold', fontSize: 90, fill: '#ffffff', textAlign: 'center', charSpacing: 200 }),
-            text('We are launching something new', { left: 160, top: 640, width: 760, fontFamily: 'Poppins', fontWeight: 'bold', fontSize: 84, fill: '#1d2230', textAlign: 'center', lineHeight: 1.1 }),
-            text('Swipe up to be the first to try it', { left: 160, top: 1080, width: 760, fontFamily: 'Inter', fontSize: 44, fill: '#6b7385', textAlign: 'center' }),
-            rect({ left: 340, top: 1220, width: 400, height: 100, rx: 50, ry: 50, fill: '#2575fc' }),
-            text('Learn more', { left: 340, top: 1245, width: 400, fontFamily: 'Inter', fontWeight: 'bold', fontSize: 40, fill: '#ffffff', textAlign: 'center' }),
-            text('@yourbrand', { left: 90, top: 1700, width: 900, fontFamily: 'Inter', fontSize: 40, fill: '#ffffff', textAlign: 'center' })
-          ]
-        };
-      }
-    },
-    {
-      name: 'Webinar banner', w: 1200, h: 628,
-      build: function (W, H) {
-        return {
-          background: '#0d1b2a',
-          objects: [
-            circle({ left: 820, top: 120, radius: 220, fill: '#1b263b' }),
-            circle({ left: 900, top: 200, radius: 140, fill: '#e0a96d' }),
-            text('FREE WEBINAR', { left: 70, top: 90, width: 600, fontFamily: 'Montserrat', fontWeight: 'bold', fontSize: 28, fill: '#e0a96d', charSpacing: 300 }),
-            text('Grow your brand on social media', { left: 70, top: 150, width: 680, fontFamily: 'Poppins', fontWeight: 'bold', fontSize: 68, fill: '#ffffff', lineHeight: 1.08 }),
-            text('Thursday, 7 PM  |  Online', { left: 70, top: 400, width: 680, fontFamily: 'Inter', fontSize: 30, fill: '#c9ced6' }),
-            rect({ left: 70, top: 470, width: 260, height: 70, rx: 10, ry: 10, fill: '#e0a96d' }),
-            text('Register', { left: 70, top: 487, width: 260, fontFamily: 'Inter', fontWeight: 'bold', fontSize: 30, fill: '#0d1b2a', textAlign: 'center' })
-          ]
-        };
-      }
-    },
-    {
-      name: 'Minimal menu', w: 1240, h: 1754,
-      build: function (W, H) {
-        var items = [['Avocado toast', '8'], ['Pancake stack', '9'], ['Shakshuka', '11'], ['Granola bowl', '7'], ['Flat white', '4'], ['Fresh juice', '5']];
-        var objs = [
-          text('Morning Cafe', { left: 100, top: 160, width: 1040, fontFamily: 'Dancing Script', fontWeight: 'bold', fontSize: 150, fill: '#3d405b', textAlign: 'center' }),
-          text('BREAKFAST MENU', { left: 100, top: 360, width: 1040, fontFamily: 'Raleway', fontWeight: 'bold', fontSize: 40, fill: '#e07a5f', textAlign: 'center', charSpacing: 400 }),
-          rect({ left: 520, top: 450, width: 200, height: 3, fill: '#3d405b' })
-        ];
-        items.forEach(function (it, i) {
-          objs.push(text(it[0], { left: 180, top: 560 + i * 170, width: 700, fontFamily: 'Raleway', fontWeight: 'bold', fontSize: 52, fill: '#3d405b' }));
-          objs.push(text('$' + it[1], { left: 880, top: 560 + i * 170, width: 180, fontFamily: 'Raleway', fontSize: 52, fill: '#e07a5f', textAlign: 'right' }));
-        });
-        return { background: '#f4f1de', objects: objs };
-      }
-    },
-    {
-      name: 'Blank', w: 1080, h: 1080,
-      build: function () { return { background: '#ffffff', objects: [] }; }
+  /* ---------- Layouts ----------
+   * Each layout gets (W, H, pal, font, copy) and returns { background, objects }.
+   * copy: { kicker, title, sub, body, cta, foot, items[], photo, num }
+   */
+  var L = {};
+
+  L.boldCenter = function (W, H, p, f, c) {
+    var u = Math.min(W, H) / 1080, o = [];
+    o.push(C({ left: W * 0.62, top: -H * 0.12, radius: Math.min(W, H) * 0.34, fill: p.soft }));
+    o.push(C({ left: -W * 0.14, top: H * 0.68, radius: Math.min(W, H) * 0.28, fill: p.soft }));
+    var tw = W * 0.84, ts = fit(c.title, tw, 300 * u, f, H > W * 1.2 ? 3 : 2);
+    var mid = H * 0.5;
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: W * 0.08, top: mid - ts * 1.35 - 70 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 34 * u, fill: p.accent2 === p.ink ? p.accent : p.accent2, textAlign: 'center', charSpacing: 300 }));
+    o.push(T(c.title, { left: W * 0.08, top: mid - ts * 1.2, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: 'center', lineHeight: f.cond ? 0.9 : 1.05 }));
+    if (c.sub) o.push(T(c.sub, { left: W * 0.12, top: mid + ts * 1.05, width: W * 0.76, fontFamily: f.b, fontSize: 38 * u, fill: p.ink, textAlign: 'center', opacity: 0.9 }));
+    if (c.cta) {
+      var bw = Math.min(W * 0.6, (c.cta.length * 24 + 120) * u);
+      o.push(R({ left: (W - bw) / 2, top: H - 220 * u, width: bw, height: 96 * u, rx: 48 * u, ry: 48 * u, fill: p.accent }));
+      o.push(T(c.cta.toUpperCase(), { left: (W - bw) / 2, top: H - 220 * u + 28 * u, width: bw, fontFamily: f.b, fontWeight: 'bold', fontSize: 36 * u, fill: p.bg === p.accent ? p.ink : (p.accent === '#ffffff' || p.accent === '#f1faee' ? p.bg : '#ffffff'), textAlign: 'center', charSpacing: 100 }));
     }
+    return { background: lin(W, H, [p.bg, p.bg2]), objects: o };
+  };
+
+  L.splitPhoto = function (W, H, p, f, c) {
+    var land = W >= H, o = [], u = Math.min(W, H) / 1080;
+    var px = land ? W * 0.5 : 0, py = 0, pw = land ? W * 0.5 : W, ph = land ? H : H * 0.5;
+    o.push(IMG(photo(c.photo || 'mountain', pw, ph), px, py, pw, ph));
+    var tx = land ? W * 0.06 : W * 0.08, ty = land ? H * 0.18 : H * 0.56, tw = land ? W * 0.38 : W * 0.84;
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: tx, top: ty, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: p.accent, charSpacing: 250 }));
+    var ts = fit(c.title, tw, 170 * u, f, 3);
+    o.push(T(c.title, { left: tx, top: ty + 56 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: f.cond ? 0.92 : 1.05 }));
+    var after = ty + 56 * u + ts * (Math.ceil(c.title.length * (f.cond ? 0.42 : 0.58) * ts / tw) + 0.4) * 1.05;
+    if (c.sub) o.push(T(c.sub, { left: tx, top: Math.min(after, H - 260 * u), width: tw, fontFamily: f.b, fontSize: 34 * u, fill: p.ink, opacity: 0.85, lineHeight: 1.3 }));
+    if (c.cta) {
+      o.push(R({ left: tx, top: H - (land ? 160 : 140) * u, width: 300 * u, height: 80 * u, rx: 10 * u, ry: 10 * u, fill: p.accent }));
+      o.push(T(c.cta, { left: tx, top: H - (land ? 160 : 140) * u + 20 * u, width: 300 * u, fontFamily: f.b, fontWeight: 'bold', fontSize: 32 * u, fill: p.accent === '#ffffff' ? p.bg : '#ffffff', textAlign: 'center' }));
+    }
+    return { background: p.bg, objects: o };
+  };
+
+  L.overlay = function (W, H, p, f, c) {
+    var u = Math.min(W, H) / 1080, o = [];
+    o.push(IMG(photo(c.photo || 'lake', W, H), 0, 0, W, H));
+    o.push(R({ left: 0, top: 0, width: W, height: H, fill: lin(W, H, ['rgba(0,0,0,0)', 'rgba(0,0,0,0.78)'], true) }));
+    var tw = W * 0.84, ts = fit(c.title, tw, 220 * u, f, 2);
+    o.push(T(c.title, { left: W * 0.08, top: H - ts * 2.3 - 150 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: '#ffffff', lineHeight: f.cond ? 0.92 : 1.05 }));
+    if (c.kicker) o.push(R({ left: W * 0.08, top: H - ts * 2.3 - 230 * u, width: (c.kicker.length * 20 + 50) * u, height: 56 * u, rx: 8 * u, ry: 8 * u, fill: p.accent }));
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: W * 0.08, top: H - ts * 2.3 - 218 * u, width: (c.kicker.length * 20 + 50) * u, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: p.accent === '#ffffff' || p.accent === '#fee715' || p.accent === '#ffd166' || p.accent === '#ffd60a' ? '#1d2230' : '#ffffff', textAlign: 'center', charSpacing: 150 }));
+    if (c.sub) o.push(T(c.sub, { left: W * 0.08, top: H - 130 * u, width: tw, fontFamily: f.b, fontSize: 34 * u, fill: '#ffffff', opacity: 0.9 }));
+    return { background: '#222222', objects: o };
+  };
+
+  L.frame = function (W, H, p, f, c) {
+    var u = Math.min(W, H) / 1080, o = [], m = 50 * u;
+    o.push(R({ left: m, top: m, width: W - 2 * m, height: H - 2 * m, fill: 'rgba(0,0,0,0)', stroke: p.accent, strokeWidth: 4 * u }));
+    o.push(R({ left: m + 16 * u, top: m + 16 * u, width: W - 2 * m - 32 * u, height: H - 2 * m - 32 * u, fill: 'rgba(0,0,0,0)', stroke: p.accent, strokeWidth: 1.5 * u }));
+    var tw = W * 0.74, ts = fit(c.title, tw, 190 * u, f, 2);
+    var top = H * 0.5 - ts * 1.1;
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: W * 0.13, top: top - 90 * u, width: tw, fontFamily: f.b, fontSize: 30 * u, fill: p.ink, textAlign: 'center', charSpacing: 400 }));
+    o.push(T(c.title, { left: W * 0.13, top: top, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.accent, textAlign: 'center', lineHeight: 1.05 }));
+    o.push(R({ left: W / 2 - 60 * u, top: top + ts * 2.3, width: 120 * u, height: 3 * u, fill: p.accent }));
+    if (c.sub) o.push(T(c.sub, { left: W * 0.15, top: top + ts * 2.3 + 40 * u, width: W * 0.7, fontFamily: f.b, fontSize: 36 * u, fill: p.ink, textAlign: 'center', lineHeight: 1.35 }));
+    if (c.foot) o.push(T(c.foot.toUpperCase(), { left: W * 0.13, top: H - m - 120 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: p.ink, textAlign: 'center', charSpacing: 300 }));
+    return { background: p.bg, objects: o };
+  };
+
+  L.diagonal = function (W, H, p, f, c) {
+    var u = Math.min(W, H) / 1080, o = [];
+    o.push(POLY([{ x: 0, y: H * 0.55 }, { x: W, y: H * 0.3 }, { x: W, y: H }, { x: 0, y: H }], { fill: p.accent }));
+    o.push(POLY([{ x: 0, y: H * 0.62 }, { x: W, y: H * 0.37 }, { x: W, y: H * 0.4 }, { x: 0, y: H * 0.65 }], { fill: p.accent2 }));
+    var tw = W * 0.84, ts = fit(c.title, tw, 230 * u, f, 2);
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: W * 0.08, top: H * 0.07, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 30 * u, fill: p.accent, charSpacing: 300 }));
+    o.push(T(c.title, { left: W * 0.08, top: H * 0.07 + 60 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: f.cond ? 0.9 : 1.02 }));
+    if (c.sub) o.push(T(c.sub, { left: W * 0.08, top: H * 0.78, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 40 * u, fill: p.accent === '#ffffff' ? p.bg : '#ffffff' }));
+    if (c.foot) o.push(T(c.foot, { left: W * 0.08, top: H * 0.78 + 70 * u, width: tw, fontFamily: f.b, fontSize: 30 * u, fill: p.accent === '#ffffff' ? p.bg : '#ffffff', opacity: 0.85 }));
+    return { background: p.bg, objects: o };
+  };
+
+  L.circlePhoto = function (W, H, p, f, c) {
+    var u = Math.min(W, H) / 1080, o = [], land = W > H * 1.2;
+    var d = land ? H * 0.7 : Math.min(W, H) * 0.56;
+    var cx = land ? W * 0.72 : W / 2, cy = land ? H / 2 : H * 0.36;
+    o.push(C({ left: cx - d / 2 - 24 * u, top: cy - d / 2 - 24 * u, radius: d / 2 + 24 * u, fill: p.accent }));
+    o.push(IMG(photo(c.photo || 'woman', d, d), cx - d / 2, cy - d / 2, d, d, 'circle'));
+    var tx = land ? W * 0.07 : W * 0.08, tw = land ? W * 0.48 : W * 0.84, ty = land ? H * 0.28 : cy + d / 2 + 70 * u;
+    var ts = fit(c.title, tw, 140 * u, f, 2);
+    o.push(T(c.title, { left: tx, top: ty, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: land ? 'left' : 'center', lineHeight: 1.02 }));
+    if (c.sub) o.push(T(c.sub, { left: tx, top: ty + ts * 2.3, width: tw, fontFamily: f.b, fontSize: 34 * u, fill: p.ink, textAlign: land ? 'left' : 'center', opacity: 0.85 }));
+    return { background: lin(W, H, [p.bg, p.bg2], true), objects: o };
+  };
+
+  L.cards = function (W, H, p, f, c) {
+    var u = Math.min(W, H) / 1080, o = [], items = c.items || ['Plan', 'Build', 'Launch'], land = W >= H;
+    var tw = W * 0.84, ts = fit(c.title, tw, 120 * u, f, 1);
+    o.push(T(c.title, { left: W * 0.08, top: H * 0.08, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: 'center' }));
+    if (c.sub) o.push(T(c.sub, { left: W * 0.12, top: H * 0.08 + ts * 1.3, width: W * 0.76, fontFamily: f.b, fontSize: 32 * u, fill: p.ink, textAlign: 'center', opacity: 0.8 }));
+    var n = Math.min(items.length, land ? 3 : 4), gap = 30 * u;
+    var top = H * (land ? 0.42 : 0.3), avail = land ? W * 0.84 : H * 0.6;
+    for (var i = 0; i < n; i++) {
+      var cw = land ? (avail - gap * (n - 1)) / n : W * 0.84, ch = land ? H * 0.44 : (avail - gap * (n - 1)) / n;
+      var x = land ? W * 0.08 + i * (cw + gap) : W * 0.08, y = land ? top : top + i * (ch + gap);
+      o.push(R({ left: x, top: y, width: cw, height: ch, rx: 24 * u, ry: 24 * u, fill: '#ffffff', shadow: { color: 'rgba(0,0,0,0.12)', blur: 30 * u, offsetX: 0, offsetY: 10 * u } }));
+      o.push(C({ left: x + 30 * u, top: y + 30 * u, radius: 40 * u, fill: i % 2 ? p.accent2 : p.accent }));
+      o.push(T(String(i + 1), { left: x + 30 * u, top: y + 44 * u, width: 80 * u, fontFamily: f.h, fontWeight: 'bold', fontSize: 44 * u, fill: '#ffffff', textAlign: 'center' }));
+      var it = items[i].split('|');
+      o.push(T(it[0], { left: x + 30 * u, top: y + (land ? 140 : 30) * u, width: cw - (land ? 60 : 160) * u, fontFamily: f.h, fontWeight: f.hw, fontSize: 46 * u, fill: '#1d2230' }));
+      if (!land) o[o.length - 1].left = x + 140 * u;
+      if (it[1]) o.push(T(it[1], { left: land ? x + 30 * u : x + 140 * u, top: y + (land ? 210 : 92) * u, width: cw - (land ? 60 : 170) * u, fontFamily: f.b, fontSize: 28 * u, fill: '#4b5263', lineHeight: 1.3 }));
+    }
+    return { background: p.bg, objects: o };
+  };
+
+  L.minimal = function (W, H, p, f, c) {
+    var u = Math.min(W, H) / 1080, o = [];
+    var tw = W * 0.8, ts = fit(c.title, tw, 200 * u, f, 3);
+    o.push(R({ left: W * 0.08, top: H * 0.12, width: 90 * u, height: 10 * u, fill: p.accent }));
+    if (c.kicker) o.push(T(c.kicker, { left: W * 0.08, top: H * 0.12 + 40 * u, width: tw, fontFamily: f.b, fontSize: 32 * u, fill: p.ink, opacity: 0.7 }));
+    o.push(T(c.title, { left: W * 0.08, top: H * 0.3, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: 1.02 }));
+    if (c.sub) o.push(T(c.sub, { left: W * 0.08, top: H * 0.3 + ts * 3.4, width: W * 0.7, fontFamily: f.b, fontSize: 34 * u, fill: p.ink, opacity: 0.8, lineHeight: 1.35 }));
+    if (c.foot) o.push(T(c.foot, { left: W * 0.08, top: H - 110 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: p.accent }));
+    return { background: p.bg, objects: o };
+  };
+
+  L.band = function (W, H, p, f, c) {
+    var u = Math.min(W, H) / 1080, o = [];
+    o.push(IMG(photo(c.photo || 'city', W, H), 0, 0, W, H));
+    var bh = Math.max(H * 0.36, 300 * u);
+    o.push(R({ left: 0, top: (H - bh) / 2, width: W, height: bh, fill: p.bg, opacity: 0.93 }));
+    var tw = W * 0.84, ts = fit(c.title, tw, 180 * u, f, 1);
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: W * 0.08, top: (H - bh) / 2 + 30 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: p.accent, textAlign: 'center', charSpacing: 300 }));
+    o.push(T(c.title, { left: W * 0.08, top: H / 2 - ts * 0.6, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: 'center' }));
+    if (c.sub) o.push(T(c.sub, { left: W * 0.08, top: (H + bh) / 2 - 70 * u, width: tw, fontFamily: f.b, fontSize: 30 * u, fill: p.ink, textAlign: 'center', opacity: 0.85 }));
+    return { background: '#333333', objects: o };
+  };
+
+  L.polaroid = function (W, H, p, f, c) {
+    var u = Math.min(W, H) / 1080, o = [], land = W > H * 1.15;
+    var cw = land ? H * 0.72 : Math.min(W * 0.62, H * 0.5), chh = cw * 1.18;
+    var cx = land ? W * 0.68 : W / 2, cy = land ? H / 2 : H * 0.4;
+    o.push(R({ left: cx - cw / 2, top: cy - chh / 2, width: cw, height: chh, fill: '#ffffff', angle: -4, shadow: { color: 'rgba(0,0,0,0.25)', blur: 40 * u, offsetX: 0, offsetY: 16 * u } }));
+    var g = cw * 0.07;
+    var img = IMG(photo(c.photo || 'beach', cw - 2 * g, cw - 2 * g), cx - cw / 2 + g, cy - chh / 2 + g, cw - 2 * g, cw - 2 * g, '', { angle: -4 });
+    // Rotate the photo around the card's top-left corner so both stay aligned.
+    var a = -4 * Math.PI / 180, ox = cx - cw / 2, oy = cy - chh / 2;
+    img.left = ox + g * Math.cos(a) - g * Math.sin(a); img.top = oy + g * Math.sin(a) + g * Math.cos(a);
+    o.push(img);
+    var cap = T(c.kicker || 'Memories', { left: ox, top: oy, width: cw, fontFamily: 'Caveat', fontSize: 64 * u, fill: '#333333', textAlign: 'center', angle: -4 });
+    var capY = cw - g + 20 * u;
+    cap.left = ox - capY * Math.sin(a); cap.top = oy + capY * Math.cos(a);
+    o.push(cap);
+    var tx = land ? W * 0.06 : W * 0.08, tw = land ? W * 0.4 : W * 0.84, ty = land ? H * 0.3 : cy + chh / 2 + 60 * u;
+    var lines = land ? 2 : 1, ts = fit(c.title, tw, 130 * u, f, lines);
+    o.push(T(c.title, { left: tx, top: ty, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: land ? 'left' : 'center' }));
+    if (c.sub) o.push(T(c.sub, { left: tx, top: ty + ts * 1.25 * lines + 10 * u, width: tw, fontFamily: f.b, fontSize: 32 * u, fill: p.ink, opacity: 0.8, textAlign: land ? 'left' : 'center' }));
+    return { background: p.bg, objects: o };
+  };
+
+  L.list = function (W, H, p, f, c) {
+    var u = Math.min(W, H) / 1080, o = [], items = c.items || [];
+    var tw = W * 0.84, ts = fit(c.title, tw, 150 * u, f, 1);
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: W * 0.08, top: H * 0.06, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: p.accent, charSpacing: 300, textAlign: 'center' }));
+    o.push(T(c.title, { left: W * 0.08, top: H * 0.06 + 50 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: 'center' }));
+    var top = H * 0.06 + 50 * u + ts * 1.5, rowH = Math.min(150 * u, (H * 0.86 - top) / Math.max(1, items.length));
+    items.forEach(function (it, i) {
+      var parts = it.split('|'), y = top + i * rowH;
+      o.push(T(parts[0], { left: W * 0.1, top: y, width: W * 0.6, fontFamily: f.b, fontWeight: 'bold', fontSize: Math.min(44 * u, rowH * 0.36), fill: p.ink }));
+      if (parts[2]) o.push(T(parts[2], { left: W * 0.7, top: y, width: W * 0.2, fontFamily: f.b, fontWeight: 'bold', fontSize: Math.min(44 * u, rowH * 0.36), fill: p.accent, textAlign: 'right' }));
+      if (parts[1]) o.push(T(parts[1], { left: W * 0.1, top: y + Math.min(56 * u, rowH * 0.45), width: W * 0.75, fontFamily: f.b, fontSize: Math.min(28 * u, rowH * 0.24), fill: p.ink, opacity: 0.7 }));
+      if (i < items.length - 1) o.push(R({ left: W * 0.1, top: y + rowH - 16 * u, width: W * 0.8, height: 2 * u, fill: p.ink, opacity: 0.12 }));
+    });
+    if (c.foot) o.push(T(c.foot, { left: W * 0.08, top: H - 90 * u, width: tw, fontFamily: f.b, fontSize: 26 * u, fill: p.ink, textAlign: 'center', opacity: 0.7 }));
+    return { background: p.bg, objects: o };
+  };
+
+  L.emblem = function (W, H, p, f, c) {
+    var s = Math.min(W, H), u = s / 500, o = [], cx = W / 2, cy = H / 2, r = s * 0.36;
+    o.push(C({ left: cx - r, top: cy - r, radius: r, fill: p.accent }));
+    o.push(C({ left: cx - r * 0.86, top: cy - r * 0.86, radius: r * 0.86, fill: 'rgba(0,0,0,0)', stroke: p.bg, strokeWidth: 3 * u }));
+    var ts = fit(c.title, r * 1.4, 64 * u, f, 1);
+    o.push(T(c.title, { left: cx - r * 0.75, top: cy - ts * 0.62, width: r * 1.5, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.bg, textAlign: 'center' }));
+    if (c.sub) o.push(T(c.sub.toUpperCase(), { left: cx - r * 0.75, top: cy + ts * 0.62, width: r * 1.5, fontFamily: f.b, fontWeight: 'bold', fontSize: 13 * u, fill: p.bg, textAlign: 'center', charSpacing: 300 }));
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: cx - r * 0.75, top: cy - ts * 0.62 - 30 * u, width: r * 1.5, fontFamily: f.b, fontSize: 12 * u, fill: p.bg, textAlign: 'center', charSpacing: 400 }));
+    return { background: p.bg, objects: o };
+  };
+
+  L.wordmark = function (W, H, p, f, c) {
+    var s = Math.min(W, H), u = s / 500, o = [];
+    var mark = 90 * u;
+    o.push(R({ left: W / 2 - mark / 2, top: H * 0.26, width: mark, height: mark, rx: mark * 0.28, ry: mark * 0.28, fill: p.accent, angle: 0 }));
+    o.push(C({ left: W / 2 - mark * 0.22, top: H * 0.26 + mark * 0.28, radius: mark * 0.22, fill: p.bg }));
+    var ts = fit(c.title, W * 0.8, 70 * u, f, 1);
+    o.push(T(c.title, { left: W * 0.1, top: H * 0.26 + mark + 24 * u, width: W * 0.8, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: 'center' }));
+    if (c.sub) o.push(T(c.sub.toUpperCase(), { left: W * 0.1, top: H * 0.26 + mark + 24 * u + ts * 1.25, width: W * 0.8, fontFamily: f.b, fontSize: 14 * u, fill: p.ink, textAlign: 'center', charSpacing: 400, opacity: 0.75 }));
+    return { background: p.bg, objects: o };
+  };
+
+  L.bigNumber = function (W, H, p, f, c) {
+    var u = Math.min(W, H) / 1080, o = [];
+    var ns = fit(c.num || '50%', W * 0.84, 460 * u, f, 1);
+    o.push(T(c.num || '50%', { left: W * 0.08, top: H * 0.5 - ns * 0.75, width: W * 0.84, fontFamily: f.h, fontWeight: f.hw, fontSize: ns, fill: p.accent, textAlign: 'center', lineHeight: 0.9 }));
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: W * 0.08, top: H * 0.5 - ns * 0.75 - 80 * u, width: W * 0.84, fontFamily: f.b, fontWeight: 'bold', fontSize: 34 * u, fill: p.ink, textAlign: 'center', charSpacing: 300 }));
+    o.push(T(c.title, { left: W * 0.1, top: H * 0.5 + ns * 0.3, width: W * 0.8, fontFamily: f.b, fontWeight: 'bold', fontSize: fit(c.title, W * 0.8, 64 * u, f, 2), fill: p.ink, textAlign: 'center' }));
+    if (c.foot) o.push(T(c.foot, { left: W * 0.1, top: H - 110 * u, width: W * 0.8, fontFamily: f.b, fontSize: 28 * u, fill: p.ink, textAlign: 'center', opacity: 0.7 }));
+    return { background: p.bg, objects: o };
+  };
+
+  L.blobs = function (W, H, p, f, c) {
+    var u = Math.min(W, H) / 1080, o = [];
+    var blob = 'M52 6 C72 4 92 18 94 40 C96 62 86 86 60 92 C36 98 10 86 6 60 C2 36 22 8 52 6 Z';
+    o.push(PATH(blob, { left: -W * 0.12, top: -H * 0.1, scaleX: W * 0.006, scaleY: W * 0.006, fill: p.accent, opacity: 0.9 }));
+    o.push(PATH(blob, { left: W * 0.62, top: H * 0.66, scaleX: W * 0.005, scaleY: W * 0.005, fill: p.accent2, opacity: 0.9, angle: 40 }));
+    o.push(C({ left: W * 0.78, top: H * 0.12, radius: 30 * u, fill: p.accent2 }));
+    o.push(C({ left: W * 0.12, top: H * 0.8, radius: 18 * u, fill: p.accent }));
+    var tw = W * 0.76, ts = fit(c.title, tw, 200 * u, f, 2);
+    o.push(R({ left: W * 0.08, top: H * 0.5 - ts * 1.4, width: W * 0.84, height: ts * 2.6 + (c.sub ? 110 * u : 0), rx: 36 * u, ry: 36 * u, fill: '#ffffff', opacity: 0.94 }));
+    o.push(T(c.title, { left: W * 0.12, top: H * 0.5 - ts * 1.15, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: '#1d2230', textAlign: 'center', lineHeight: 1.0 }));
+    if (c.sub) o.push(T(c.sub, { left: W * 0.12, top: H * 0.5 + ts * 1.0, width: tw, fontFamily: f.b, fontSize: 34 * u, fill: '#4b5263', textAlign: 'center' }));
+    return { background: p.bg, objects: o };
+  };
+
+  L.card = function (W, H, p, f, c) {
+    // Business card: brand mark left, details right.
+    var u = H / 600, o = [];
+    o.push(R({ left: 0, top: 0, width: W * 0.36, height: H, fill: p.accent }));
+    o.push(C({ left: W * 0.18 - 70 * u, top: H / 2 - 110 * u, radius: 70 * u, fill: 'rgba(0,0,0,0)', stroke: p.bg, strokeWidth: 6 * u }));
+    o.push(T((c.kicker || 'AB').slice(0, 2).toUpperCase(), { left: W * 0.18 - 70 * u, top: H / 2 - 82 * u, width: 140 * u, fontFamily: f.h, fontWeight: f.hw, fontSize: 64 * u, fill: p.bg, textAlign: 'center' }));
+    o.push(T(c.foot || 'BRAND', { left: 0, top: H / 2 + 60 * u, width: W * 0.36, fontFamily: f.b, fontWeight: 'bold', fontSize: 24 * u, fill: p.bg, textAlign: 'center', charSpacing: 300 }));
+    o.push(T(c.title, { left: W * 0.42, top: H * 0.2, width: W * 0.54, fontFamily: f.h, fontWeight: f.hw, fontSize: fit(c.title, W * 0.54, 70 * u, f, 1), fill: p.ink }));
+    o.push(T(c.sub || 'Job title', { left: W * 0.42, top: H * 0.2 + 84 * u, width: W * 0.54, fontFamily: f.b, fontSize: 30 * u, fill: p.accent }));
+    o.push(R({ left: W * 0.42, top: H * 0.2 + 140 * u, width: 80 * u, height: 4 * u, fill: p.accent }));
+    o.push(T(c.body || '+1 555 0100\nhello@brand.com\nbrand.com', { left: W * 0.42, top: H * 0.2 + 170 * u, width: W * 0.54, fontFamily: f.b, fontSize: 28 * u, fill: p.ink, lineHeight: 1.5 }));
+    return { background: p.bg, objects: o };
+  };
+
+  L.resume = function (W, H, p, f, c) {
+    var u = W / 1240, o = [], side = W * 0.34;
+    o.push(R({ left: 0, top: 0, width: side, height: H, fill: p.accent }));
+    o.push(IMG(photo(c.photo || 'woman', 260 * u, 260 * u), side / 2 - 130 * u, 90 * u, 260 * u, 260 * u, 'circle'));
+    var sideInk = '#ffffff';
+    o.push(T('CONTACT', { left: 50 * u, top: 420 * u, width: side - 100 * u, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: sideInk, charSpacing: 300 }));
+    o.push(T('+1 555 0100\nhello@email.com\nyourwebsite.com\nCity, Country', { left: 50 * u, top: 470 * u, width: side - 100 * u, fontFamily: f.b, fontSize: 24 * u, fill: sideInk, lineHeight: 1.6 }));
+    o.push(T('SKILLS', { left: 50 * u, top: 720 * u, width: side - 100 * u, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: sideInk, charSpacing: 300 }));
+    ['Brand strategy', 'Visual design', 'Typography', 'Team leadership', 'Client relations'].forEach(function (s, i) {
+      o.push(T(s, { left: 50 * u, top: (770 + i * 74) * u, width: side - 100 * u, fontFamily: f.b, fontSize: 24 * u, fill: sideInk }));
+      o.push(R({ left: 50 * u, top: (806 + i * 74) * u, width: side - 100 * u, height: 8 * u, rx: 4 * u, ry: 4 * u, fill: 'rgba(255,255,255,0.3)' }));
+      o.push(R({ left: 50 * u, top: (806 + i * 74) * u, width: (side - 100 * u) * (0.95 - i * 0.1), height: 8 * u, rx: 4 * u, ry: 4 * u, fill: '#ffffff' }));
+    });
+    var x = side + 70 * u, tw = W - side - 130 * u;
+    o.push(T(c.title, { left: x, top: 100 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: fit(c.title, tw, 96 * u, f, 1), fill: p.ink }));
+    o.push(T((c.sub || 'Graphic Designer').toUpperCase(), { left: x, top: 220 * u, width: tw, fontFamily: f.b, fontSize: 28 * u, fill: p.accent, charSpacing: 300 }));
+    o.push(T('Creative designer with eight years of experience building brands, campaigns and digital products for startups and agencies.', { left: x, top: 290 * u, width: tw, fontFamily: f.b, fontSize: 24 * u, fill: p.ink, lineHeight: 1.5, opacity: 0.85 }));
+    var y = 470 * u;
+    [['EXPERIENCE', [['Senior Designer', 'Studio North  |  2021 to now', 'Led rebrands for 20+ clients and mentored a team of four.'], ['Designer', 'Bright Agency  |  2017 to 2021', 'Created campaigns across print, social and web.']]],
+      ['EDUCATION', [['BA Visual Communication', 'City University  |  2013 to 2017', 'Graduated with honors.']]]].forEach(function (sec) {
+      o.push(T(sec[0], { left: x, top: y, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: p.ink, charSpacing: 300 }));
+      o.push(R({ left: x, top: y + 48 * u, width: tw, height: 2 * u, fill: p.ink, opacity: 0.15 }));
+      y += 80 * u;
+      sec[1].forEach(function (job) {
+        o.push(T(job[0], { left: x, top: y, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 30 * u, fill: p.ink }));
+        o.push(T(job[1], { left: x, top: y + 42 * u, width: tw, fontFamily: f.b, fontSize: 22 * u, fill: p.accent }));
+        o.push(T(job[2], { left: x, top: y + 80 * u, width: tw, fontFamily: f.b, fontSize: 22 * u, fill: p.ink, opacity: 0.8, lineHeight: 1.4 }));
+        y += 170 * u;
+      });
+      y += 30 * u;
+    });
+    return { background: p.bg, objects: o };
+  };
+
+  L.slide = function (W, H, p, f, c) {
+    // Presentation title slide with a photo strip.
+    var u = Math.min(W, H) / 1080, o = [];
+    o.push(IMG(photo(c.photo || 'workspace', W * 0.42, H), W * 0.58, 0, W * 0.42, H));
+    o.push(R({ left: W * 0.06, top: H * 0.2, width: 14 * u, height: H * 0.42, fill: p.accent }));
+    var tw = W * 0.46, ts = fit(c.title, tw, 140 * u, f, 2);
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: W * 0.09, top: H * 0.2, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: p.accent, charSpacing: 300 }));
+    o.push(T(c.title, { left: W * 0.09, top: H * 0.2 + 60 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: 1.02 }));
+    if (c.sub) o.push(T(c.sub, { left: W * 0.09, top: H * 0.2 + 60 * u + ts * 2.3, width: tw, fontFamily: f.b, fontSize: 34 * u, fill: p.ink, opacity: 0.8 }));
+    if (c.foot) o.push(T(c.foot, { left: W * 0.09, top: H - 120 * u, width: tw, fontFamily: f.b, fontSize: 26 * u, fill: p.ink, opacity: 0.6 }));
+    return { background: p.bg, objects: o };
+  };
+
+  L.banner = function (W, H, p, f, c) {
+    // Very wide formats (banners, headers).
+    var u = H / 400, o = [];
+    o.push(C({ left: W * 0.78, top: -H * 0.5, radius: H * 0.9, fill: p.soft }));
+    o.push(C({ left: W * 0.9, top: H * 0.3, radius: H * 0.5, fill: p.accent, opacity: 0.85 }));
+    var tw = W * 0.6, ts = fit(c.title, tw, 120 * u, f, 1);
+    o.push(T(c.title, { left: W * 0.06, top: H * 0.5 - ts * 0.85, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink }));
+    if (c.sub) o.push(T(c.sub, { left: W * 0.06, top: H * 0.5 + ts * 0.35, width: tw, fontFamily: f.b, fontSize: Math.min(32 * u, ts * 0.38), fill: p.ink, opacity: 0.85 }));
+    return { background: lin(W, H, [p.bg, p.bg2]), objects: o };
+  };
+
+  L.wallpaper = function (W, H, p, f, c) {
+    var o = [], s = Math.min(W, H);
+    for (var i = 0; i < 6; i++) {
+      o.push(C({ left: W * ((i * 37) % 100) / 100 - s * 0.2, top: H * ((i * 53 + 10) % 100) / 100 - s * 0.2, radius: s * (0.18 + (i % 3) * 0.08),
+        fill: [p.accent, p.accent2, p.soft][i % 3], opacity: 0.55 }));
+    }
+    if (c.title) o.push(T(c.title, { left: W * 0.1, top: H * 0.45, width: W * 0.8, fontFamily: f.h, fontWeight: f.hw, fontSize: fit(c.title, W * 0.8, s * 0.12, f, 1), fill: p.ink, textAlign: 'center', opacity: 0.92 }));
+    return { background: lin(W, H, [p.bg, p.bg2]), objects: o };
+  };
+
+  /* ---------- Categories: which layouts, palettes, fonts and copy each one uses ---------- */
+  var CATS = [
+    { id: 'ig-post', name: 'Instagram posts', type: 'ig-post', tags: 'social square',
+      layouts: ['boldCenter', 'overlay', 'splitPhoto', 'blobs', 'bigNumber', 'frame', 'diagonal', 'polaroid', 'circlePhoto', 'minimal', 'band', 'cards'],
+      copy: [
+        { kicker: 'This weekend only', title: 'Mega Sale', sub: 'Up to 50% off everything in store', cta: 'Shop now', num: '50%', photo: 'fashion' },
+        { kicker: 'New arrival', title: 'Fresh Drop', sub: 'Our summer collection is here', cta: 'Discover', photo: 'beach' },
+        { kicker: 'Daily reminder', title: 'Do more of what makes you happy', sub: '@yourhandle', photo: 'flowers', foot: '@yourhandle' },
+        { kicker: 'Join us', title: 'Coffee Tasting Night', sub: 'Friday, 7 PM at the roastery', cta: 'Book a seat', photo: 'coffee', num: '7PM' },
+        { kicker: 'Tips', title: '3 Ways to Grow', sub: 'Swipe for simple habits', items: ['Read daily|Ten pages a day', 'Move more|A short walk', 'Rest well|Sleep eight hours'], photo: 'plant' },
+        { kicker: 'We are hiring', title: 'Join Our Team', sub: 'Designers and developers wanted', cta: 'Apply today', photo: 'workspace', num: '12 roles' }
+      ] },
+    { id: 'story', name: 'Stories', type: 'story', tags: 'social vertical reel',
+      layouts: ['overlay', 'boldCenter', 'splitPhoto', 'circlePhoto', 'blobs', 'polaroid', 'diagonal', 'minimal', 'band'],
+      copy: [
+        { kicker: 'New post', title: 'Check out our latest drop', sub: 'Tap the link in bio', cta: 'Swipe up', photo: 'fashion' },
+        { kicker: 'Weekend vibes', title: 'Travel Diaries', sub: 'Five days on the coast', photo: 'sea' },
+        { kicker: 'Live now', title: 'Q and A Session', sub: 'Ask me anything', cta: 'Join live', photo: 'woman' },
+        { kicker: 'Menu', title: 'Taco Tuesday', sub: 'Two for one all night', cta: 'Order now', photo: 'food' }
+      ] },
+    { id: 'ig-portrait', name: 'Portrait posts', type: 'ig-portrait', tags: 'social portrait 4:5',
+      layouts: ['overlay', 'boldCenter', 'splitPhoto', 'frame', 'minimal', 'blobs'],
+      copy: [
+        { kicker: 'Workshop', title: 'Learn Watercolor', sub: 'Beginners welcome, all materials included', cta: 'Sign up', photo: 'flowers' },
+        { kicker: 'Quote', title: 'Simplicity is the ultimate sophistication', sub: 'Leonardo da Vinci', photo: 'architecture' },
+        { kicker: 'Product launch', title: 'Meet the New Bottle', sub: 'Keeps drinks cold for 24 hours', cta: 'Pre-order', photo: 'nature' }
+      ] },
+    { id: 'fb-post', name: 'Facebook posts', type: 'fb-post', tags: 'social landscape',
+      layouts: ['splitPhoto', 'boldCenter', 'overlay', 'diagonal', 'circlePhoto', 'banner'],
+      copy: [
+        { kicker: 'Community', title: 'Neighborhood Cleanup Day', sub: 'Saturday 9 AM, gloves provided', cta: 'Volunteer', photo: 'nature' },
+        { kicker: 'Announcement', title: 'We Moved!', sub: 'Visit our new store on Main Street', cta: 'Get directions', photo: 'city' },
+        { kicker: 'Event', title: 'Spring Craft Fair', sub: 'Local makers, food trucks and music', photo: 'flowers' }
+      ] },
+    { id: 'x-post', name: 'X posts', type: 'x-post', tags: 'twitter social landscape',
+      layouts: ['minimal', 'splitPhoto', 'bigNumber', 'overlay'],
+      copy: [
+        { kicker: 'Thread', title: 'Ten lessons from building a startup', sub: 'A short thread', foot: '@founder', photo: 'laptop', num: '10' },
+        { kicker: 'Stat of the day', title: 'of people read headlines only', num: '80%', foot: 'Source: your research', photo: 'books' }
+      ] },
+    { id: 'pin', name: 'Pinterest pins', type: 'pin', tags: 'social vertical',
+      layouts: ['overlay', 'splitPhoto', 'cards', 'band', 'polaroid'],
+      copy: [
+        { kicker: 'Easy recipe', title: 'Green Smoothie Bowl', sub: '5 ingredients, 10 minutes', photo: 'fruit', items: ['Blend|Spinach, banana, mango', 'Pour|Into a chilled bowl', 'Top|Granola and berries'] },
+        { kicker: 'Home', title: 'Cozy Reading Nook Ideas', sub: 'Make the most of a small corner', photo: 'books', items: ['Light|Warm lamps', 'Texture|Soft throws', 'Green|A few plants'] }
+      ] },
+    { id: 'yt-thumb', name: 'YouTube thumbnails', type: 'yt-thumb', tags: 'video thumbnail',
+      layouts: ['splitPhoto', 'diagonal', 'overlay', 'circlePhoto', 'boldCenter', 'bigNumber'],
+      copy: [
+        { kicker: 'New video', title: '10 Tips to Design Faster', sub: 'Beginner friendly', photo: 'laptop', num: '10' },
+        { kicker: 'Vlog', title: 'I Hiked for 7 Days', sub: 'Was it worth it?', photo: 'mountain', num: '7 DAYS' },
+        { kicker: 'Review', title: 'Best Camera Under $500', sub: 'Honest review', photo: 'camera', num: '$500' },
+        { kicker: 'Recipe', title: 'Perfect Pasta at Home', sub: 'Only 15 minutes', photo: 'food', num: '15 MIN' }
+      ] },
+    { id: 'presentation', name: 'Presentations', type: 'presentation', tags: 'slides deck pitch',
+      layouts: ['slide', 'minimal', 'cards', 'bigNumber', 'boldCenter', 'splitPhoto', 'overlay'],
+      copy: [
+        { kicker: 'Quarterly review', title: 'Growth Strategy 2027', sub: 'Marketing team presentation', foot: 'Company name  |  Q1', photo: 'workspace', items: ['Research|Know the market', 'Design|Shape the offer', 'Launch|Go to market'], num: '+48%' },
+        { kicker: 'Pitch deck', title: 'The Future of Urban Farming', sub: 'Seed round 2027', foot: 'Confidential', photo: 'plant', items: ['Problem|Food travels too far', 'Solution|Vertical farms in cities', 'Market|$12B by 2030'], num: '$12B' },
+        { kicker: 'Lesson 1', title: 'Introduction to Photography', sub: 'Light, composition and color', foot: 'Course name', photo: 'camera', items: ['Light|Find the best hour', 'Frame|Rule of thirds', 'Color|Mood and tone'], num: '1/3' }
+      ] },
+    { id: 'poster', name: 'Posters', type: 'poster', tags: 'print event',
+      layouts: ['boldCenter', 'overlay', 'diagonal', 'frame', 'blobs', 'band', 'splitPhoto'],
+      copy: [
+        { kicker: 'Live music', title: 'Summer Music Festival', sub: 'August 12 to 14, City Park', cta: 'Get tickets', foot: 'festival.com', photo: 'music' },
+        { kicker: 'Exhibition', title: 'Modern Art Week', sub: 'Gallery 21, opening night 6 PM', foot: 'Free entry', photo: 'architecture' },
+        { kicker: 'Fitness', title: 'Run the City 10K', sub: 'Sunday 7 AM, register online', cta: 'Register', foot: 'runthecity.com', photo: 'road' }
+      ] },
+    { id: 'flyer', name: 'Flyers', type: 'flyer', tags: 'print marketing',
+      layouts: ['splitPhoto', 'boldCenter', 'cards', 'overlay', 'list', 'diagonal'],
+      copy: [
+        { kicker: 'Grand opening', title: 'Bakery and Cafe', sub: 'Free coffee for the first 100 guests', cta: 'Visit us', photo: 'coffee', items: ['Fresh bread|Baked every morning', 'Pastries|Sweet and savory', 'Coffee|Locally roasted'] },
+        { kicker: 'Lost dog', title: 'Have You Seen Max?', sub: 'Last seen near Oak Street. Call 555 0100', photo: 'mountain', items: ['Breed|Golden retriever', 'Age|4 years', 'Collar|Red with tag'] },
+        { kicker: 'Services', title: 'Home Cleaning Experts', sub: 'Reliable, insured and eco friendly', cta: 'Book now', photo: 'architecture', items: ['Deep clean|Top to bottom', 'Move out|Get your deposit back', 'Weekly|Always spotless'] }
+      ] },
+    { id: 'biz-card', name: 'Business cards', type: 'biz-card', tags: 'print card contact',
+      layouts: ['card', 'card', 'card', 'minimal', 'frame'],
+      copy: [
+        { kicker: 'JD', title: 'Jordan Doe', sub: 'Creative Director', foot: 'STUDIO', body: '+1 555 0100\njordan@studio.com\nstudio.com' },
+        { kicker: 'AR', title: 'Alex Rivera', sub: 'Real Estate Agent', foot: 'HOMES', body: '+1 555 0123\nalex@homes.com\nhomes.com' },
+        { kicker: 'SK', title: 'Sam Kim', sub: 'Software Engineer', foot: 'DEVCO', body: '+1 555 0199\nsam@devco.io\ndevco.io' }
+      ] },
+    { id: 'logo', name: 'Logos', type: 'logo', tags: 'brand mark',
+      layouts: ['emblem', 'wordmark', 'emblem', 'wordmark'],
+      copy: [
+        { kicker: 'Est 2026', title: 'Brew', sub: 'Coffee House' },
+        { title: 'Northwind', sub: 'Outdoor gear' },
+        { kicker: 'Studio', title: 'PIXEL', sub: 'Creative agency' },
+        { title: 'Bloom', sub: 'Flower shop' },
+        { kicker: 'The', title: 'Bakery', sub: 'Fresh daily' },
+        { title: 'Atlas', sub: 'Travel co' }
+      ] },
+    { id: 'invite', name: 'Invitations', type: 'invite', tags: 'wedding birthday party print',
+      layouts: ['frame', 'circlePhoto', 'blobs', 'boldCenter', 'polaroid'],
+      copy: [
+        { kicker: 'Together with their families', title: 'Sophia and Liam', sub: 'invite you to celebrate their wedding\nSaturday, June 20, 2027\nRose Garden Estate', foot: 'RSVP by May 1', photo: 'flowers' },
+        { kicker: 'You are invited', title: 'Emma turns 30', sub: 'Dinner, drinks and dancing\nFriday at 8 PM', foot: 'The Loft, 12 King St', photo: 'woman' },
+        { kicker: 'Please join us', title: 'Baby Shower', sub: 'Honoring Mia\nSunday, 2 PM', foot: 'RSVP to Kate', photo: 'flowers' }
+      ] },
+    { id: 'certificate', name: 'Certificates', type: 'certificate', tags: 'award print',
+      layouts: ['frame', 'frame', 'minimal'],
+      copy: [
+        { kicker: 'Certificate of achievement', title: 'Jane Smith', sub: 'For outstanding performance in the 2026 design program', foot: 'Director  |  December 2026' },
+        { kicker: 'Certificate of completion', title: 'Alex Johnson', sub: 'Has successfully completed the Web Development Bootcamp', foot: 'Instructor  |  Date' },
+        { kicker: 'Employee of the month', title: 'Sam Lee', sub: 'In recognition of dedication and teamwork', foot: 'Manager  |  Date' }
+      ] },
+    { id: 'resume', name: 'Resumes', type: 'resume', tags: 'cv job document',
+      layouts: ['resume', 'resume', 'resume'],
+      copy: [
+        { title: 'Olivia Wilson', sub: 'Graphic Designer', photo: 'woman' },
+        { title: 'Daniel Gallego', sub: 'Product Manager', photo: 'people' },
+        { title: 'Priya Nair', sub: 'Data Analyst', photo: 'woman' }
+      ] },
+    { id: 'menu', name: 'Menus', type: 'menu', tags: 'restaurant food cafe print',
+      layouts: ['list', 'list', 'list'],
+      copy: [
+        { kicker: 'Our menu', title: 'Cafe Breakfast', items: ['Avocado toast|Sourdough, chili, lime|$9', 'Pancake stack|Maple syrup, berries|$11', 'Granola bowl|Yogurt, honey, fruit|$8', 'Eggs Benedict|Ham, hollandaise|$13', 'Flat white|Double shot|$4'], foot: 'Open daily 7 AM to 2 PM' },
+        { kicker: 'Dinner', title: 'Trattoria', items: ['Bruschetta|Tomato, basil, garlic|$8', 'Margherita|Wood fired pizza|$14', 'Carbonara|Guanciale, pecorino|$16', 'Tiramisu|House recipe|$7', 'House wine|Glass|$9'], foot: 'Reservations 555 0100' },
+        { kicker: 'Drinks', title: 'Juice Bar', items: ['Green detox|Kale, apple, ginger|$7', 'Sunrise|Orange, carrot, turmeric|$7', 'Berry blast|Mixed berries, banana|$8', 'Cold brew|18 hour steep|$5'], foot: 'Ask about our daily special' }
+      ] },
+    { id: 'li-banner', name: 'LinkedIn banners', type: 'li-banner', tags: 'banner header profile',
+      layouts: ['banner', 'banner', 'banner'],
+      copy: [
+        { title: 'Helping brands tell better stories', sub: 'Brand strategist  |  Speaker  |  Writer' },
+        { title: 'Building tools for developers', sub: 'Software engineer at a startup' },
+        { title: 'Design that drives growth', sub: 'Product designer, open to projects' }
+      ] },
+    { id: 'yt-banner', name: 'YouTube banners', type: 'yt-banner', tags: 'channel art banner',
+      layouts: ['banner', 'banner', 'overlay'],
+      copy: [
+        { title: 'Cooking with Maya', sub: 'New recipes every Tuesday', photo: 'food' },
+        { title: 'Tech Explained', sub: 'Gadgets, reviews and how-tos', photo: 'laptop' }
+      ] },
+    { id: 'fb-cover', name: 'Facebook covers', type: 'fb-cover', tags: 'banner header',
+      layouts: ['banner', 'band', 'banner'],
+      copy: [
+        { kicker: 'Welcome', title: 'Green Leaf Garden Center', sub: 'Plants, pots and expert advice', photo: 'plant' },
+        { kicker: 'Since 1998', title: 'Harbor Fish Market', sub: 'Fresh catch every morning', photo: 'sea' }
+      ] },
+    { id: 'email-header', name: 'Email headers', type: 'email-header', tags: 'newsletter banner',
+      layouts: ['banner', 'banner', 'banner'],
+      copy: [{ title: 'The Monday Newsletter', sub: 'Issue 42' }, { title: 'Holiday Sale', sub: '30% off sitewide' }, { title: 'Product Update', sub: 'What is new this month' }] },
+    { id: 'infographic', name: 'Infographics', type: 'infographic', tags: 'data chart steps',
+      layouts: ['cards', 'list', 'cards'],
+      copy: [
+        { title: 'How Coffee Is Made', sub: 'From farm to cup', items: ['Harvest|Cherries are picked by hand', 'Process|Beans are washed and dried', 'Roast|Heat brings out flavor', 'Brew|Hot water meets ground coffee'] },
+        { kicker: 'Guide', title: 'Healthy Habits', items: ['Drink water|Eight glasses a day', 'Walk|10,000 steps', 'Sleep|Seven to nine hours', 'Unplug|An hour before bed', 'Stretch|Five minutes each morning'], foot: 'Small steps, big results' }
+      ] },
+    { id: 'postcard', name: 'Postcards', type: 'postcard', tags: 'print travel',
+      layouts: ['overlay', 'polaroid', 'splitPhoto', 'band'],
+      copy: [
+        { kicker: 'Greetings from', title: 'The Mountains', sub: 'Wish you were here', photo: 'mountain' },
+        { kicker: 'Hello from', title: 'Sunny Beach', sub: 'Sun, sand and sea', photo: 'beach' }
+      ] },
+    { id: 'desktop-wallpaper', name: 'Desktop wallpapers', type: 'desktop-wallpaper', tags: 'background personal',
+      layouts: ['wallpaper', 'wallpaper', 'wallpaper', 'overlay'],
+      copy: [{ title: 'Stay focused' }, { title: '' }, { title: 'Dream big' }, { title: 'Breathe', sub: 'One thing at a time', photo: 'lake' }] },
+    { id: 'phone-wallpaper', name: 'Phone wallpapers', type: 'phone-wallpaper', tags: 'background personal',
+      layouts: ['wallpaper', 'wallpaper', 'overlay'],
+      copy: [{ title: 'Good vibes' }, { title: '' }, { title: 'Wander', sub: 'Explore more', photo: 'forest' }] }
   ];
 
-  window.PIX_COMBOS = [
-    { a: ['Bebas Neue', 'normal', 'BOLD STATEMENT'], b: ['Inter', 'normal', 'Supporting line of text'] },
-    { a: ['Playfair Display', 'bold', 'Elegant Title'], b: ['Montserrat', 'normal', 'MODERN SUBTITLE'] },
-    { a: ['Pacifico', 'normal', 'Hello there'], b: ['Poppins', 'normal', 'Fun and friendly'] },
-    { a: ['Montserrat', '900', 'STRONG'], b: ['Merriweather', 'normal', 'A classic body serif'] },
-    { a: ['Lobster', 'normal', 'Grand Opening'], b: ['Raleway', 'normal', 'This Saturday at noon'] },
-    { a: ['Oswald', 'bold', 'HEADLINE NEWS'], b: ['Roboto Mono', 'normal', 'code_and_data'] }
-  ];
+  var PAL_ORDER = ['sunset', 'mint', 'night', 'cream', 'berry', 'ocean', 'forest', 'blush', 'mono', 'lemon', 'slate', 'sky', 'coral', 'gold', 'lilac', 'tomato'];
+  var FONT_ORDER = ['bold', 'modern', 'editorial', 'friendly', 'tech', 'punchy', 'classic', 'retro', 'clean', 'magazine', 'slab', 'hand', 'corporate', 'elegant'];
+  var LAYOUT_FONTS = { frame: ['elegant', 'classic', 'editorial'], emblem: ['slab', 'classic', 'retro', 'modern', 'editorial', 'bold'], wordmark: ['clean', 'tech', 'editorial', 'friendly', 'modern', 'retro'],
+    card: ['corporate', 'editorial', 'tech'], resume: ['corporate', 'editorial', 'clean'], list: ['editorial', 'magazine', 'friendly'], banner: ['modern', 'editorial', 'tech', 'friendly', 'clean'] };
+  var LAYOUT_PALS = { frame: ['cream', 'gold', 'blush', 'mono', 'forest'], resume: ['slate', 'ocean', 'forest'], card: ['mono', 'cream', 'slate', 'mint'], list: ['cream', 'mono', 'mint', 'night'],
+    overlay: ['sunset', 'berry', 'lemon', 'ocean', 'tomato'], band: ['mono', 'cream', 'night', 'lemon'], emblem: ['cream', 'night', 'forest', 'tomato', 'mint', 'gold'], wordmark: ['mono', 'sky', 'cream', 'lilac', 'mint', 'night'] };
+
+  var list = [];
+  CATS.forEach(function (cat, ci) {
+    var t = type(cat.type);
+    cat.layouts.forEach(function (lname, i) {
+      var copy = cat.copy[i % cat.copy.length];
+      var pals = LAYOUT_PALS[lname] || PAL_ORDER, fonts = LAYOUT_FONTS[lname] || FONT_ORDER;
+      var pal = P[pals[(i + ci * 3) % pals.length]], font = F[fonts[(i * 2 + ci) % fonts.length]];
+      if (lname === 'frame' && cat.id === 'invite' && i > 0) font = F[['classic', 'editorial'][i % 2]];
+      var name = (copy.title || copy.sub || cat.name).replace(/\n/g, ' ');
+      list.push({
+        id: cat.id + '-' + i, name: name, category: cat.id, w: t.w, h: t.h, typeName: t.name,
+        tags: [cat.name, cat.tags, lname, copy.kicker || '', copy.sub || ''].join(' ').toLowerCase(),
+        fonts: [font.h, font.b],
+        build: (function (fn, pal, font, copy) { return function (W, H) { return fn(W, H, pal, font, copy); }; })(L[lname], pal, font, copy)
+      });
+    });
+  });
+
+  // The hand-made featured designs from version 1.
+  (window.PIX_FEATURED || []).forEach(function (t, i) {
+    list.push({ id: 'featured-' + i, name: t.name, category: 'featured', w: t.w, h: t.h, typeName: t.w + ' x ' + t.h, tags: ('featured ' + t.name).toLowerCase(), build: t.build, fonts: [] });
+  });
+
+  var categories = [{ id: 'featured', name: 'Featured' }].concat(CATS.map(function (c) { return { id: c.id, name: c.name }; }));
+
+  window.PIX_TYPES = TYPES;
+  window.PIX_TEMPLATES = list;
+  window.PIX_TEMPLATE_CATS = categories;
+  window.PIX_PHOTOS = PH;
 })();
