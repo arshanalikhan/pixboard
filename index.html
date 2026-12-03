@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixboard | Free Online Design Editor</title>
+  <meta name="description" content="Pixboard is a free, open source design editor that runs in your browser. Make social posts, posters, slides and more.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Poppins:wght@400;600;800&family=Montserrat:wght@400;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=Lobster&family=Pacifico&family=Roboto+Mono:wght@400;700&family=Oswald:wght@400;700&family=Dancing+Script:wght@400;700&family=Merriweather:wght@400;700&family=Raleway:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="favicon.svg" alt="" width="28" height="28">
+      <span>Pixboard</span>
+    </div>
+    <input id="designName" class="design-name" value="Untitled design" aria-label="Design name">
+    <div class="topbar-group">
+      <button class="btn ghost" id="btnNew" title="New design">New</button>
+      <button class="btn ghost" id="btnOpen" title="Open a .pixboard.json project">Open</button>
+      <button class="btn ghost" id="btnSave" title="Download project file">Save</button>
+      <input type="file" id="openFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="topbar-group">
+      <button class="icon-btn" id="btnUndo" title="Undo (Ctrl+Z)">
+        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      </button>
+      <button class="icon-btn" id="btnRedo" title="Redo (Ctrl+Y)">
+        <svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+      </button>
+    </div>
+    <div class="topbar-group">
+      <select id="sizePreset" class="select" title="Design size">
+        <option value="1080x1080">Square post (1080 x 1080)</option>
+        <option value="1080x1350">Portrait post (1080 x 1350)</option>
+        <option value="1080x1920">Story (1080 x 1920)</option>
+        <option value="1280x720">Thumbnail (1280 x 720)</option>
+        <option value="1920x1080">Presentation (1920 x 1080)</option>
+        <option value="1200x628">Link banner (1200 x 628)</option>
+        <option value="1500x500">Header banner (1500 x 500)</option>
+        <option value="1240x1754">A4 poster (1240 x 1754)</option>
+        <option value="1050x600">Business card (1050 x 600)</option>
+        <option value="custom">Custom size...</option>
+      </select>
+    </div>
+    <div class="spacer"></div>
+    <div class="dropdown">
+      <button class="btn primary" id="btnDownload">Download</button>
+      <div class="dropdown-menu" id="downloadMenu">
+        <label class="field">File type
+          <select id="exportType" class="select">
+            <option value="png">PNG (image)</option>
+            <option value="jpeg">JPG (smaller image)</option>
+            <option value="pdf">PDF (all pages)</option>
+            <option value="svg">SVG (vector)</option>
+          </select>
+        </label>
+        <label class="field">Quality
+          <select id="exportScale" class="select">
+            <option value="1">1x</option>
+            <option value="2" selected>2x (sharper)</option>
+            <option value="3">3x</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="exportAll"> All pages (PNG/JPG as separate files)</label>
+        <label class="check"><input type="checkbox" id="exportTransparent"> Transparent background (PNG)</label>
+        <button class="btn primary full" id="btnDoExport">Download</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app">
+    <nav class="rail" aria-label="Tools">
+      <button class="rail-btn active" data-panel="templates">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>Templates</span>
+      </button>
+      <button class="rail-btn" data-panel="text">
+        <svg viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+        <span>Text</span>
+      </button>
+      <button class="rail-btn" data-panel="elements">
+        <svg viewBox="0 0 24 24"><circle cx="7.5" cy="7.5" r="4"/><rect x="13" y="13" width="8" height="8" rx="1"/><path d="m17 3 4 7h-8z"/></svg>
+        <span>Elements</span>
+      </button>
+      <button class="rail-btn" data-panel="uploads">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+        <span>Uploads</span>
+      </button>
+      <button class="rail-btn" data-panel="background">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 15 5-5 4 4 3-3 6 6"/></svg>
+        <span>Background</span>
+      </button>
+      <button class="rail-btn" data-panel="layers">
+        <svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>
+        <span>Layers</span>
+      </button>
+    </nav>
+
+    <aside class="panel" id="leftPanel">
+      <section class="panel-page active" data-page="templates">
+        <h2>Templates</h2>
+        <p class="muted">Click a template to apply it to the current page.</p>
+        <div class="template-grid" id="templateGrid"></div>
+      </section>
+
+      <section class="panel-page" data-page="text">
+        <h2>Text</h2>
+        <button class="text-add heading" data-text="heading">Add a heading</button>
+        <button class="text-add subheading" data-text="subheading">Add a subheading</button>
+        <button class="text-add body" data-text="body">Add a little bit of body text</button>
+        <h3>Font combinations</h3>
+        <div class="combo-grid" id="comboGrid"></div>
+      </section>
+
+      <section class="panel-page" data-page="elements">
+        <h2>Elements</h2>
+        <h3>Shapes</h3>
+        <div class="shape-grid" id="shapeGrid"></div>
+        <h3>Lines</h3>
+        <div class="shape-grid" id="lineGrid"></div>
+        <h3>Decorative</h3>
+        <div class="shape-grid" id="decoGrid"></div>
+      </section>
+
+      <section class="panel-page" data-page="uploads">
+        <h2>Uploads</h2>
+        <label class="upload-drop" id="uploadDrop">
+          <input type="file" id="uploadInput" accept="image/*" multiple hidden>
+          <strong>Upload images</strong>
+          <span class="muted">or drag and drop them here or onto the page. You can also paste with Ctrl+V.</span>
+        </label>
+        <div class="upload-grid" id="uploadGrid"></div>
+      </section>
+
+      <section class="panel-page" data-page="background">
+        <h2>Background</h2>
+        <label class="field">Custom color <input type="color" id="bgColor" value="#ffffff"></label>
+        <h3>Solid colors</h3>
+        <div class="swatch-grid" id="bgSwatches"></div>
+        <h3>Gradients</h3>
+        <div class="swatch-grid" id="bgGradients"></div>
+      </section>
+
+      <section class="panel-page" data-page="layers">
+        <h2>Layers</h2>
+        <p class="muted">Top of the list is in front. Click to select.</p>
+        <ul class="layer-list" id="layerList"></ul>
+      </section>
+    </aside>
+
+    <main class="workspace" id="workspace">
+      <div class="canvas-scroller" id="scroller">
+        <div class="canvas-holder" id="canvasHolder">
+          <canvas id="c"></canvas>
+        </div>
+      </div>
+      <div class="bottombar">
+        <div class="pages" id="pageStrip"></div>
+        <button class="btn ghost small" id="btnAddPage" title="Add page">+ Page</button>
+        <div class="spacer"></div>
+        <button class="icon-btn small" id="zoomOut" title="Zoom out">-</button>
+        <input type="range" id="zoomRange" min="10" max="300" value="50" aria-label="Zoom">
+        <button class="icon-btn small" id="zoomIn" title="Zoom in">+</button>
+        <button class="btn ghost small" id="zoomFit" title="Fit to screen"><span id="zoomLabel">50%</span></button>
+      </div>
+    </main>
+
+    <aside class="props" id="props">
+      <div class="props-empty" id="propsEmpty">
+        <h2>Design</h2>
+        <p class="muted">Select something on the page to edit it.</p>
+        <div class="kbd-help">
+          <div><kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo</div>
+          <div><kbd>Ctrl</kbd>+<kbd>Y</kbd> Redo</div>
+          <div><kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>V</kbd> Copy, paste</div>
+          <div><kbd>Ctrl</kbd>+<kbd>D</kbd> Duplicate</div>
+          <div><kbd>Del</kbd> Delete</div>
+          <div><kbd>Arrows</kbd> Nudge (Shift for 10px)</div>
+          <div><kbd>Ctrl</kbd>+<kbd>G</kbd> Group</div>
+          <div>Scroll + <kbd>Ctrl</kbd> Zoom</div>
+        </div>
+      </div>
+
+      <div class="props-body" id="propsBody" hidden>
+        <div class="props-actions">
+          <button class="icon-btn" id="actDuplicate" title="Duplicate (Ctrl+D)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button>
+          <button class="icon-btn" id="actLock" title="Lock or unlock"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+          <button class="icon-btn" id="actGroup" title="Group or ungroup (Ctrl+G)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/><path d="M7 15v2a2 2 0 0 0 2 2h2M15 7h2a2 2 0 0 1 2 2v2"/></svg></button>
+          <button class="icon-btn danger" id="actDelete" title="Delete (Del)"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 15h10l1-15"/></svg></button>
+        </div>
+
+        <div class="prop-section" data-for="text">
+          <h3>Text</h3>
+          <label class="field">Font
+            <select id="pFont" class="select"></select>
+          </label>
+          <div class="row">
+            <label class="field">Size <input type="number" id="pFontSize" min="4" max="800"></label>
+            <label class="field">Line height <input type="number" id="pLineHeight" min="0.5" max="4" step="0.05"></label>
+          </div>
+          <label class="field">Letter spacing <input type="range" id="pCharSpacing" min="-200" max="1000" step="10"></label>
+          <div class="toggle-row">
+            <button class="tog" id="pBold" title="Bold"><b>B</b></button>
+            <button class="tog" id="pItalic" title="Italic"><i>I</i></button>
+            <button class="tog" id="pUnderline" title="Underline"><u>U</u></button>
+            <button class="tog" id="pUpper" title="Uppercase">Aa</button>
+            <span class="sep"></span>
+            <button class="tog" data-align="left" title="Align left"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14"/></svg></button>
+            <button class="tog" data-align="center" title="Align center"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M5 18h14"/></svg></button>
+            <button class="tog" data-align="right" title="Align right"><svg viewBox="0 0 24 24"><path d="M4 6h16M10 12h10M6 18h14"/></svg></button>
+          </div>
+        </div>
+
+        <div class="prop-section" data-for="fill">
+          <h3>Color</h3>
+          <div class="row">
+            <label class="field">Fill <input type="color" id="pFill"></label>
+            <label class="field">Border <input type="color" id="pStroke"></label>
+          </div>
+          <label class="field">Border width <input type="range" id="pStrokeWidth" min="0" max="40" step="1"></label>
+          <div class="prop-section-inner" data-for="rect">
+            <label class="field">Corner radius <input type="range" id="pRadius" min="0" max="300" step="1"></label>
+          </div>
+        </div>
+
+        <div class="prop-section" data-for="image">
+          <h3>Image adjustments</h3>
+          <label class="field">Brightness <input type="range" id="fBrightness" min="-1" max="1" step="0.05" value="0"></label>
+          <label class="field">Contrast <input type="range" id="fContrast" min="-1" max="1" step="0.05" value="0"></label>
+          <label class="field">Saturation <input type="range" id="fSaturation" min="-1" max="1" step="0.05" value="0"></label>
+          <label class="field">Blur <input type="range" id="fBlur" min="0" max="1" step="0.02" value="0"></label>
+          <div class="row">
+            <label class="check"><input type="checkbox" id="fGray"> Black and white</label>
+            <label class="check"><input type="checkbox" id="fSepia"> Sepia</label>
+          </div>
+          <button class="btn ghost small" id="fReset">Reset adjustments</button>
+        </div>
+
+        <div class="prop-section" data-for="any">
+          <h3>Effects</h3>
+          <label class="field">Transparency <input type="range" id="pOpacity" min="0" max="1" step="0.01"></label>
+          <label class="check"><input type="checkbox" id="pShadow"> Drop shadow</label>
+          <div class="row">
+            <button class="btn ghost small" id="pFlipX">Flip horizontal</button>
+            <button class="btn ghost small" id="pFlipY">Flip vertical</button>
+          </div>
+        </div>
+
+        <div class="prop-section" data-for="any">
+          <h3>Position</h3>
+          <div class="align-grid">
+            <button class="tog" data-palign="left" title="Align to left of page">Left</button>
+            <button class="tog" data-palign="hcenter" title="Center horizontally">Center</button>
+            <button class="tog" data-palign="right" title="Align to right of page">Right</button>
+            <button class="tog" data-palign="top" title="Align to top of page">Top</button>
+            <button class="tog" data-palign="vcenter" title="Center vertically">Middle</button>
+            <button class="tog" data-palign="bottom" title="Align to bottom of page">Bottom</button>
+          </div>
+          <div class="align-grid">
+            <button class="tog" id="zFront" title="Bring to front">To front</button>
+            <button class="tog" id="zForward" title="Bring forward">Forward</button>
+            <button class="tog" id="zBackward" title="Send backward">Backward</button>
+            <button class="tog" id="zBack" title="Send to back">To back</button>
+          </div>
+          <div class="row">
+            <label class="field">X <input type="number" id="pX"></label>
+            <label class="field">Y <input type="number" id="pY"></label>
+          </div>
+          <div class="row">
+            <label class="field">W <input type="number" id="pW" min="1"></label>
+            <label class="field">H <input type="number" id="pH" min="1"></label>
+          </div>
+          <label class="field">Rotation <input type="number" id="pAngle" min="-360" max="360"></label>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <dialog id="sizeDialog" class="dialog">
+    <form method="dialog">
+      <h2>Custom size</h2>
+      <div class="row">
+        <label class="field">Width (px) <input type="number" id="customW" min="50" max="8000" value="1200"></label>
+        <label class="field">Height (px) <input type="number" id="customH" min="50" max="8000" value="800"></label>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn ghost" value="cancel">Cancel</button>
+        <button class="btn primary" value="ok" id="customOk">Apply</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/fabric.min.js"></script>
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
