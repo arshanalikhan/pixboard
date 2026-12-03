@@ -16,7 +16,12 @@ Live: https://arshanalikhan.github.io/pixboard/
 - Templates for every size, applied to the current page and fitted to your size
 - Elements: shapes, lines and arrows, about 2,000 icons, emoji stickers, photo frames, photo grids, charts, tables and QR codes
 - Text: 83 fonts, 16 font combinations, brand fonts, size, color, bold, italic, underline, strikethrough, uppercase, alignment, lists, spacing, curved text and effects (shadow, lift, hollow, splice, outline, echo, glitch, neon, background, glow)
-- Photos: free stock photo search, uploads (drag and drop or paste), crop, flip, shape masks, rounded corners, 13 filters, 14 adjustments (brightness, contrast, highlights, shadows, saturation, vibrance, temperature, tint, hue, sharpness, blur, vignette, grain, pixelate), set as background, and a background remover that runs in your browser
+- Photos: free stock photo search, uploads (drag and drop or paste), replace a photo in place, crop with ratios and straighten, flip, shape masks, rounded corners and set as background
+- Edit image: 23 filters with intensity; adjustments for white balance, light, color and texture (temperature, tint, brightness, contrast, highlights, shadows, whites, blacks, vibrance, saturation, hue, clarity, sharpness, vignette); auto adjust; color edit for the photo's main colors; invert
+- Selective edits: adjust only the foreground, only the background, or an area you brush
+- Photo effects: duotone, auto focus, blur, pixelate, grain, screen, glitch and poster, which can be combined
+- Photo shadows: glow, drop, outline, curved, page lift, angled and backdrop, each with its own controls
+- Background remover that runs in your browser, with erase and restore brushes to touch up the edges
 - Draw: pen, marker, highlighter and eraser
 - Brand kit: logos, brand colors and brand fonts, saved in your browser
 - Animations: 18 element and page animations, 7 page transitions, page timing, preview
@@ -57,7 +62,8 @@ js/panels.js               Templates, text, brand kit, uploads, photos, drawing,
 js/elements.js             Shapes, lines, icons, stickers, frames, grids, charts, tables, QR codes
 js/animate.js              Animation engine, animate panel, presentation mode
 js/export.js               PNG, JPG, PDF, SVG, video, GIF and ZIP downloads
-js/features.js             Top bar, File menu, zoom, rulers and guides, resize, find and replace, share links, background remover
+js/photo.js                Photo engine: filters, adjustments, effects, selective edits, shadows, background remover and brushes
+js/features.js             Top bar, File menu, zoom, rulers and guides, resize, find and replace, share links
 js/home.js                 Home dashboard, routing, creating and opening designs, shared view links
 js/store.js                Design storage in IndexedDB
 js/templates.js            Design sizes and the template library
@@ -70,7 +76,7 @@ vendor/                    Third-party libraries and icon and sticker sets
 ## Notes
 
 - Designs, uploads and your brand kit are stored in your own browser (IndexedDB). Save a project file to move them to another computer.
-- Fonts load from Google Fonts and stock photos from Openverse and Picsum. Video encoding (Mediabunny) and the background remover model load from public CDNs the first time you use them.
+- Fonts load from Google Fonts and stock photos from Openverse and Picsum. Video encoding (Mediabunny) and the subject model behind the background remover (about 100 MB, kept in your browser's cache afterwards) load from public CDNs the first time you use them.
 - `vendor/fabric.min.js` carries two small fixes to Fabric.js 5.3.0 (a crash when saving text without style data, and a text baseline warning in recent Chrome).
 
 ## License

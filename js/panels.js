@@ -450,9 +450,9 @@
     b.firstChild.onerror = function () { b.remove(); };
     b.addEventListener('click', function () {
       PB.toast('Adding photo...', 1500);
-      var a = PB.active();
+      var target = PB.photoTarget(); PB.replaceTarget = null;
       var go = function (url) {
-        if (a && PB.isFrame(a)) return PB.fillFrame(a, url, credit);
+        if (target) return PB.fillFrame(target, url, credit);
         return PB.loadImage(url).then(function (img) {
           var s = Math.min((PB.W() * 0.7) / img.width, (PB.H() * 0.7) / img.height, 1);
           img.set({ scaleX: s, scaleY: s, name: 'Photo', pbCredit: credit || null }); PB.addObject(img); return img;

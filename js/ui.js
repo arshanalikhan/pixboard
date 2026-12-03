@@ -3,7 +3,7 @@
  */
 (function () {
   'use strict';
-  var PB = window.PB, $ = PB.$, $$ = PB.$$, canvas = PB.canvas, state = PB.state;
+  var PB = window.PB, $ = PB.$, $$ = PB.$$, canvas = PB.canvas, state = PB.state, P = PB.photo;
   var isText = PB.isText, isImage = PB.isImage;
 
   /* ---------- Icons ---------- */
@@ -386,9 +386,10 @@
 
   function imageControls(objs) {
     var img = objs[0];
-    ctx.appendChild(btn('sliders-horizontal', 'Edit image', function () { PB.openPanel('adjust'); }, { label: 'Edit', cls: 'labeled' }));
-    ctx.appendChild(btn('wand-sparkles', 'Remove the background', function () { if (PB.removeBackground) PB.removeBackground(img); }, { label: 'BG remover', cls: 'labeled' }));
-    ctx.appendChild(btn('crop', 'Crop (double-click)', function () { PB.startCrop(img); }, { label: 'Crop', cls: 'labeled' }));
+    ctx.appendChild(btn('sliders-horizontal', 'Edit image: filters, effects, shadows and adjustments', function () { PB.openPhoto('main'); }, { label: 'Edit', cls: 'labeled' }));
+    ctx.appendChild(btn('wand-sparkles', img.pbMask ? 'Erase or restore parts of the cut-out' : 'Remove the background', function () { PB.removeBackground(img); }, { label: 'BG remover', cls: 'labeled', on: !!img.pbMask }));
+    ctx.appendChild(btn('crop', 'Crop and straighten (double-click)', function () { PB.startCrop(img); }, { label: 'Crop', cls: 'labeled' }));
+    ctx.appendChild(btn('replace', 'Replace this photo', function (e, b) { replacePopover(b, img); }, { label: 'Replace', cls: 'labeled' }));
     ctx.appendChild(btn('flip-horizontal-2', 'Flip', function (e, b) {
       PB.popover(b, function (p) {
         var m = h('div', { class: 'menu-list' });
@@ -424,23 +425,80 @@
     }, { label: 'Shape', cls: 'labeled' }));
     ctx.appendChild(btn('square-dashed', 'Border and corners', function (e, b) { PB.popover(b, function (p) { borderPopover(p, false); }); }));
   }
+  // Replace keeps the photo's size, position, shape, border and shadow.
+  function replacePopover(anchor, img) {
+    PB.popover(anchor, function (p) {
+      var m = h('div', { class: 'menu-list' });
+      [['upload', 'Upload a photo', function () { PB.replaceTarget = img; $('#uploadInput').click(); }],
+        ['image', 'Choose from your uploads', function () { PB.replaceTarget = img; PB.openPanel('uploads'); PB.toast('Pick a photo to put in place of the selected one.', 4000); }],
+        ['image-plus', 'Choose a stock photo', function () { PB.replaceTarget = img; PB.openPanel('photos'); PB.toast('Pick a photo to put in place of the selected one.', 4000); }]
+      ].forEach(function (it) {
+        var q = h('button', null, PB.icon(it[0]) + '<span>' + it[1] + '</span>');
+        q.addEventListener('click', function () { PB.closePopover(); it[2](); });
+        m.appendChild(q);
+      });
+      p.appendChild(m);
+    });
+  }
   function maskIcon(name) {
     var c = document.createElement('canvas'); c.width = 40; c.height = 40;
     var x = c.getContext('2d'); x.translate(20, 20); PB.CLIPS[name](x, 30, 30, 0); x.fillStyle = '#7a8295'; x.fill();
     return '<img alt="" src="' + c.toDataURL() + '">';
   }
 
+  var CROP_RATIOS = [['Original', 'original', 0], ['Square 1:1', 1, 1], ['Portrait 4:5', 4, 5], ['Landscape 5:4', 5, 4], ['Portrait 3:4', 3, 4], ['Landscape 4:3', 4, 3],
+    ['Portrait 2:3', 2, 3], ['Landscape 3:2', 3, 2], ['Story 9:16', 9, 16], ['Widescreen 16:9', 16, 9]];
   function cropControls() {
+    var img = PB.cropImage();
     ctx.appendChild(h('span', { class: 'cb-title' }, 'Crop'));
-    [['Free', 0, 0], ['1:1', 1, 1], ['4:5', 4, 5], ['3:4', 3, 4], ['16:9', 16, 9], ['9:16', 9, 16], ['4:3', 4, 3]].forEach(function (r) {
-      if (!r[1]) return;
-      ctx.appendChild(btn(null, 'Crop to ' + r[0], function () { PB.cropToRatio(r[1], r[2]); }, { label: r[0], cls: 'labeled' }));
-    });
+    ctx.appendChild(btn('frame', 'Aspect ratio', function (e, b) {
+      PB.popover(b, function (p) {
+        var m = h('div', { class: 'menu-list' });
+        CROP_RATIOS.forEach(function (r) {
+          var q = h('button', null, '<span>' + r[0] + '</span>');
+          q.addEventListener('click', function () { PB.cropToRatio(r[1], r[2]); PB.closePopover(); });
+          m.appendChild(q);
+        });
+        p.appendChild(m);
+      });
+    }, { label: 'Ratio', cls: 'labeled' }));
+    if (img) {
+      var st = h('label', { class: 'cb-range', title: 'Straighten (double-click to reset)' }, '<span>Straighten</span><input type="range" min="-45" max="45" step="0.5"><output></output>');
+      var inp = st.querySelector('input'), out = st.querySelector('output'), raf = 0;
+      inp.value = img.pbStraighten || 0; out.textContent = (+inp.value) + '\u00b0';
+      var apply = function (v) {
+        img.pbStraighten = v; out.textContent = v + '\u00b0';
+        if (!raf) raf = requestAnimationFrame(function () { raf = 0; P.render(img); PB.refreshCropGhost(); });
+      };
+      inp.addEventListener('input', function () { apply(+inp.value); });
+      inp.addEventListener('dblclick', function () { inp.value = 0; apply(0); });
+      ctx.appendChild(st);
+    }
     ctx.appendChild(sep());
     ctx.appendChild(btn('rotate-ccw', 'Reset crop', function () { PB.resetCrop(); }, { label: 'Reset', cls: 'labeled' }));
     ctx.appendChild(h('span', { class: 'spacer' }));
     ctx.appendChild(btn('x', 'Cancel (Esc)', function () { PB.endCrop(false); }, { label: 'Cancel', cls: 'labeled' }));
     ctx.appendChild(btn('check', 'Done (Enter)', function () { PB.endCrop(true); }, { label: 'Done', cls: 'labeled primary' }));
+  }
+
+  // While erasing, restoring or brushing an area to adjust.
+  function brushControls() {
+    var b = P.brushState(); if (!b) return;
+    var alpha = b.kind === 'alpha';
+    ctx.appendChild(h('span', { class: 'cb-title' }, alpha ? 'Erase and restore' : 'Brush the area to adjust'));
+    (alpha ? [['erase', 'Erase', 'eraser'], ['restore', 'Restore', 'brush']] : [['paint', 'Brush', 'brush'], ['erase', 'Erase', 'eraser']]).forEach(function (m) {
+      ctx.appendChild(btn(m[2], m[1], function () { P.setBrush('mode', m[0]); updateCtx(); }, { label: m[1], cls: 'labeled', on: b.mode === m[0] }));
+    });
+    ctx.appendChild(sep());
+    var sz = h('label', { class: 'cb-range', title: 'Brush size ([ and ] keys)' }, '<span>Size</span><input type="range" min="6" max="300" step="1"><output></output>');
+    var si = sz.querySelector('input'), so = sz.querySelector('output');
+    si.value = b.size; so.textContent = b.size;
+    si.addEventListener('input', function () { P.setBrush('size', +si.value); so.textContent = si.value; });
+    ctx.appendChild(sz);
+    ctx.appendChild(btn('rotate-ccw', alpha ? 'Start over' : 'Clear the brushed area', function () { P.resetBrush(); }, { label: 'Reset', cls: 'labeled' }));
+    ctx.appendChild(h('span', { class: 'spacer' }));
+    ctx.appendChild(btn('x', 'Cancel (Esc)', function () { P.endBrush(false); }, { label: 'Cancel', cls: 'labeled' }));
+    ctx.appendChild(btn('check', 'Done (Enter)', function () { P.endBrush(true); }, { label: 'Done', cls: 'labeled primary' }));
   }
 
   function pageControls() {
@@ -459,6 +517,7 @@
     ctx.innerHTML = '';
     if (state.readOnly) return;
     if (PB.cropping) { cropControls(); PB.fillIcons(ctx); return; }
+    if (P.brushing()) { brushControls(); PB.fillIcons(ctx); return; }
     var a = PB.active(), objs = PB.deepObjects();
     if (!a) { pageControls(); PB.fillIcons(ctx); return; }
     var anyText = objs.some(isText), allImg = objs.length && objs.every(isImage);
@@ -470,7 +529,8 @@
     else if (!allImg) shapeControls(objs.filter(function (o) { return !isImage(o); }));
     if (!anyText && (allImg || objs.some(function (o) { return !isText(o); }))) {
       ctx.appendChild(sep());
-      if (!anyText) ctx.appendChild(btn('sparkles', 'Shadows and effects', function () { PB.openPanel('effects'); }, { label: 'Effects', cls: 'labeled' }));
+      // A single photo has its shadows and effects in Edit image.
+      if (!(allImg && objs.length === 1)) ctx.appendChild(btn('sparkles', 'Shadows', function () { PB.openPanel('effects'); }, { label: 'Effects', cls: 'labeled' }));
     }
     ctx.appendChild(btn('clapperboard', 'Animate', function () { PB.openPanel('animate'); }, { label: 'Animate', cls: 'labeled' }));
     ctx.appendChild(btn('move', 'Position', function () { PB.openPanel('position'); }, { label: 'Position', cls: 'labeled' }));
@@ -631,21 +691,6 @@
     }
     t.dirty = true;
   };
-  var OBJ_SHADOWS = [['none', 'None'], ['drop', 'Drop'], ['glow', 'Glow'], ['lift', 'Lift'], ['angled', 'Angled'], ['outline', 'Outline']];
-  function applyObjShadow(o, name, opts) {
-    var b = PB.base();
-    opts = Object.assign({ blur: 40, offset: 30, dir: -45, transparency: 60, color: '#000000' }, opts || {});
-    o.pbEffect = name === 'none' ? null : name; o.pbEffectOpts = name === 'none' ? null : opts;
-    if (name === 'none') { o.set('shadow', null); if (o.pbOutline) { o.set({ stroke: null, strokeWidth: 0 }); } return; }
-    var d = opts.dir * Math.PI / 180, off = opts.offset * b * 0.6;
-    var col = PB.rgba(opts.color, 1 - opts.transparency / 100);
-    if (name === 'drop') o.set('shadow', new fabric.Shadow({ color: col, blur: opts.blur * b, offsetX: Math.cos(d) * off, offsetY: -Math.sin(d) * off }));
-    if (name === 'glow') o.set('shadow', new fabric.Shadow({ color: col, blur: opts.blur * b * 1.5, offsetX: 0, offsetY: 0 }));
-    if (name === 'lift') o.set('shadow', new fabric.Shadow({ color: 'rgba(0,0,0,0.35)', blur: opts.blur * b * 1.2, offsetX: 0, offsetY: 18 * b }));
-    if (name === 'angled') o.set('shadow', new fabric.Shadow({ color: col, blur: 4 * b, offsetX: 22 * b, offsetY: 22 * b }));
-    if (name === 'outline') { o.set({ shadow: null, stroke: opts.color, strokeWidth: Math.max(2, opts.offset * b * 0.4) }); }
-    o.dirty = true;
-  }
   function renderEffects() {
     var root = $('#effectsPanel'); root.innerHTML = '';
     var objs = PB.deepObjects();
@@ -684,27 +729,13 @@
       }
       return;
     }
-    var o = objs[0], curS = o.pbEffect || (o.shadow ? 'drop' : 'none');
+    var onePhoto = objs.length === 1 && isImage(objs[0]);
     root.appendChild(h('h3', { text: 'Shadows' }));
-    var sg2 = h('div', { class: 'effect-grid' });
-    OBJ_SHADOWS.forEach(function (e) {
-      var b = h('button', { class: 'effect-tile' + (curS === e[0] ? ' on' : '') }, '<span class="sh-prev sh-' + e[0] + '"></span><span>' + e[1] + '</span>');
-      b.addEventListener('click', function () { objs.forEach(function (x) { applyObjShadow(x, e[0], x.pbEffectOpts); }); canvas.requestRenderAll(); PB.commit(); renderEffects(); });
-      sg2.appendChild(b);
-    });
-    root.appendChild(sg2);
-    if (curS !== 'none' && curS !== 'lift') {
-      var opts = Object.assign({ blur: 40, offset: 30, dir: -45, transparency: 60, color: '#000000' }, o.pbEffectOpts || {});
-      var upd = function (k) { return function (v) { opts[k] = v; objs.forEach(function (x) { applyObjShadow(x, curS, opts); }); canvas.requestRenderAll(); }; };
-      if (curS !== 'outline') root.appendChild(slider('Blur', 0, 100, 1, opts.blur, upd('blur'), PB.commit));
-      if (curS === 'drop' || curS === 'outline') root.appendChild(slider(curS === 'outline' ? 'Thickness' : 'Distance', 0, 100, 1, opts.offset, upd('offset'), PB.commit));
-      if (curS === 'drop') root.appendChild(slider('Direction', -180, 180, 1, opts.dir, upd('dir'), PB.commit));
-      if (curS !== 'outline') root.appendChild(slider('Transparency', 0, 100, 1, opts.transparency, upd('transparency'), PB.commit));
-      root.appendChild(colorRow('Color', opts.color, function (c) { opts.color = c; objs.forEach(function (x) { applyObjShadow(x, curS, opts); }); canvas.requestRenderAll(); }));
-    }
+    shadowGrid(root, objs, onePhoto ? P.SHADOWS.map(function (s) { return s[0]; }) : SHAPE_SHADOWS, renderEffects);
+    shadowOptions(root, objs);
     if (objs.some(isImage)) {
-      root.appendChild(h('p', { class: 'muted small', html: '' }, 'Photo filters, adjustments and the background remover are under <b>Edit</b>.'));
-      var eb = h('button', { class: 'btn ghost full', text: 'Open photo editing' }); eb.addEventListener('click', function () { PB.openPanel('adjust'); });
+      root.appendChild(h('p', { class: 'muted small' }, 'Filters, effects, adjustments and the background remover are in <b>Edit image</b>.'));
+      var eb = h('button', { class: 'btn ghost full', text: 'Edit image' }); eb.addEventListener('click', function () { PB.openPhoto('main'); });
       root.appendChild(eb);
     }
   }
@@ -821,125 +852,363 @@
     arrange();
   }
 
-  /* ---------- Image editing panel (filters, adjustments, background remover) ---------- */
-  var F = fabric.Image.filters;
-  fabric.filterBackend = new fabric.Canvas2dFilterBackend();
-  // Vignette filter (2D canvas only).
-  F.PbVignette = fabric.util.createClass(F.BaseFilter, {
-    type: 'PbVignette', amount: 0,
-    applyTo2d: function (options) {
-      var d = options.imageData.data, w = options.imageData.width, hgt = options.imageData.height;
-      var cx = w / 2, cy = hgt / 2, maxD = Math.sqrt(cx * cx + cy * cy), k = this.amount;
-      for (var y = 0; y < hgt; y++) for (var x = 0; x < w; x++) {
-        var dx = x - cx, dy = y - cy, dist = Math.sqrt(dx * dx + dy * dy) / maxD;
-        var f = 1 - k * Math.pow(Math.max(0, dist - 0.35) / 0.65, 1.6);
-        var i = (y * w + x) * 4; d[i] *= f; d[i + 1] *= f; d[i + 2] *= f;
-      }
-    },
-    isNeutralState: function () { return !this.amount; },
-    toObject: function () { return { type: this.type, amount: this.amount }; }
-  });
-  F.PbVignette.fromObject = function (o, cb) { var f = new F.PbVignette(o); if (cb) cb(f); return f; };
-  function matrixFilter(m) { return new F.ColorMatrix({ matrix: m }); }
-  function mix(m, k) { var I = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]; return m.map(function (v, i) { return I[i] + (v - I[i]) * k; }); }
-  var GRAY = [0.3, 0.59, 0.11, 0, 0, 0.3, 0.59, 0.11, 0, 0, 0.3, 0.59, 0.11, 0, 0, 0, 0, 0, 1, 0];
-  var SEPIA = [0.393, 0.769, 0.189, 0, 0, 0.349, 0.686, 0.168, 0, 0, 0.272, 0.534, 0.131, 0, 0, 0, 0, 0, 1, 0];
-  function temp(t) { return [1, 0, 0, 0, t * 0.12, 0, 1, 0, 0, t * 0.02, 0, 0, 1, 0, -t * 0.12, 0, 0, 0, 1, 0]; }
-  function tint(t) { return [1, 0, 0, 0, t * 0.06, 0, 1, 0, 0, -t * 0.08, 0, 0, 1, 0, t * 0.06, 0, 0, 0, 1, 0]; }
-  var PRESETS = [
-    { id: 'none', name: 'None', css: 'none', make: function () { return []; } },
-    { id: 'vivid', name: 'Vivid', css: 'saturate(1.4) contrast(1.1)', make: function (k) { return [new F.Saturation({ saturation: 0.4 * k }), new F.Contrast({ contrast: 0.1 * k })]; } },
-    { id: 'warm', name: 'Warm', css: 'sepia(.25) saturate(1.25)', make: function (k) { return [matrixFilter(temp(0.7 * k)), new F.Saturation({ saturation: 0.1 * k })]; } },
-    { id: 'cool', name: 'Cool', css: 'hue-rotate(-12deg) saturate(.9) brightness(1.03)', make: function (k) { return [matrixFilter(temp(-0.7 * k))]; } },
-    { id: 'golden', name: 'Golden', css: 'sepia(.35) saturate(1.35) brightness(1.05)', make: function (k) { return [matrixFilter(temp(0.5 * k)), new F.Brightness({ brightness: 0.05 * k }), new F.Saturation({ saturation: 0.2 * k })]; } },
-    { id: 'fade', name: 'Fade', css: 'contrast(.75) brightness(1.08) saturate(.8)', make: function (k) { return [new F.Contrast({ contrast: -0.25 * k }), new F.Brightness({ brightness: 0.08 * k }), new F.Saturation({ saturation: -0.2 * k })]; } },
-    { id: 'soft', name: 'Soft', css: 'brightness(1.06) contrast(.85) saturate(.95)', make: function (k) { return [new F.Brightness({ brightness: 0.06 * k }), new F.Contrast({ contrast: -0.15 * k })]; } },
-    { id: 'dramatic', name: 'Dramatic', css: 'contrast(1.35) saturate(.85)', make: function (k) { return [new F.Contrast({ contrast: 0.35 * k }), new F.Saturation({ saturation: -0.15 * k }), new F.PbVignette({ amount: 0.5 * k })]; } },
-    { id: 'cinema', name: 'Cinema', css: 'contrast(1.2) saturate(.9) hue-rotate(-8deg)', make: function (k) { return [matrixFilter(temp(-0.3 * k)), new F.Contrast({ contrast: 0.2 * k }), new F.Saturation({ saturation: -0.1 * k })]; } },
-    { id: 'vintage', name: 'Vintage', css: 'sepia(.6) contrast(.9)', make: function (k) { return [matrixFilter(mix(SEPIA, 0.6 * k)), new F.Contrast({ contrast: -0.1 * k }), new F.PbVignette({ amount: 0.35 * k })]; } },
-    { id: 'mono', name: 'Mono', css: 'grayscale(1)', make: function (k) { return [matrixFilter(mix(GRAY, k))]; } },
-    { id: 'noir', name: 'Noir', css: 'grayscale(1) contrast(1.35)', make: function (k) { return [matrixFilter(mix(GRAY, k)), new F.Contrast({ contrast: 0.3 * k })]; } },
-    { id: 'pop', name: 'Pop', css: 'saturate(1.7) contrast(1.25)', make: function (k) { return [new F.Saturation({ saturation: 0.6 * k }), new F.Contrast({ contrast: 0.25 * k })]; } },
-    { id: 'retro', name: 'Retro', css: 'sepia(.3) hue-rotate(-15deg) saturate(1.3) contrast(.95)', make: function (k) { return [matrixFilter(mix(SEPIA, 0.3 * k)), new F.HueRotation({ rotation: -0.08 * k }), new F.Saturation({ saturation: 0.3 * k })]; } }
+  /* ---------- Edit image panel: tools, filters, effects, shadows and adjustments ---------- */
+  PB.rebuildFilters = function (img) { P.refresh(img); };
+  var photoView = 'main', photoFor = null, fxSel = null, ceSel = null, region = 'all', regionBusy = null;
+  var VIEWS = { main: 'Edit image', filters: 'Filters', effects: 'Effects', shadows: 'Shadows', adjust: 'Adjust' };
+  var ADJ_GROUPS = [
+    ['White balance', [['temperature', 'Temperature'], ['tint', 'Tint']]],
+    ['Light', [['brightness', 'Brightness'], ['contrast', 'Contrast'], ['highlights', 'Highlights'], ['shadows', 'Shadows'], ['whites', 'Whites'], ['blacks', 'Blacks']]],
+    ['Color', [['vibrance', 'Vibrance'], ['saturation', 'Saturation'], ['hue', 'Hue']]],
+    ['Texture', [['clarity', 'Clarity'], ['sharpness', 'Sharpness']]],
+    ['Vignette', [['vignette', 'Vignette']]]
   ];
-  var ADJ = [['brightness', 'Brightness'], ['contrast', 'Contrast'], ['highlights', 'Highlights'], ['shadows', 'Shadows'], ['saturation', 'Saturation'], ['vibrance', 'Vibrance'],
-    ['temperature', 'Temperature'], ['tint', 'Tint'], ['hue', 'Hue'], ['sharpen', 'Sharpness'], ['blur', 'Blur'], ['vignette', 'Vignette'], ['noise', 'Grain'], ['pixelate', 'Pixelate']];
-  PB.rebuildFilters = function (img) {
-    var a = img.pbAdjust || {}, f = img.pbFilter || null, list = [];
-    if (f && f.id && f.id !== 'none') {
-      var pr = PRESETS.filter(function (p) { return p.id === f.id; })[0];
-      if (pr) list = list.concat(pr.make((f.k == null ? 100 : f.k) / 100));
-    }
-    var v = function (k) { return (a[k] || 0) / 100; };
-    if (v('brightness')) list.push(new F.Brightness({ brightness: v('brightness') * 0.5 }));
-    if (v('contrast')) list.push(new F.Contrast({ contrast: v('contrast') * 0.6 }));
-    if (v('highlights')) list.push(new F.Gamma({ gamma: [1 - v('highlights') * 0.4, 1 - v('highlights') * 0.4, 1 - v('highlights') * 0.4] }));
-    if (v('shadows')) list.push(matrixFilter([1, 0, 0, 0, v('shadows') * 0.12, 0, 1, 0, 0, v('shadows') * 0.12, 0, 0, 1, 0, v('shadows') * 0.12, 0, 0, 0, 1, 0]));
-    if (v('saturation')) list.push(new F.Saturation({ saturation: v('saturation') }));
-    if (v('vibrance')) list.push(new F.Vibrance({ vibrance: v('vibrance') }));
-    if (v('temperature')) list.push(matrixFilter(temp(v('temperature'))));
-    if (v('tint')) list.push(matrixFilter(tint(v('tint'))));
-    if (v('hue')) list.push(new F.HueRotation({ rotation: v('hue') }));
-    if (v('sharpen') > 0) { var s = v('sharpen'); list.push(new F.Convolute({ matrix: [0, -s, 0, -s, 1 + 4 * s, -s, 0, -s, 0] })); }
-    if (v('blur') > 0) list.push(new F.Blur({ blur: v('blur') * 0.5 }));
-    if (v('vignette') > 0) list.push(new F.PbVignette({ amount: v('vignette') }));
-    if (v('noise') > 0) list.push(new F.Noise({ noise: v('noise') * 160 }));
-    if (v('pixelate') > 0) list.push(new F.Pixelate({ blocksize: Math.round(2 + v('pixelate') * 28) }));
-    img.filters = list;
-    img.applyFilters();
-    canvas.requestRenderAll();
+  var SHAPE_SHADOWS = ['none', 'glow', 'drop', 'outline'];
+  // The photo being edited: the selected one, or the one being cropped or brushed.
+  function editImg() {
+    var b = P.brushState(); if (b) return b.img;
+    var c = PB.cropImage && PB.cropImage(); if (c) return c;
+    var objs = PB.deepObjects();
+    return objs.length === 1 && isImage(objs[0]) ? objs[0] : null;
+  }
+  PB.editImage = editImg;
+  PB.openPhoto = function (view) {
+    photoView = view || 'main';
+    if (PB.currentPanel() === 'adjust') { renderAdjust(); $('.panel-body').scrollTop = 0; } else PB.openPanel('adjust');
   };
-  // Restore filters after loading (Fabric serializes them, but our custom adjust values drive the UI).
-  function renderAdjust() {
-    var root = $('#adjustPanel'); root.innerHTML = '';
-    var img = PB.deepObjects().filter(isImage)[0];
-    if (!img) { root.appendChild(h('p', { class: 'muted', text: 'Select a photo to edit it.' })); return; }
-    var top = h('div', { class: 'tile-row' });
-    var bgb = h('button', { class: 'tile accent' }, PB.icon('wand-sparkles') + 'BG remover');
-    bgb.addEventListener('click', function () { if (PB.removeBackground) PB.removeBackground(img); });
-    var crb = h('button', { class: 'tile' }, PB.icon('crop') + 'Crop');
-    crb.addEventListener('click', function () { PB.startCrop(img); });
-    var bgSet = h('button', { class: 'tile' }, PB.icon('image') + 'Set as background');
-    bgSet.addEventListener('click', function () { PB.setImageAsBackground(img); });
-    top.appendChild(bgb); top.appendChild(crb); top.appendChild(bgSet);
-    root.appendChild(top);
-    if (img.pbOrigSrc || img._pbOrigSrc) {
-      var rest = h('button', { class: 'btn ghost small full', text: 'Restore original image' });
-      rest.addEventListener('click', function () { if (PB.restoreOriginal) PB.restoreOriginal(img); });
-      root.appendChild(rest);
+  // The panel's back arrow steps out of a sub-page before it closes the panel.
+  PB.panelBack = function () {
+    if (PB.currentPanel() === 'adjust' && photoView !== 'main') { setView('main'); return true; }
+    return false;
+  };
+  function setView(v) { photoView = v; renderAdjust(); $('.panel-body').scrollTop = 0; }
+
+  // Thumbnails render a few per frame so the panel opens at once.
+  var thumbQueue = [], thumbRaf = 0;
+  function queueThumb(holder, img, change) {
+    thumbQueue.push({ holder: holder, img: img, change: change });
+    if (!thumbRaf) thumbRaf = requestAnimationFrame(runThumbs);
+  }
+  function runThumbs() {
+    thumbRaf = 0;
+    var t0 = performance.now();
+    while (thumbQueue.length && performance.now() - t0 < 14) {
+      var j = thumbQueue.shift();
+      if (!document.body.contains(j.holder)) continue;
+      var c = P.thumb(j.img, j.change, 120);
+      if (c) { c.className = 'pthumb-c'; j.holder.innerHTML = ''; j.holder.appendChild(c); }
     }
-    root.appendChild(h('h3', { text: 'Filters' }));
-    var src = '';
-    try { src = img.getElement().src; } catch (e) { src = ''; }
-    var thumbSrc = src;
-    var g = h('div', { class: 'filter-grid' });
-    var cur = (img.pbFilter && img.pbFilter.id) || 'none';
-    PRESETS.forEach(function (p) {
-      var b = h('button', { class: 'filter-tile' + (cur === p.id ? ' on' : '') }, '<img alt=""><span>' + p.name + '</span>');
-      var im = b.querySelector('img'); im.src = thumbSrc; im.style.filter = p.css;
+    if (thumbQueue.length) thumbRaf = requestAnimationFrame(runThumbs);
+  }
+  function sectionHead(root, title, onAll) {
+    var hd = h('div', { class: 'psec-head' }, '<h3></h3>');
+    hd.firstChild.textContent = title;
+    if (onAll) { var a = h('button', { class: 'link-btn', text: 'See all' }); a.addEventListener('click', onAll); hd.appendChild(a); }
+    root.appendChild(hd);
+  }
+  function thumbTile(label, on, img, change, onClick, cls) {
+    var b = h('button', { class: 'ptile' + (on ? ' on' : '') + (cls ? ' ' + cls : ''), title: label }, '<span class="pthumb"></span><span class="plabel"></span>');
+    b.lastChild.textContent = label;
+    if (img && change) queueThumb(b.firstChild, img, change);
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function toggleRow(label, on, onChange) {
+    var row = h('label', { class: 'toggle-row' }, '<span></span><input type="checkbox" class="switch">');
+    row.firstChild.textContent = label;
+    var cb = row.lastChild; cb.checked = !!on;
+    cb.addEventListener('change', function () { onChange(cb.checked); });
+    return row;
+  }
+  function done(img) { P.refresh(img); if (PB.cropping) PB.refreshCropGhost(); PB.commit(); renderAdjust(); }
+
+  /* Filters */
+  function curFilter(img) { return (img.pbFilter && img.pbFilter.id) || 'none'; }
+  function setFilter(img, id) {
+    var k = img.pbFilter && img.pbFilter.k ? img.pbFilter.k : 100;
+    img.pbFilter = id === 'none' ? null : { id: id, k: k };
+    done(img);
+  }
+  function filterIntensity(root, img, sticky) {
+    if (curFilter(img) === 'none') return;
+    var s = slider('Intensity', 0, 100, 1, img.pbFilter.k == null ? 100 : img.pbFilter.k, function (v) {
+      img.pbFilter = { id: img.pbFilter.id, k: v }; P.preview(img);
+    }, function () { PB.commit(); });
+    if (sticky) s.classList.add('sticky-opt');
+    root.appendChild(s);
+  }
+  function filterTile(img, f) {
+    return thumbTile(f.name, curFilter(img) === f.id, img, { pbFilter: { id: f.id, k: 100 } }, function () { setFilter(img, f.id); });
+  }
+  function viewFilters(root, img) {
+    filterIntensity(root, img, true);
+    var g = h('div', { class: 'photo-grid' });
+    P.FILTERS.forEach(function (f) { g.appendChild(filterTile(img, f)); });
+    root.appendChild(g);
+  }
+
+  /* Effects */
+  function fxOf(img, id) { return img.pbFx && img.pbFx[id]; }
+  function fxIsOn(img, id) { var f = fxOf(img, id); return !!(f && f.k > 0); }
+  function setFx(img, id, val) {
+    var fx = Object.assign({}, img.pbFx || {});
+    if (val) fx[id] = val; else delete fx[id];
+    img.pbFx = Object.keys(fx).length ? fx : null;
+  }
+  function effectDef(id) { return P.EFFECTS.filter(function (e) { return e.id === id; })[0]; }
+  function pickEffect(img, id, tile) {
+    var e = effectDef(id);
+    if (fxIsOn(img, id)) {
+      if (fxSel === id && photoView === 'effects') { setFx(img, id, null); fxSel = null; done(img); return; }
+      fxSel = id; setView('effects'); return;
+    }
+    var go = function () { setFx(img, id, Object.assign({}, e.def)); fxSel = id; P.refresh(img); PB.commit(); if (photoView === 'effects') renderAdjust(); else setView('effects'); };
+    if (e.subject && !img.pbSubject) {
+      if (tile) tile.classList.add('working');
+      P.findSubject(img).then(go, function () { renderAdjust(); });
+      return;
+    }
+    go();
+  }
+  // Each tile previews its effect on its own, on top of the photo's filter and adjustments.
+  function effectChange(e) { var fx = {}; fx[e.id] = Object.assign({}, e.def); return { pbFx: fx }; }
+  function effectTile(img, e) {
+    var b = thumbTile(e.name, fxIsOn(img, e.id), img, effectChange(e), function () { pickEffect(img, e.id, b); }, fxSel === e.id ? 'sel' : '');
+    return b;
+  }
+  function effectOptions(root, img, id) {
+    var f = fxOf(img, id), e = effectDef(id); if (!f || !e) return;
+    var box = h('div', { class: 'fx-opts' });
+    box.appendChild(h('h4', { text: e.name }));
+    function upd(key) { return function (v) { var n = Object.assign({}, fxOf(img, id)); n[key] = v; setFx(img, id, n); P.preview(img); }; }
+    if (id === 'duotone') {
+      var sw = h('div', { class: 'duo-grid' });
+      P.DUOTONES.forEach(function (pair) {
+        var b = h('button', { class: 'duo' + (f.a === pair[0] && f.b === pair[1] ? ' sel' : ''), title: 'Use these colors' });
+        b.style.background = 'linear-gradient(135deg,' + pair[0] + ' 0 50%,' + pair[1] + ' 50% 100%)';
+        b.addEventListener('click', function () { setFx(img, id, Object.assign({}, fxOf(img, id), { a: pair[0], b: pair[1] })); done(img); });
+        sw.appendChild(b);
+      });
+      box.appendChild(sw);
+      box.appendChild(colorRow('Highlights', f.b, upd('b')));
+      box.appendChild(colorRow('Shadows', f.a, upd('a')));
+    }
+    if (id === 'focus') box.appendChild(h('p', { class: 'muted small', text: 'Keeps the main subject sharp and blurs what is behind it.' }));
+    box.appendChild(slider(id === 'focus' ? 'Blur intensity' : 'Intensity', 0, 100, 1, f.k, upd('k'), function () { PB.commit(); }));
+    if (id === 'screen') box.appendChild(slider('Dot size', 0, 100, 1, f.size == null ? 30 : f.size, upd('size'), function () { PB.commit(); }));
+    if (id === 'poster') box.appendChild(slider('Colors', 2, 10, 1, f.levels || 4, upd('levels'), function () { PB.commit(); }));
+    var rm = h('button', { class: 'btn ghost small full', text: 'Remove effect' });
+    rm.addEventListener('click', function () { setFx(img, id, null); fxSel = null; done(img); });
+    box.appendChild(rm);
+    root.appendChild(box);
+  }
+  function viewEffects(root, img) {
+    if (fxSel && !fxOf(img, fxSel)) fxSel = null;
+    if (!fxSel) { var on = P.EFFECTS.filter(function (e) { return fxIsOn(img, e.id); })[0]; if (on) fxSel = on.id; }
+    var g = h('div', { class: 'photo-grid' });
+    P.EFFECTS.forEach(function (e) { g.appendChild(effectTile(img, e)); });
+    root.appendChild(g);
+    root.appendChild(h('p', { class: 'muted small', text: 'Click an effect to add it, click it again to remove it. Effects can be combined.' }));
+    if (fxSel) effectOptions(root, img, fxSel);
+  }
+
+  /* Shadows (photos get every kind; shapes the ones that follow their outline) */
+  function shadowName(o) { return o.pbEffect || (o.shadow ? 'drop' : 'none'); }
+  function shadowGrid(root, objs, names, refresh) {
+    var cur = shadowName(objs[0]);
+    var g = h('div', { class: 'photo-grid' });
+    P.SHADOWS.forEach(function (s) {
+      if (names.indexOf(s[0]) < 0) return;
+      var b = h('button', { class: 'ptile' + (cur === s[0] ? ' on' : ''), title: s[1] }, '<span class="pthumb sh-prev sh-' + s[0] + '"></span><span class="plabel"></span>');
+      b.lastChild.textContent = s[1];
       b.addEventListener('click', function () {
-        img.pbFilter = { id: p.id, k: (img.pbFilter && img.pbFilter.k != null) ? img.pbFilter.k : 100 };
-        PB.rebuildFilters(img); PB.commit(); renderAdjust();
+        objs.forEach(function (x) { P.applyShadow(x, s[0], x.pbEffect === s[0] ? P.shadowOpts(x, s[0]) : null); });
+        canvas.requestRenderAll(); PB.commit(); refresh();
       });
       g.appendChild(b);
     });
     root.appendChild(g);
-    if (cur !== 'none') {
-      root.appendChild(slider('Filter intensity', 0, 100, 1, img.pbFilter.k == null ? 100 : img.pbFilter.k, function (v) { img.pbFilter.k = v; PB.rebuildFilters(img); }, PB.commit));
-    }
-    root.appendChild(h('h3', { text: 'Adjust' }));
-    var adj = img.pbAdjust || {};
-    ADJ.forEach(function (x) {
-      var min = /^(sharpen|blur|vignette|noise|pixelate)$/.test(x[0]) ? 0 : -100;
-      root.appendChild(slider(x[1], min, 100, 1, adj[x[0]] || 0, PB.debounce(function (v) {
-        img.pbAdjust = Object.assign({}, img.pbAdjust || {}); img.pbAdjust[x[0]] = v; PB.rebuildFilters(img);
-      }, 30), function () { setTimeout(PB.commit, 60); }));
+  }
+  function shadowOptions(root, objs) {
+    var o = objs[0], name = shadowName(o), ctrl = P.SHADOW_CTRL[name];
+    if (!ctrl || !o.pbEffect) return;
+    var opts = P.shadowOpts(o, name), box = h('div', { class: 'fx-opts' });
+    function apply() { objs.forEach(function (x) { P.applyShadow(x, name, Object.assign({}, opts)); }); canvas.requestRenderAll(); }
+    ctrl.forEach(function (c) {
+      if (c[0] === 'color') box.appendChild(colorRow(c[1], opts.color, function (v) { opts.color = v; apply(); }));
+      else box.appendChild(slider(c[1], c[2], c[3], 1, Math.round(opts[c[0]] || 0), function (v) { opts[c[0]] = v; apply(); }, function () { PB.commit(); }));
     });
-    var reset = h('button', { class: 'btn ghost small full', text: 'Reset adjustments' });
-    reset.addEventListener('click', function () { img.pbAdjust = {}; img.pbFilter = null; PB.rebuildFilters(img); PB.commit(); renderAdjust(); });
+    root.appendChild(box);
+  }
+  function viewShadows(root, img) {
+    shadowGrid(root, [img], P.SHADOWS.map(function (s) { return s[0]; }), renderAdjust);
+    shadowOptions(root, [img]);
+  }
+
+  /* Adjust */
+  function regionVals(img, r) { return (r === 'all' ? img.pbAdjust : img.pbRegions && img.pbRegions[r]) || {}; }
+  function setRegionVal(img, r, k, v) {
+    if (r === 'all') { img.pbAdjust = Object.assign({}, img.pbAdjust || {}); img.pbAdjust[k] = v; return; }
+    var regs = Object.assign({}, img.pbRegions || {});
+    regs[r] = Object.assign({}, regs[r] || {}); regs[r][k] = v;
+    img.pbRegions = regs;
+  }
+  function pickRegion(img, r) {
+    if (P.brushing() === 'area' && r !== 'area') P.endBrush(true);
+    if ((r === 'fg' || r === 'bg') && !img.pbSubject) {
+      regionBusy = r; renderAdjust();
+      P.findSubject(img).then(function () { regionBusy = null; region = r; done(img); }, function () { regionBusy = null; renderAdjust(); });
+      return;
+    }
+    region = r;
+    if (r === 'area' && !img.pbArea && !P.brushing()) { P.startBrush(img, 'area', 'paint'); return; }
+    renderAdjust();
+  }
+  function colorEdit(root, img) {
+    var cols = P.colors(img, 6); if (!cols.length) return;
+    root.appendChild(h('h4', { text: 'Color edit' }));
+    var find = function (c) { return (img.pbColorEdit || []).filter(function (x) { return x.c === c; })[0]; };
+    var row = h('div', { class: 'ce-row' });
+    cols.forEach(function (c) {
+      var ent = find(c), b = h('button', { class: 'swatch' + (ceSel === c ? ' sel' : '') + (ent && (ent.h || ent.s || ent.l) ? ' edited' : ''), title: 'Change this color in the photo' });
+      b.style.background = c;
+      b.addEventListener('click', function () { ceSel = ceSel === c ? null : c; renderAdjust(); });
+      row.appendChild(b);
+    });
+    root.appendChild(row);
+    if (!ceSel || cols.indexOf(ceSel) < 0) { root.appendChild(h('p', { class: 'muted small', text: 'Pick a color from the photo to change it.' })); return; }
+    var cur = find(ceSel) || {}, box = h('div', { class: 'ce-box' });
+    function upd(k) {
+      return function (v) {
+        var e = Object.assign({ c: ceSel, h: 0, s: 0, l: 0 }, find(ceSel) || {}); e[k] = v;
+        img.pbColorEdit = (img.pbColorEdit || []).filter(function (x) { return x.c !== ceSel; }).concat([e]).slice(-6);
+        P.preview(img);
+      };
+    }
+    box.appendChild(slider('Hue', -100, 100, 1, cur.h || 0, upd('h'), function () { PB.commit(); }));
+    box.appendChild(slider('Saturation', -100, 100, 1, cur.s || 0, upd('s'), function () { PB.commit(); }));
+    box.appendChild(slider('Brightness', -100, 100, 1, cur.l || 0, upd('l'), function () { PB.commit(); }));
+    var rs = h('button', { class: 'link-btn', text: 'Reset this color' });
+    rs.addEventListener('click', function () { img.pbColorEdit = (img.pbColorEdit || []).filter(function (x) { return x.c !== ceSel; }); if (!img.pbColorEdit.length) img.pbColorEdit = null; done(img); });
+    box.appendChild(rs);
+    root.appendChild(box);
+  }
+  function viewAdjust(root, img) {
+    var seg = h('div', { class: 'seg tabs small region-seg' });
+    [['all', 'Whole image'], ['fg', 'Foreground'], ['bg', 'Background'], ['area', 'Brush']].forEach(function (r) {
+      var b = h('button', { text: r[1], title: { all: 'Adjust the whole photo', fg: 'Adjust only the main subject', bg: 'Adjust everything behind the subject', area: 'Paint the area to adjust' }[r[0]] });
+      if (region === r[0]) b.classList.add('on');
+      if (regionBusy === r[0]) b.classList.add('working');
+      b.addEventListener('click', function () { pickRegion(img, r[0]); });
+      seg.appendChild(b);
+    });
+    root.appendChild(seg);
+    if (regionBusy) root.appendChild(h('p', { class: 'muted small', text: 'Finding the subject in the photo...' }));
+    if (region === 'area') {
+      var brushing = P.brushing() === 'area';
+      root.appendChild(h('p', { class: 'muted small', text: brushing ? 'Paint over the part to adjust, then move the sliders. Press Done above the page when finished.' : 'The sliders change only the area you brushed.' }));
+      if (!brushing) {
+        var eb = h('button', { class: 'btn ghost small full' }, PB.icon('brush') + '<span>Edit the brushed area</span>');
+        eb.addEventListener('click', function () { P.startBrush(img, 'area', 'paint'); });
+        root.appendChild(eb);
+      }
+    } else if (region !== 'all') {
+      root.appendChild(h('p', { class: 'muted small', text: region === 'fg' ? 'The sliders change only the main subject.' : 'The sliders change only what is behind the subject.' }));
+    } else {
+      root.appendChild(toggleRow('Auto adjust', !!img.pbAuto, function (on) { img.pbAuto = on ? P.autoValues(img) : null; done(img); }));
+    }
+    var vals = regionVals(img, region);
+    ADJ_GROUPS.forEach(function (g) {
+      if (g[0] === 'Vignette' && region !== 'all') return;
+      root.appendChild(h('h3', { text: g[0] }));
+      g[1].forEach(function (k) {
+        var v = k[0] === 'sharpness' ? (vals.sharpness || vals.sharpen || 0) : (vals[k[0]] || 0);
+        root.appendChild(slider(k[1], -100, 100, 1, v, function (x) { setRegionVal(img, region, k[0], x); P.preview(img); }, function () { PB.commit(); }));
+      });
+      if (g[0] === 'Color' && region === 'all') {
+        colorEdit(root, img);
+        root.appendChild(toggleRow('Invert colors', !!img.pbInvert, function (on) { img.pbInvert = on; done(img); }));
+      }
+    });
+    var reset = h('button', { class: 'btn ghost small full', text: region === 'all' ? 'Reset adjustments' : 'Reset this selection' });
+    reset.addEventListener('click', function () {
+      if (region === 'all') { img.pbAdjust = null; img.pbAuto = null; img.pbColorEdit = null; img.pbInvert = false; ceSel = null; }
+      else { var regs = Object.assign({}, img.pbRegions || {}); delete regs[region]; img.pbRegions = Object.keys(regs).length ? regs : null; }
+      done(img);
+    });
     root.appendChild(reset);
   }
+
+  /* Main page */
+  function viewMain(root, img) {
+    var tools = h('div', { class: 'photo-tools' });
+    function tool(icon, label, title, fn, on) {
+      var b = h('button', { class: 'ptool' + (on ? ' on' : ''), title: title }, PB.icon(icon) + '<span></span>');
+      b.lastChild.textContent = label; b.addEventListener('click', fn); tools.appendChild(b);
+    }
+    var cut = !!img.pbMask;
+    tool('wand-sparkles', 'BG remover', cut ? 'Erase or restore parts of the cut-out' : 'Remove the background', function () { P.removeBackground(img); }, cut);
+    tool('eraser', 'Erase', 'Erase parts of the photo with a brush', function () { P.startBrush(img, 'alpha', 'erase'); });
+    tool('sliders-horizontal', 'Adjust', 'Light, color, texture and more', function () { setView('adjust'); });
+    tool('crop', 'Crop', 'Crop and straighten', function () { PB.startCrop(img); });
+    tool('image', 'Set as BG', 'Make this photo the page background', function () { PB.setImageAsBackground(img); });
+    if (cut) tool('undo-2', 'Restore BG', 'Bring the removed background back', function () { P.restoreBackground(img); });
+    if (img.pbOrigSrc && PB.restoreOriginal) tool('undo-2', 'Original', 'Restore the photo from before an older background removal', function () { PB.restoreOriginal(img); });
+    root.appendChild(tools);
+
+    sectionHead(root, 'Filters', function () { setView('filters'); });
+    var cur = curFilter(img), picks = ['none', 'natural', 'vivid', 'warm'];
+    if (picks.indexOf(cur) < 0) picks[3] = cur;
+    var fr = h('div', { class: 'photo-grid row4' });
+    picks.forEach(function (id) { fr.appendChild(filterTile(img, P.FILTERS.filter(function (f) { return f.id === id; })[0])); });
+    root.appendChild(fr);
+    filterIntensity(root, img);
+
+    sectionHead(root, 'Effects', function () { setView('effects'); });
+    var active = P.EFFECTS.filter(function (e) { return fxIsOn(img, e.id); }).map(function (e) { return e.id; });
+    var ef = active.concat(['duotone', 'focus', 'blur', 'screen'].filter(function (id) { return active.indexOf(id) < 0; })).slice(0, 4);
+    var er = h('div', { class: 'photo-grid row4' });
+    ef.forEach(function (id) { er.appendChild(effectTile(img, effectDef(id))); });
+    root.appendChild(er);
+
+    sectionHead(root, 'Shadows', function () { setView('shadows'); });
+    var cs = shadowName(img), sp = ['none', 'glow', 'drop', 'outline'];
+    if (sp.indexOf(cs) < 0) sp[3] = cs;
+    shadowGrid(root, [img], sp, function () { if (img.pbEffect) setView('shadows'); else renderAdjust(); });
+    root.lastChild.classList.add('row4');
+
+    sectionHead(root, 'Adjust', function () { setView('adjust'); });
+    root.appendChild(toggleRow('Auto adjust', !!img.pbAuto, function (on) { img.pbAuto = on ? P.autoValues(img) : null; done(img); }));
+    var more = h('button', { class: 'btn ghost small full' }, PB.icon('sliders-horizontal') + '<span>Light, color and texture</span>');
+    more.addEventListener('click', function () { setView('adjust'); });
+    root.appendChild(more);
+
+    var edited = img.pbAdjust || img.pbAuto || img.pbFilter || img.pbFx || img.pbColorEdit || img.pbRegions || img.pbInvert;
+    if (edited) {
+      var reset = h('button', { class: 'btn ghost small full reset-all', text: 'Reset photo edits' });
+      reset.addEventListener('click', function () {
+        ['pbAdjust', 'pbAuto', 'pbFilter', 'pbFx', 'pbColorEdit', 'pbRegions'].forEach(function (k) { img[k] = null; });
+        img.pbInvert = false; fxSel = null; ceSel = null; region = 'all';
+        done(img); PB.toast('Photo edits reset.');
+      });
+      root.appendChild(reset);
+    }
+  }
+
+  function renderAdjust() {
+    var root = $('#adjustPanel'); root.innerHTML = ''; thumbQueue = [];
+    var img = editImg();
+    if (img !== photoFor) { photoFor = img; region = 'all'; fxSel = null; ceSel = null; regionBusy = null; }
+    if (PB.currentPanel() === 'adjust') $('#panelTitle').textContent = VIEWS[photoView] || 'Edit image';
+    if (!img) { root.appendChild(h('p', { class: 'muted', text: 'Select a photo to edit it.' })); return; }
+    if (img.pbEmpty) { root.appendChild(h('p', { class: 'muted', text: 'Add a photo to this frame first: pick one in Photos or Uploads, or drop one onto it.' })); return; }
+    P.migrate(img);
+    ({ main: viewMain, filters: viewFilters, effects: viewEffects, shadows: viewShadows, adjust: viewAdjust }[photoView] || viewMain)(root, img);
+    PB.fillIcons(root);
+  }
   PB.renderAdjust = renderAdjust;
+  PB.on('photo', function () { if (PB.currentPanel() === 'adjust') renderAdjust(); updateCtx(); });
+  PB.on('brush', function () { updateCtx(); if (PB.currentPanel() === 'adjust') renderAdjust(); });
 
   /* ---------- Floating toolbar ---------- */
   var fb = $('#floatbar');
@@ -968,7 +1237,8 @@
     if (k === 'more') { var r = b.getBoundingClientRect(); PB.showContextMenu(r.left, r.bottom + 6); }
     placeFloatbar();
   });
-  canvas.on('after:render', function () { if (!fb.hidden || PB.active()) placeFloatbar(); });
+  // Page thumbnails render this canvas with another zoom: only follow renders of the page itself.
+  canvas.on('after:render', function (e) { if (e && e.ctx && e.ctx !== canvas.contextContainer) return; if (!fb.hidden || PB.active()) placeFloatbar(); });
   canvas.on('mouse:down', function () { fb.classList.add('dim'); });
   canvas.on('mouse:up', function () { fb.classList.remove('dim'); placeFloatbar(); });
   $('#scroller').addEventListener('scroll', function () { placeFloatbar(); });
@@ -1167,6 +1437,7 @@
   /* ---------- Wire events to UI refreshes ---------- */
   function onSelect() {
     updateCtx(); placeFloatbar(); refreshLayers();
+    if (PB.replaceTarget && PB.active() !== PB.replaceTarget) PB.replaceTarget = null;
     var p = PB.currentPanel();
     if (p === 'effects') renderEffects();
     if (p === 'position') renderPosition();
@@ -1176,7 +1447,9 @@
     if (p === 'fonts') renderFonts();
     if (p === 'data' && PB.renderDataPanel) PB.renderDataPanel();
     // Context pages that need a selection close when it goes away.
-    if (!PB.active() && /^(effects|position|adjust|fonts|data)$/.test(p)) PB.closeCtxPanel();
+    if (PB.cropping || P.brushing()) { /* the photo is still being edited */ }
+    else if (!PB.active() && /^(effects|position|adjust|fonts|data)$/.test(p)) PB.closeCtxPanel();
+    else if (p === 'adjust' && !editImg()) PB.closeCtxPanel();
   }
   PB.on('select', onSelect);
   PB.on('change', function () { refreshLayers(); if (!PB.cropping) updateCtx(); });
@@ -1193,7 +1466,7 @@
 
   /* ---------- Rail and panel header ---------- */
   $$('.rail-btn').forEach(function (b) { b.addEventListener('click', function () { PB.togglePanel(b.getAttribute('data-panel')); }); });
-  $('#panelBack').addEventListener('click', PB.closeCtxPanel);
+  $('#panelBack').addEventListener('click', function () { if (!PB.panelBack()) PB.closeCtxPanel(); });
   $('#panelClose').addEventListener('click', PB.closeCtxPanel);
 
   /* ---------- Keyboard shortcuts ---------- */
@@ -1216,6 +1489,7 @@
     if (e.target.isContentEditable) return;
     if (tag === 'input' && /^(text|number|search|email|url)$/.test(itype)) return;
     if ((tag === 'input' || tag === 'select') && /^(arrow|enter| )/i.test(e.key)) return;
+    if (P.brushing()) return;
     var a = PB.active(), mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (PB.cropping) {
       if (k === 'enter') { e.preventDefault(); PB.endCrop(true); }

@@ -17,8 +17,8 @@ Pixboard uses the following open source software and content. Each keeps its own
 | Component | Used for | License |
 | --- | --- | --- |
 | Mediabunny 1.66.0 | MP4 and WebM video encoding | MPL-2.0 |
-| Transformers.js 3.8.1 (Hugging Face) | Background remover | Apache-2.0 |
-| MODNet model (Xenova/modnet) | Background remover | Apache-2.0 |
+| ONNX Runtime Web 1.31.1 (Microsoft) | Runs the subject model in the browser | MIT |
+| BiRefNet Lite (Peng Zheng et al.), 512 px ONNX export by Studio Ludens | Background remover, foreground and background edits, Auto focus | MIT |
 | Google Fonts (Inter and the editor font list) | Fonts | SIL Open Font License 1.1 or Apache-2.0, per font |
 
 ## Photos

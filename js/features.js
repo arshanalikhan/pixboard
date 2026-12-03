@@ -537,59 +537,9 @@
     });
   };
 
-  /* ---------- Background remover ---------- */
-  var TRANSFORMERS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
-  var bgPipe = null;
-  function loadBgPipe() {
-    if (bgPipe) return bgPipe;
-    PB.toast('Loading the background remover. The first time takes a minute.', 60000);
-    bgPipe = import(TRANSFORMERS).then(function (T) {
-      T.env.allowLocalModels = false;
-      var last = 0;
-      var opts = { dtype: 'fp32', progress_callback: function (p) {
-        if (p && p.status === 'progress' && p.total > 2e6 && Date.now() - last > 400) { last = Date.now(); PB.toast('Downloading the background remover... ' + Math.round(p.progress || 0) + '%', 20000); }
-      } };
-      function make(device) { return T.pipeline('background-removal', 'Xenova/modnet', Object.assign({ device: device }, opts)); }
-      var p = navigator.gpu ? make('webgpu').catch(function () { return make('wasm'); }) : make('wasm');
-      return p.then(function (pipe) { return pipe; });
-    });
-    bgPipe.catch(function () { bgPipe = null; });
-    return bgPipe;
-  }
-  function borderInfo(data, w, hh) {
-    var d = data.data, pts = [], step = Math.max(1, Math.floor((w + hh) / 400));
-    function at(x, y) { var o = (y * w + x) * 4; pts.push([d[o], d[o + 1], d[o + 2], d[o + 3]]); }
-    for (var x = 0; x < w; x += step) { at(x, 0); at(x, hh - 1); }
-    for (var y = 0; y < hh; y += step) { at(0, y); at(w - 1, y); }
-    var transparent = pts.filter(function (p) { return p[3] < 30; }).length / pts.length;
-    var opaque = pts.filter(function (p) { return p[3] >= 30; });
-    if (!opaque.length) return { transparent: transparent };
-    var r = 0, g = 0, b = 0;
-    opaque.forEach(function (p) { r += p[0]; g += p[1]; b += p[2]; });
-    r /= opaque.length; g /= opaque.length; b /= opaque.length;
-    var close = opaque.filter(function (p) { return Math.abs(p[0] - r) + Math.abs(p[1] - g) + Math.abs(p[2] - b) < 60; }).length / opaque.length;
-    return { transparent: transparent, color: [r, g, b], uniform: close };
-  }
-  function floodRemove(img, w, hh, bg) {
-    var d = img.data, n = w * hh, mark = new Uint8Array(n), stack = [], tol = 42 * 3;
-    function dist(i) { var o = i * 4; return Math.abs(d[o] - bg[0]) + Math.abs(d[o + 1] - bg[1]) + Math.abs(d[o + 2] - bg[2]); }
-    function push(i) { if (!mark[i] && dist(i) < tol) { mark[i] = 1; stack.push(i); } }
-    for (var x = 0; x < w; x++) { push(x); push((hh - 1) * w + x); }
-    for (var y = 0; y < hh; y++) { push(y * w); push(y * w + w - 1); }
-    while (stack.length) {
-      var i = stack.pop(), px = i % w;
-      if (px > 0) push(i - 1); if (px < w - 1) push(i + 1);
-      if (i >= w) push(i - w); if (i < n - w) push(i + w);
-    }
-    for (var k = 0; k < n; k++) {
-      if (mark[k]) { d[k * 4 + 3] = 0; continue; }
-      // Soften the edge: pixels next to the background fade by how close their color is.
-      var px2 = k % w, edge = (px2 > 0 && mark[k - 1]) || (px2 < w - 1 && mark[k + 1]) || (k >= w && mark[k - w]) || (k < n - w && mark[k + w]);
-      if (edge) { var a = Math.min(1, dist(k) / (tol * 1.6)); d[k * 4 + 3] = Math.round(d[k * 4 + 3] * (0.35 + 0.65 * a)); }
-    }
-    var c = document.createElement('canvas'); c.width = w; c.height = hh; c.getContext('2d').putImageData(img, 0, 0);
-    return c;
-  }
+  /* ---------- Background remover (the engine is in photo.js) ---------- */
+  PB.removeBackground = function (img) { return PB.photo.removeBackground(img || PB.active()); };
+  // Designs from before the photo engine stored a cut-out copy of the photo; this swaps the original back.
   function swapElement(img, url, scale, keepOrig) {
     return new Promise(function (resolve, reject) {
       var el = new Image();
@@ -609,48 +559,13 @@
       el.src = url;
     });
   }
-  var removing = false;
-  PB.removeBackground = function (img) {
-    img = img || PB.active();
-    if (!isImage(img) || removing) return;
-    if (img.pbEmpty) { PB.toast('Add a photo to this frame first.'); return; }
-    if (img.pbOrigSrc) { PB.toast('The background is already removed. Use Restore original in Edit image to undo it.'); return; }
-    var el = img.getElement(), nw = el.naturalWidth || el.width, nh = el.naturalHeight || el.height;
-    var s = Math.min(1, 2048 / Math.max(nw, nh)), w = Math.max(1, Math.round(nw * s)), hh = Math.max(1, Math.round(nh * s));
-    var work = document.createElement('canvas'); work.width = w; work.height = hh;
-    var wctx = work.getContext('2d', { willReadFrequently: true }); wctx.drawImage(el, 0, 0, w, hh);
-    var data;
-    try { data = wctx.getImageData(0, 0, w, hh); } catch (e) { PB.toast('This photo comes from a website that does not allow editing it.'); return; }
-    var info = borderInfo(data, w, hh);
-    if (info.transparent > 0.9) { PB.toast('This image already has a transparent background.'); return; }
-    removing = true; document.body.classList.add('busy');
-    var job;
-    if (info.color && info.uniform > 0.88 && info.transparent < 0.2) {
-      PB.toast('Removing background...', 20000);
-      job = Promise.resolve(floodRemove(data, w, hh, info.color));
-    } else {
-      job = loadBgPipe().then(function (pipe) {
-        PB.toast('Removing background...', 60000);
-        return pipe(work);
-      }).then(function (out) { return (out[0] || out).toCanvas(); });
-    }
-    job.then(function (result) {
-      return swapElement(img, result.toDataURL('image/png'), s, { pbOrigSrc: el.src, pbOrigScale: s });
-    }).then(function () {
-      PB.toast('Background removed. Restore the original any time from Edit image.');
-      if (PB.currentPanel() === 'adjust' && PB.renderAdjust) PB.renderAdjust();
-    }).catch(function (err) {
-      console.error(err);
-      PB.toast('The background remover could not run here. It needs an internet connection the first time.', 6000);
-    }).then(function () { removing = false; document.body.classList.remove('busy'); });
-  };
   PB.restoreOriginal = function (img) {
     img = img || PB.active();
     if (!isImage(img) || !img.pbOrigSrc) return;
     var src = img.pbOrigSrc, s = img.pbOrigScale || 1;
     swapElement(img, src, 1 / s, { pbOrigSrc: null, pbOrigScale: null }).then(function () {
       PB.toast('Original image restored.');
-      if (PB.currentPanel() === 'adjust' && PB.renderAdjust) PB.renderAdjust();
+      PB.emit('photo', img);
     }).catch(function () { PB.toast('Could not load the original image.'); });
   };
 })();

@@ -13,7 +13,8 @@
   var EXTRA = PB.EXTRA = ['name', 'locked', 'lockMovementX', 'lockMovementY', 'lockScalingX', 'lockScalingY', 'lockRotation',
     'hasControls', 'editable', 'upperOn', 'originalText', 'pbType', 'pbData', 'pbClip', 'pbRadius', 'pbBoxW', 'pbBoxH', 'pbFit',
     'pbEmpty', 'pbEffect', 'pbEffectOpts', 'pbCurve', 'pbList', 'anim', 'pbLink', 'pbAdjust', 'pbFilter', 'pbCredit', 'pbNote',
-    'pbBaseFill', 'pbBg', 'selectable', 'evented', 'crossOrigin', 'pbIsBg', 'pbOrigSrc', 'pbOrigScale'];
+    'pbBaseFill', 'pbBg', 'selectable', 'evented', 'crossOrigin', 'pbIsBg', 'pbOrigSrc', 'pbOrigScale',
+    'pbAuto', 'pbColorEdit', 'pbRegions', 'pbFx', 'pbMask', 'pbSubject', 'pbArea', 'pbStraighten', 'pbInvert'];
 
   var state = PB.state = {
     id: null, name: 'Untitled design', width: 1080, height: 1080, pages: [], pageMeta: [], thumbs: [], current: 0, zoom: 0.5,
@@ -355,10 +356,16 @@
     return c.toDataURL('image/png');
   })();
 
+  /* Size of the original photo (an edited photo draws a processed copy that can be smaller). */
+  PB.naturalSize = function (img) {
+    var el = img._originalElement || img.getElement();
+    if (!el) return [img.width, img.height];
+    return [el.naturalWidth || el.width, el.naturalHeight || el.height];
+  };
   /* Crop an image so it covers a box (used by templates, frames and replaced photos). */
   PB.coverImage = function (img, boxW, boxH) {
-    var el = img.getElement(); if (!el) return;
-    var nw = el.naturalWidth || el.width, nh = el.naturalHeight || el.height;
+    if (!img.getElement()) return;
+    var ns = PB.naturalSize(img), nw = ns[0], nh = ns[1];
     if (!nw || !nh) return;
     var s = Math.max(boxW / nw, boxH / nh);
     var cw = boxW / s, ch = boxH / s;
@@ -444,7 +451,9 @@
     if (history[hIndex] === s) return;
     history = history.slice(0, hIndex + 1);
     history.push(s);
-    if (history.length > 120) history.shift();
+    // Keep at most 120 steps and about 150 MB of history (photos and masks make steps large).
+    var total = history.reduce(function (a, x) { return a + x.length; }, 0);
+    while (history.length > 120 || (history.length > 2 && total > 150e6)) total -= history.shift().length;
     hIndex = history.length - 1;
     updateUndoButtons();
     state.pages[state.current] = s;
@@ -452,6 +461,7 @@
   };
   PB.commitSoon = PB.debounce(commit, 400);
   var loadJSON = PB.loadJSON = function (json, cb) {
+    if (PB.photo && PB.photo.brushing()) PB.photo.endBrush(false);
     hLock = true;
     canvas.discardActiveObject();
     canvas.loadFromJSON(json, function () {
@@ -550,6 +560,7 @@
   var loadChain = Promise.resolve(), loadToken = 0, loadWaiters = [];
   PB.gotoPage = function (i, skipSave, done) {
     if (PB.cropping) PB.endCrop(true);
+    if (PB.photo && PB.photo.brushing()) PB.photo.endBrush(true);
     if (!skipSave && !state.loading) state.pages[state.current] = snapshot();
     state.current = Math.max(0, Math.min(i, state.pages.length - 1));
     state.loading = true;
@@ -698,8 +709,10 @@
       el.onload = function () {
         var bw = target.width * target.scaleX, bh = target.height * target.scaleY;
         var center = target.getCenterPoint();
+        if (PB.photo) PB.photo.clearEdits(target);
+        target.filters = [];
         target.setElement(el);
-        target.filters = []; target.applyFilters();
+        target.applyFilters();
         target.set({ pbEmpty: false, pbCredit: credit || null, name: 'Photo' });
         PB.coverImage(target, bw, bh);
         target.setPositionByOrigin(center, 'center', 'center'); target.setCoords();
@@ -720,10 +733,19 @@
     return null;
   };
   /* Add an image or drop it into whatever frame or photo is selected. */
+  // Replace: the next photo picked goes into this image instead of being added.
+  PB.replaceTarget = null;
+  PB.photoTarget = function () {
+    var t = PB.replaceTarget;
+    if (t && t.canvas === canvas && canvas.getObjects().indexOf(t) > -1) return t;
+    PB.replaceTarget = null;
+    var a = canvas.getActiveObject();
+    return a && PB.isFrame(a) ? a : null;
+  };
   PB.usePhoto = function (url, opts) {
     opts = opts || {};
-    var a = canvas.getActiveObject();
-    if (!opts.at && a && PB.isFrame(a)) return PB.fillFrame(a, url, opts.credit);
+    var t = !opts.at && PB.photoTarget();
+    if (t) { PB.replaceTarget = null; return PB.fillFrame(t, url, opts.credit); }
     if (opts.at) { var f = PB.frameAt(opts.at); if (f) return PB.fillFrame(f, url, opts.credit); }
     PB.toast('Adding image...', 1200);
     return PB.addImage(url, opts);
@@ -813,22 +835,31 @@
   var styleClip = null;
   var STYLE_PROPS = ['fill', 'stroke', 'strokeWidth', 'strokeDashArray', 'opacity', 'shadow', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle',
     'underline', 'linethrough', 'textAlign', 'lineHeight', 'charSpacing', 'pbEffect', 'pbEffectOpts', 'pbBaseFill', 'rx', 'ry', 'pbRadius', 'filters'];
+  var PHOTO_STYLE = ['pbAdjust', 'pbAuto', 'pbFilter', 'pbFx', 'pbInvert'];
   PB.copyStyle = function () {
     var a = PB.deepObjects()[0]; if (!a) return;
     styleClip = { type: a.type };
     STYLE_PROPS.forEach(function (k) { if (a[k] !== undefined) styleClip[k] = a[k]; });
+    if (isImage(a)) { styleClip.photo = {}; PHOTO_STYLE.forEach(function (k) { styleClip.photo[k] = a[k] ? JSON.parse(JSON.stringify(a[k])) : null; }); }
     PB.toast('Style copied. Select something and press Ctrl+Alt+V to paste it.');
   };
   PB.pasteStyle = function () {
     if (!styleClip) { PB.toast('Copy a style first with Ctrl+Alt+C.'); return; }
     PB.deepObjects().forEach(function (o) {
+      var sameKind = isText(o) === isText(styleClip);
       STYLE_PROPS.forEach(function (k) {
         if (styleClip[k] === undefined) return;
-        if (k === 'filters') { if (isImage(o) && isImage(styleClip)) { o.filters = styleClip.filters.slice(); o.applyFilters(); } return; }
-        if (/^font|^textAlign|lineHeight|charSpacing|underline|linethrough|pbEffect|pbBaseFill/.test(k) && !isText(o)) return;
+        if (k === 'filters') { if (isImage(o) && isImage(styleClip) && !styleClip.photo) { o.filters = styleClip.filters.slice(); o.applyFilters(); } return; }
+        if (/^font|^textAlign|lineHeight|charSpacing|underline|linethrough|pbBaseFill/.test(k) && !isText(o)) return;
+        if (/^pbEffect/.test(k) && !sameKind) return;
         if ((k === 'rx' || k === 'ry') && o.type !== 'rect') return;
         o.set(k, styleClip[k]);
       });
+      if (isImage(o) && styleClip.photo && PB.photo) {
+        PHOTO_STYLE.forEach(function (k) { o[k] = styleClip.photo[k] ? JSON.parse(JSON.stringify(styleClip.photo[k])) : null; });
+        o.filters = []; PB.photo.render(o);
+      }
+      if (!isText(o) && sameKind && PB.photo && styleClip.pbEffect !== undefined) PB.photo.applyShadow(o, styleClip.pbEffect || 'none', styleClip.pbEffectOpts);
       if (isText(o)) { o.initDimensions(); o.setCoords(); }
     });
     canvas.requestRenderAll(); commit();
@@ -960,7 +991,8 @@
     }
     o.setCoords();
   });
-  canvas.on('after:render', function () {
+  canvas.on('after:render', function (e) {
+    if (e && e.ctx && e.ctx !== canvas.contextContainer) return; // thumbnails and exports render elsewhere
     var ctx = canvas.getContext(), z = state.zoom;
     ctx.save();
     // Margins and print bleed overlays.
@@ -1006,17 +1038,20 @@
     img = img || active();
     if (!isImage(img) || img.locked) return;
     if (crop) PB.endCrop(true);
+    if (PB.photo && PB.photo.brushing()) PB.photo.endBrush(true);
+    PB.cropping = true; // panels stay open while the selection briefly clears
     canvas.discardActiveObject();
-    var el = img.getElement();
-    var nw = el.naturalWidth || el.width, nh = el.naturalHeight || el.height;
-    var ghost = new fabric.Image(el, {
+    if (PB.photo) PB.photo.ensureFull(img);
+    var ns = PB.naturalSize(img), nw = ns[0], nh = ns[1];
+    // The ghost shows the whole photo with its edits, behind the crop box.
+    var ghost = new fabric.Image(img.getElement(), {
       cropX: 0, cropY: 0, width: nw, height: nh, scaleX: img.scaleX, scaleY: img.scaleY, angle: img.angle, flipX: img.flipX, flipY: img.flipY,
       opacity: 0.4, selectable: false, evented: false, excludeFromExport: true, objectCaching: false, originX: 'center', originY: 'center'
     });
-    ghost.filters = img.filters ? img.filters.slice() : [];
-    if (ghost.filters.length) ghost.applyFilters();
+    if (img.filters && img.filters.length && img.getElement() === img._originalElement) { ghost.filters = img.filters.slice(); ghost.applyFilters(); }
+    ghost._filterScalingX = img._filterScalingX || 1; ghost._filterScalingY = img._filterScalingY || 1;
     crop = { img: img, ghost: ghost, nw: nw, nh: nh, s: img.scaleX, sy: img.scaleY,
-      orig: { cropX: img.cropX, cropY: img.cropY, width: img.width, height: img.height, left: img.left, top: img.top, scaleX: img.scaleX, scaleY: img.scaleY },
+      orig: { cropX: img.cropX, cropY: img.cropY, width: img.width, height: img.height, left: img.left, top: img.top, scaleX: img.scaleX, scaleY: img.scaleY, pbStraighten: img.pbStraighten || 0 },
       last: img.getCenterPoint() };
     PB.cropping = true;
     canvas.insertAt(ghost, canvas.getObjects().indexOf(img));
@@ -1062,7 +1097,11 @@
     var c = crop; crop = null;
     canvas.remove(c.ghost);
     var img = c.img;
-    if (!apply) img.set(c.orig);
+    if (!apply) {
+      var turned = (img.pbStraighten || 0) !== c.orig.pbStraighten;
+      img.set(c.orig);
+      if (turned && PB.photo) PB.photo.render(img);
+    }
     img.set({ lockScalingFlip: false, lockRotation: !!img.locked });
     img.setControlVisible('mtr', true);
     img.setCoords();
@@ -1075,13 +1114,24 @@
   PB.resetCrop = function () {
     var img = crop ? crop.img : active(); if (!isImage(img)) return;
     var wasCrop = !!crop; if (wasCrop) PB.endCrop(true);
-    var el = img.getElement(), nw = el.naturalWidth || el.width, nh = el.naturalHeight || el.height;
+    if (img.pbStraighten) { img.pbStraighten = 0; if (PB.photo) PB.photo.render(img); }
+    var ns = PB.naturalSize(img), nw = ns[0], nh = ns[1];
     var c = img.getCenterPoint();
     img.set({ cropX: 0, cropY: 0, width: nw, height: nh }); img.setPositionByOrigin(c, 'center', 'center'); img.setCoords();
     canvas.requestRenderAll(); commit();
   };
+  // The ghost behind the crop box follows edits made while cropping (straighten).
+  PB.refreshCropGhost = function () {
+    if (!crop) return;
+    var g = crop.ghost, img = crop.img;
+    g.setElement(img.getElement(), { width: crop.nw, height: crop.nh });
+    g._filterScalingX = img._filterScalingX || 1; g._filterScalingY = img._filterScalingY || 1;
+    g.dirty = true; canvas.requestRenderAll();
+  };
+  PB.cropImage = function () { return crop ? crop.img : null; };
   PB.cropToRatio = function (rw, rh) {
     if (!crop) return;
+    if (rw === 'original') { rw = crop.nw; rh = crop.nh; }
     var img = crop.img, c = img.getCenterPoint();
     var w = img.width, h = img.height;
     if (w / h > rw / rh) w = h * rw / rh; else h = w * rh / rw;
@@ -1112,7 +1162,8 @@
     // Frames keep their crop when resized from a side handle.
     if (t && isImage(t) && t.pbType === 'frame' && Math.abs(t.scaleX - t.scaleY) > 0.001) {
       var bw = t.width * t.scaleX, bh = t.height * t.scaleY, ctr = t.getCenterPoint();
-      t.set({ cropX: 0, cropY: 0, width: (t.getElement().naturalWidth || t.width), height: (t.getElement().naturalHeight || t.height) });
+      var tn = PB.naturalSize(t);
+      t.set({ cropX: 0, cropY: 0, width: tn[0], height: tn[1] });
       PB.coverImage(t, bw, bh); t.setPositionByOrigin(ctr, 'center', 'center'); t.setCoords();
     }
     commit();
@@ -1164,6 +1215,7 @@
   PB.loadDesign = function (d) {
     if (!d || !Array.isArray(d.pages) || !d.pages.length || !d.width || !d.height) throw new Error('Not a Pixboard design');
     if (PB.cropping) PB.endCrop(false);
+    if (PB.photo && PB.photo.brushing()) PB.photo.endBrush(false);
     state.loading = true;
     state.id = d.id || state.id;
     state.name = d.name || 'Untitled design';
