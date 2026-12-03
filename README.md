@@ -24,17 +24,24 @@ Live: https://arshanalikhan.github.io/pixboard/
 - Background remover that runs in your browser, with erase and restore brushes to touch up the edges
 - Draw: pen, marker, highlighter and eraser
 - Brand kit: logos, brand colors and brand fonts, saved in your browser
-- Animations: 18 element and page animations, 7 page transitions, page timing, preview
+- Videos: upload, play on the page, trim to the part you want, volume and mute, loop until the page ends, crop, shapes and borders
+- Audio: background music and sound on the timeline, with trimming, volume, fade in and fade out
+- Timeline: pages as clips you drag to change their length, a playhead, audio tracks, and element timing rows to set when each element appears and leaves
+- Animations: 35 animations (basic, exaggerated, text, photo movement and emphasis loops) that play on enter, on exit or both, text that animates by line, word or letter, motion paths you draw with the mouse, intensity and duration controls, and Magic animate for a page or the whole design
+- Page transitions: 12 kinds, including match and move, which glides matching elements from one page to the next
 - Layers, positioning, alignment, distribution, grouping, locking, links, copy and paste style
 - Rulers, draggable guides, column and row guide presets, margins and print bleed
 - Resize a design (or a copy of it) to any size, with content scaled to fit
 - Find and replace text
-- Present full screen with transitions, autoplay, speaker notes and clickable links
+- Present full screen, with autoplay, or in presenter view: your notes, the next page and a timer in a second window (or beside the page when the browser blocks new windows)
+- Present and record: record yourself presenting with your camera in a corner bubble and your voice, then download the video or add it to your uploads
+- Magic shortcuts while presenting: B blur, C confetti, D drumroll, M mic drop, O bubbles, Q quiet, U curtain call, X clear, 1 to 9 for a timer in minutes (press ? while presenting to see them)
+- Exit animations play before the next page, and clickable links work while presenting
 - Undo and redo, autosave, keyboard shortcuts (press ? in the editor)
 
 **Download and share**
 - PNG (optionally transparent, all pages as a ZIP), JPG, PDF, PDF Print with bleed and crop marks, SVG
-- MP4 video (WebM in browsers without MP4 encoding) and animated GIF, with animations and transitions
+- MP4 video (WebM in browsers without MP4 encoding) with your music, the sound of your videos, animations and transitions; animated GIF
 - Share link: the whole design travels inside the link, so anyone can view it as a presentation and make an editable copy. Nothing is uploaded anywhere.
 - Pixboard project files (`.pixboard.json`) to move designs between devices
 
@@ -60,7 +67,11 @@ js/core.js                 Canvas, rendering extensions, history, pages, zoom, s
 js/ui.js                   Side panels, contextual toolbar, color and font pickers, effects, layers, page strip, shortcuts
 js/panels.js               Templates, text, brand kit, uploads, photos, drawing, backgrounds
 js/elements.js             Shapes, lines, icons, stickers, frames, grids, charts, tables, QR codes
-js/animate.js              Animation engine, animate panel, presentation mode
+js/animate.js              Animation engine: element and page animations, motion paths, timing, transitions, previews
+js/animate-panel.js        The Animate panel, Magic animate and drawing motion paths
+js/present.js              Presenting: Present menu, presenter view, present and record, magic shortcuts
+js/media.js                Videos and audio: storage, playback, trimming, volume and the sound mix for downloads
+js/timeline.js             Timeline: page clips, playhead, audio tracks and element timing
 js/export.js               PNG, JPG, PDF, SVG, video, GIF and ZIP downloads
 js/photo.js                Photo engine: filters, adjustments, effects, selective edits, shadows, background remover and brushes
 js/features.js             Top bar, File menu, zoom, rulers and guides, resize, find and replace, share links

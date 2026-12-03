@@ -1,7 +1,7 @@
 /* Pixboard storage: designs live in IndexedDB so large projects with photos fit. */
 (function () {
   'use strict';
-  var DB_NAME = 'pixboard', DB_VER = 1, dbp = null;
+  var DB_NAME = 'pixboard', DB_VER = 2, dbp = null;
 
   function open() {
     if (dbp) return dbp;
@@ -12,6 +12,8 @@
         var db = req.result;
         if (!db.objectStoreNames.contains('designs')) db.createObjectStore('designs', { keyPath: 'id' });
         if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
+        // Videos and audio files: too big for design JSON, so designs keep only their id.
+        if (!db.objectStoreNames.contains('media')) db.createObjectStore('media', { keyPath: 'id' });
       };
       req.onsuccess = function () { resolve(req.result); };
       req.onerror = function () { reject(req.error); };
@@ -67,8 +69,25 @@
     setMeta: function (key, value) {
       return tx('meta', 'readwrite', function (s) { return s.put({ key: key, value: value }); })
         .catch(function () { try { localStorage.setItem('pixboard.meta.' + key, JSON.stringify(value)); } catch (e) { /* full */ } });
+    },
+    // Media files (Blob plus details). Without IndexedDB they only last until the page is closed.
+    putMedia: function (rec) {
+      memMedia[rec.id] = rec;
+      return tx('media', 'readwrite', function (s) { return s.put(rec); }).then(function () { return rec; }, function () { return rec; });
+    },
+    getMedia: function (id) {
+      if (memMedia[id]) return Promise.resolve(memMedia[id]);
+      return tx('media', 'readonly', function (s) { return s.get(id); }).then(function (r) { if (r) memMedia[id] = r; return r || null; }, function () { return null; });
+    },
+    removeMedia: function (id) {
+      delete memMedia[id];
+      return tx('media', 'readwrite', function (s) { return s.delete(id); }).catch(function () { /* ignore */ });
+    },
+    mediaIds: function () {
+      return tx('media', 'readonly', function (s) { return s.getAllKeys(); }).then(function (k) { return k || []; }, function () { return Object.keys(memMedia); });
     }
   };
+  var memMedia = {};
 
   // One-time migration of the single autosaved design from version 1.
   api.migrate = function () {

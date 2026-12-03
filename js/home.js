@@ -356,9 +356,12 @@
     STORE.get(d.id).then(function (full) {
       if (!full) return;
       var out = { id: full.id, name: full.name, width: full.width, height: full.height, pages: full.pages, pageMeta: full.pageMeta || [],
-        guides: full.guides || { v: [], h: [] }, current: 0, app: 'pixboard', version: 2 };
+        guides: full.guides || { v: [], h: [] }, audio: full.audio || [], current: 0, app: 'pixboard', version: 2 };
       var fname = (full.name || 'design').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'design';
-      PB.download(new Blob([JSON.stringify(out)], { type: 'application/json' }), fname + '.pixboard.json');
+      return PB.media.pack(PB.media.idsIn(out.pages, out.audio)).then(function (media) {
+        if (media.length) out.media = media;
+        PB.download(new Blob([JSON.stringify(out)], { type: 'application/json' }), fname + '.pixboard.json');
+      });
     });
   }
   function trash(d) {

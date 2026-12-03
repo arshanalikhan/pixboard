@@ -4,7 +4,6 @@
 (function () {
   'use strict';
   var PB = window.PB, $ = PB.$, $$ = PB.$$, state = PB.state;
-  var MEDIABUNNY = 'https://cdn.jsdelivr.net/npm/mediabunny@1.66.0/dist/bundles/mediabunny.min.mjs';
 
   function seq(list, fn) { return list.reduce(function (p, x, k) { return p.then(function () { return fn(x, k); }); }, Promise.resolve()); }
   PB.seq = seq;
@@ -61,7 +60,7 @@
   function hasAnimation() {
     state.pages[state.current] = PB.snapshot();
     return state.pageMeta.some(function (m) { return m && ((m.anim && m.anim.type) || (m.transition && m.transition.type)); }) ||
-      state.pages.some(function (p) { return p.indexOf('"anim":{') > -1; });
+      state.pages.some(function (p) { return p.indexOf('"anim":{') > -1 || p.indexOf('"pbTime":{') > -1; });
   }
   function syncExport() {
     var t = $('#exportType').value;
@@ -74,8 +73,9 @@
     $('#exportDims').textContent = dims;
     $('#exportQualityVal').textContent = $('#exportQuality').value;
     $('#exportDurVal').textContent = $('#exportDur').value + 's';
+    if (t === 'video') { var vs = videoSize(); $('#exportVidDims').textContent = vs.w + ' x ' + vs.h + ' px'; }
   }
-  ['#exportType', '#exportPages', '#exportScale', '#exportQuality', '#exportDur'].forEach(function (s) {
+  ['#exportType', '#exportPages', '#exportScale', '#exportQuality', '#exportDur', '#exportRes', '#exportGifSize'].forEach(function (s) {
     $(s).addEventListener('input', syncExport); $(s).addEventListener('change', syncExport);
   });
   function setProgress(f, label) {
@@ -99,6 +99,14 @@
   }
   function fileBase(pages, i) { return PB.safeName() + (pages.length > 1 || state.pages.length > 1 ? '-' + (i + 1) : ''); }
   function durOf(i) { return (state.pageMeta[i] && state.pageMeta[i].dur) || +$('#exportDur').value || 5; }
+  // Where each downloaded page sits in the download and on the design timeline (for the sound).
+  function audioPlan(pages) {
+    var at = 0, segs = pages.map(function (i) {
+      var d = durOf(i), sg = { json: JSON.parse(i === state.current ? PB.snapshot() : state.pages[i]), at: at, dur: d, g: PB.pageStart(i) };
+      at += d; return sg;
+    });
+    return { segs: segs, total: at };
+  }
 
   $('#btnDoExport').addEventListener('click', function () {
     var t = $('#exportType').value, btn = this;
@@ -225,29 +233,37 @@
   }
 
   /* ---------- Video (MP4 through WebCodecs, or a real time recording as a fallback) ---------- */
+  // Quality is the length of the short side, like 1080p; the long side stays within 4K.
   function videoSize() {
-    var W = PB.W(), H = PB.H(), s = Math.min(1920 / Math.max(W, H), 1080 / Math.min(W, H), 1);
-    if (Math.max(W, H) < 720) s = 720 / Math.max(W, H);
+    var W = PB.W(), H = PB.H(), q = +(($('#exportRes') || {}).value) || 1080;
+    var s = Math.min(q / Math.min(W, H), (q >= 2160 ? 4096 : 1920 * q / 1080) / Math.max(W, H));
     return { w: even(W * s), h: even(H * s), s: s };
   }
-  function renderSequence(pages, size, onFrame) {
+  function renderSequence(pages, size, onFrame, fps) {
     // Calls onFrame(timestamp, duration) after drawing each frame on size.canvas.
-    var fps = 30, total = pages.reduce(function (s, i) { return s + durOf(i); }, 0), done = 0, prevSnap = null;
+    fps = fps || 30;
+    var total = pages.reduce(function (s, i) { return s + durOf(i); }, 0), done = 0, prevSnap = null;
     var ctx = size.canvas.getContext('2d'), rect = { x: 0, y: 0, w: size.w, h: size.h };
     return seq(pages, function (i, k) {
-      return PB.makePlayer(i, size.w / PB.W(), {}).then(function (pl) {
-        var dur = durOf(i), trans = k > 0 ? (state.pageMeta[i] || {}).transition : null;
+      var dur = durOf(i);
+      return PB.makePlayer(i, size.w / PB.W(), { media: { frames: { fps: fps, dur: dur } } }).then(function (pl) {
+        var trans = k > 0 ? (state.pageMeta[i] || {}).transition : null;
+        if (pl.setIncoming) pl.setIncoming(!!prevSnap);
         var td = trans && trans.type && trans.type !== 'none' ? (trans.dur || 0.7) : 0;
         var activeEnd = Math.max(pl.animEnd, td) + 0.05, t = 0;
+        // Exit animations at the end of the page need every frame again.
+        var exitStart = pl.exitAt < Infinity ? Math.max(0, pl.exitAt - 0.02) : dur;
+        function draw(at) { return Promise.resolve(pl.prepareAt ? pl.prepareAt(at) : null).then(function () { pl.renderAt(at); }); }
         function step() {
-          if (t >= dur - 1e-6) { pl.renderAt(dur); prevSnap = PB.copyCanvas(pl.el); pl.dispose(); done += dur; return Promise.resolve(); }
-          var still = !pl.hasLoop && t >= activeEnd, fd = still ? Math.min(0.5, dur - t) : 1 / fps;
-          pl.renderAt(t);
-          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, size.w, size.h);
-          PB.composite(ctx, pl.el, prevSnap, trans, t, rect);
-          var ts = done + t; t += fd;
-          setProgress((done + t) / total, 'Making video');
-          return Promise.resolve(onFrame(ts, fd)).then(step);
+          if (t >= dur - 1e-6) return draw(dur).then(function () { prevSnap = PB.copyCanvas(pl.el); pl.dispose(); done += dur; });
+          var still = !pl.hasLoop && t >= activeEnd && t < exitStart - 1e-6, fd = still ? Math.min(0.5, dur - t, exitStart - t) : 1 / fps, at = t;
+          return draw(at).then(function () {
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, size.w, size.h);
+            PB.composite(ctx, pl.el, prevSnap, trans, at, rect);
+            var ts = done + at; t += fd;
+            setProgress((done + t) / total, 'Making video');
+            return Promise.resolve(onFrame(ts, fd)).then(step);
+          });
         }
         return step();
       });
@@ -256,45 +272,71 @@
   function exportVideo(pages) {
     var vs = videoSize(), out = document.createElement('canvas');
     out.width = vs.w; out.height = vs.h; vs.canvas = out;
-    if (!window.VideoEncoder) return exportVideoRecorder(pages, vs);
-    return import(MEDIABUNNY).then(function (M) {
+    var plan = audioPlan(pages);
+    setProgress(0, 'Preparing sound');
+    var soundP = PB.media ? PB.media.mix(plan.segs, plan.total) : Promise.resolve(null);
+    if (!window.VideoEncoder) return soundP.then(function (snd) { return exportVideoRecorder(pages, vs, snd); });
+    return Promise.all([PB.loadMediabunny(), soundP]).then(function (r0) {
+      var M = r0[0], snd = r0[1];
       return M.getFirstEncodableVideoCodec(['avc'], { width: vs.w, height: vs.h }).then(function (avc) {
-        if (avc) return { M: M, codec: avc, mp4: true };
-        return M.getFirstEncodableVideoCodec(['vp9', 'vp8', 'av1'], { width: vs.w, height: vs.h }).then(function (c) { return { M: M, codec: c, mp4: false }; });
-      });
-    }).then(function (r) {
-      if (!r.codec) throw new Error('no video encoder');
-      var M = r.M;
-      var output = new M.Output({ format: r.mp4 ? new M.Mp4OutputFormat({ fastStart: 'in-memory' }) : new M.WebMOutputFormat(), target: new M.BufferTarget() });
-      var src = new M.CanvasSource(out, { codec: r.codec, quality: M.QUALITY_HIGH, keyFrameInterval: 2 });
-      output.addVideoTrack(src, { frameRate: 30 });
-      return output.start()
-        .then(function () { return renderSequence(pages, vs, function (ts, d) { return src.add(ts, d); }); })
-        .then(function () { return output.finalize(); })
-        .then(function () {
-          PB.download(new Blob([output.target.buffer], { type: r.mp4 ? 'video/mp4' : 'video/webm' }), PB.safeName() + (r.mp4 ? '.mp4' : '.webm'));
+        if (avc) return { codec: avc, mp4: true };
+        return M.getFirstEncodableVideoCodec(['vp9', 'vp8', 'av1'], { width: vs.w, height: vs.h }).then(function (c) { return { codec: c, mp4: false }; });
+      }).then(function (r) {
+        if (!r.codec) throw new Error('no video encoder');
+        var format = r.mp4 ? new M.Mp4OutputFormat({ fastStart: 'in-memory' }) : new M.WebMOutputFormat();
+        var acP = snd ? M.getFirstEncodableAudioCodec(format.getSupportedAudioCodecs(), { numberOfChannels: snd.numberOfChannels, sampleRate: snd.sampleRate }).catch(function () { return null; }) : Promise.resolve(null);
+        return acP.then(function (acodec) {
+          var output = new M.Output({ format: format, target: new M.BufferTarget() });
+          var src = new M.CanvasSource(out, { codec: r.codec, quality: M.QUALITY_HIGH, keyFrameInterval: 2 });
+          output.addVideoTrack(src, { frameRate: 30 });
+          var asrc = null, aAt = 0;
+          if (snd && acodec) { asrc = new M.AudioBufferSource({ codec: acodec, bitrate: M.QUALITY_HIGH }); output.addAudioTrack(asrc); }
+          else if (snd) console.warn('No audio encoder in this browser; the video is silent.');
+          // Sound goes in one second at a time, next to the frames.
+          function feedAudio(until) {
+            if (!asrc || aAt >= plan.total - 1e-6 || aAt > until) return Promise.resolve();
+            var to = Math.min(plan.total, aAt + 1), part = PB.media.slice(snd, aAt, to);
+            aAt = to;
+            return (part ? asrc.add(part) : Promise.resolve()).then(function () { return feedAudio(until); });
+          }
+          return output.start()
+            .then(function () { return renderSequence(pages, vs, function (ts, d) { return feedAudio(ts + 1).then(function () { return src.add(ts, d); }); }); })
+            .then(function () { return feedAudio(Infinity); })
+            .then(function () { return output.finalize(); })
+            .then(function () {
+              PB.download(new Blob([output.target.buffer], { type: r.mp4 ? 'video/mp4' : 'video/webm' }), PB.safeName() + (r.mp4 ? '.mp4' : '.webm'));
+            });
         });
-    }).catch(function (err) {
-      console.warn('Fast video export unavailable, recording in real time instead.', err);
-      return exportVideoRecorder(pages, vs);
+      }).catch(function (err) {
+        console.warn('Fast video export unavailable, recording in real time instead.', err);
+        return exportVideoRecorder(pages, vs, snd);
+      });
     });
   }
-  function exportVideoRecorder(pages, vs) {
+  function exportVideoRecorder(pages, vs, snd) {
     if (!window.MediaRecorder || !vs.canvas.captureStream) return Promise.reject(new Error('video is not supported in this browser'));
-    var types = ['video/mp4;codecs=avc1.42E01F', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    var types = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8,opus', 'video/webm'];
     var mime = types.filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0] || '';
-    var stream = vs.canvas.captureStream(30), chunks = [];
+    var stream = vs.canvas.captureStream(30), chunks = [], ac = null, node = null;
+    if (snd && window.AudioContext) {
+      // Play the mixed sound into the recording while the frames are drawn in real time.
+      ac = new AudioContext(); var dest = ac.createMediaStreamDestination();
+      node = ac.createBufferSource(); node.buffer = snd; node.connect(dest);
+      dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
+    }
     var rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 8000000 } : {});
     rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
     PB.toast('Recording the video in real time. Keep this tab open.', 4000);
     return new Promise(function (resolve, reject) {
       rec.onstop = function () {
+        if (ac) ac.close().catch(function () { /* ignore */ });
         var type = (rec.mimeType || mime || 'video/webm').split(';')[0];
         PB.download(new Blob(chunks, { type: type }), PB.safeName() + (type.indexOf('mp4') > -1 ? '.mp4' : '.webm'));
         resolve();
       };
       rec.onerror = function (e) { reject(e.error || new Error('recording failed')); };
       rec.start(250);
+      if (node) node.start();
       var start = performance.now();
       renderSequence(pages, vs, function (ts) {
         // Wait until the wall clock reaches this frame's time so the recording keeps real timing.
@@ -396,7 +438,7 @@
     };
   }
   function exportGIF(pages) {
-    var W = PB.W(), H = PB.H(), s = Math.min(1, 720 / Math.max(W, H));
+    var W = PB.W(), H = PB.H(), s = Math.min(1, (+(($('#exportGifSize') || {}).value) || 720) / Math.max(W, H));
     var gw = Math.max(2, Math.round(W * s)), gh = Math.max(2, Math.round(H * s)), fps = 12.5, step = 1 / fps;
     var out = document.createElement('canvas'); out.width = gw; out.height = gh;
     var ctx = out.getContext('2d', { willReadFrequently: true }), rect = { x: 0, y: 0, w: gw, h: gh };
@@ -418,12 +460,17 @@
       function flush() { if (pending) gif.frame(pending.idx, pending.delay); pending = null; }
       // Pass 2: draw each frame, skip repeats by extending the previous frame.
       return seq(pages, function (i, k) {
-        return PB.makePlayer(i, gw / W, {}).then(function (pl) {
-          var dur = durOf(i), trans = k > 0 ? (state.pageMeta[i] || {}).transition : null;
+        var dur = durOf(i);
+        return PB.makePlayer(i, gw / W, { media: { frames: { fps: fps, dur: dur } } }).then(function (pl) {
+          var trans = k > 0 ? (state.pageMeta[i] || {}).transition : null;
+          if (pl.setIncoming) pl.setIncoming(!!prevSnap);
           var frames = Math.max(1, Math.round(dur * fps)), f = 0;
           function next() {
             if (f >= frames) { prevSnap = PB.copyCanvas(pl.el); pl.dispose(); done += dur; return Promise.resolve(); }
             var t = f * step; f++;
+            return Promise.resolve(pl.prepareAt ? pl.prepareAt(t) : null).then(function () { return frame(t); });
+          }
+          function frame(t) {
             pl.renderAt(t);
             ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, gw, gh);
             PB.composite(ctx, pl.el, prevSnap, trans, t, rect);
@@ -449,8 +496,12 @@
   PB.saveProjectFile = function () {
     var d = PB.designData();
     d.app = 'pixboard'; d.version = 2;
-    PB.download(new Blob([JSON.stringify(d)], { type: 'application/json' }), PB.safeName() + '.pixboard.json');
-    PB.toast('Project file saved. Open it any time with File > Open project file.');
+    // Videos and audio are kept in this browser only, so the project file carries a copy of them.
+    return PB.media.pack(PB.media.idsIn(d.pages, d.audio)).then(function (media) {
+      if (media.length) d.media = media;
+      PB.download(new Blob([JSON.stringify(d)], { type: 'application/json' }), PB.safeName() + '.pixboard.json');
+      PB.toast('Project file saved. Open it any time with File > Open project file.');
+    });
   };
 
   $('#btnDownload').addEventListener('click', function () { PB.openDownload(); });

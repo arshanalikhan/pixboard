@@ -341,24 +341,71 @@
 
   /* ---------- Uploads ---------- */
   PB.uploads = [];
-  function saveUploads() { window.PB_STORE.setMeta('uploads', PB.uploads.slice(-60)); }
+  var upTab = 'image';
+  function saveUploads() {
+    // Keep the newest 60 images and every video and audio item (those are small: the files live in the media store).
+    var imgs = PB.uploads.filter(function (u) { return !u.kind; }).slice(-60);
+    PB.uploads = PB.uploads.filter(function (u) { return u.kind || imgs.indexOf(u) > -1; });
+    window.PB_STORE.setMeta('uploads', PB.uploads);
+  }
   PB.addUpload = function (src, name) {
     if (PB.uploads.some(function (u) { return u.src === src; })) return;
     PB.uploads.push({ id: PB.uid(), src: src, name: name || 'Upload' }); saveUploads(); renderUploads();
   };
+  function addMediaUpload(rec) {
+    PB.uploads.push({ id: PB.uid(), kind: rec.kind, media: rec.id, name: rec.name, poster: rec.poster || null, duration: rec.duration || 0, w: rec.w || 0, h: rec.h || 0 });
+    saveUploads();
+    setUpTab(rec.kind);
+  }
+  function setUpTab(k) {
+    upTab = k;
+    $$('#uploadTabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-up') === k); });
+    renderUploads();
+  }
+  $('#uploadTabs').addEventListener('click', function (e) { var b = e.target.closest('[data-up]'); if (b) setUpTab(b.getAttribute('data-up')); });
+  function useMediaUpload(u, at) {
+    PB.media.get(u.media).then(function (rec) {
+      if (!rec) { PB.toast('This file is no longer stored in this browser. Upload it again.', 4500); return; }
+      if (rec.kind === 'video') PB.media.addVideo(rec, { at: at });
+      else { var tr = PB.media.addAudioTrack(rec, PB.timeline ? PB.timeline.playhead() : 0); if (tr && PB.timeline) PB.timeline.show(true, tr.id); PB.toast('Audio added to the timeline.'); }
+    });
+  }
   function renderUploads() {
     var g = $('#uploadGrid'); g.innerHTML = '';
-    PB.uploads.slice().reverse().forEach(function (u) {
-      var b = h('div', { class: 'up-item' }, '<button class="up-img" title="Add to page" draggable="true"><img alt=""></button><button class="up-del" title="Delete">' + PB.icon('x') + '</button>');
-      b.querySelector('img').src = u.src;
-      var ib = b.querySelector('.up-img');
-      ib.addEventListener('click', function () { addFileSrc(u.src, u.name); });
-      ib.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/x-pb-image', u.src); });
+    g.className = upTab === 'audio' ? 'upload-list' : 'upload-grid';
+    var list = PB.uploads.filter(function (u) { return (u.kind || 'image') === upTab; }).reverse();
+    if (!list.length) {
+      g.innerHTML = '<p class="muted small up-empty">' + (upTab === 'video' ? 'Videos you upload appear here.' : upTab === 'audio' ? 'Music and sounds you upload appear here.' : 'Images you upload appear here.') + '</p>';
+      return;
+    }
+    list.forEach(function (u) {
+      var b;
+      if (upTab === 'audio') {
+        b = h('div', { class: 'up-audio' }, '<button class="up-a-main" title="Add to the timeline">' + PB.icon('audio-lines') + '<span class="up-a-name"></span><span class="up-a-len"></span></button><button class="up-del" title="Delete">' + PB.icon('x') + '</button>');
+        b.querySelector('.up-a-name').textContent = u.name || 'Audio';
+        b.querySelector('.up-a-len').textContent = PB.media.clock(u.duration);
+        b.querySelector('.up-a-main').addEventListener('click', function () { useMediaUpload(u); });
+      } else {
+        b = h('div', { class: 'up-item' }, '<button class="up-img" title="Add to page" draggable="true"><img alt=""></button><button class="up-del" title="Delete">' + PB.icon('x') + '</button>');
+        b.querySelector('img').src = u.kind ? u.poster : u.src;
+        var ib = b.querySelector('.up-img');
+        if (u.kind === 'video') {
+          ib.insertAdjacentHTML('beforeend', '<span class="up-badge">' + PB.icon('video') + PB.media.clock(u.duration) + '</span>');
+          ib.title = 'Add to page: ' + (u.name || 'Video');
+          ib.addEventListener('click', function () { useMediaUpload(u); });
+          ib.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/x-pb-media', u.id); });
+        } else {
+          ib.addEventListener('click', function () { addFileSrc(u.src, u.name); });
+          ib.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/x-pb-image', u.src); });
+        }
+      }
       b.querySelector('.up-del').addEventListener('click', function () { PB.uploads = PB.uploads.filter(function (x) { return x.id !== u.id; }); saveUploads(); renderUploads(); });
       g.appendChild(b);
     });
   }
   PB.renderUploads = renderUploads;
+  PB.addMediaUpload = addMediaUpload;
+  PB.useMediaUpload = function (id, at) { var u = PB.uploads.filter(function (x) { return x.id === id; })[0]; if (u) useMediaUpload(u, at); };
   function addFileSrc(src, name, at) {
     if (/^data:image\/svg/.test(src)) {
       var svg = atob(src.split(',')[1] || '');
@@ -374,9 +421,22 @@
     }
     PB.usePhoto(src, { at: at, name: name });
   }
+  function readMedia(f, at) {
+    var kind = PB.media.kindOf(f);
+    PB.toast(kind === 'video' ? 'Adding video...' : 'Adding audio...', 30000);
+    if (f.size > 400e6) PB.toast('This is a large file. It may take a while and use a lot of browser storage.', 5000);
+    PB.media.importFile(f).then(function (rec) {
+      addMediaUpload(rec);
+      if (rec.kind === 'video') return PB.media.addVideo(rec, { at: at }).then(function () { PB.toast('Video added.', 1500); });
+      var tr = PB.media.addAudioTrack(rec, PB.timeline ? PB.timeline.playhead() : 0);
+      if (tr && PB.timeline) PB.timeline.show(true, tr.id);
+      PB.toast('Audio added to the timeline.', 2000);
+    }).catch(function (e) { PB.toast((e && e.message) || 'Could not add that file.', 5000); });
+  }
   PB.readFiles = function (files, at) {
     Array.prototype.forEach.call(files, function (f) {
-      if (!/^image\//.test(f.type) && !/\.svg$/i.test(f.name)) { PB.toast('Only images can be uploaded.'); return; }
+      if (PB.media && PB.media.kindOf(f)) { readMedia(f, at); return; }
+      if (!/^image\//.test(f.type) && !/\.svg$/i.test(f.name)) { PB.toast('This kind of file cannot be added. Use images, videos or audio.'); return; }
       var r = new FileReader();
       r.onload = function () {
         var src = r.result;
@@ -408,13 +468,14 @@
   var ws = $('#workspace'), holder = $('#canvasHolder');
   ws.addEventListener('dragover', function (e) {
     var types = Array.prototype.slice.call(e.dataTransfer.types || []);
-    if (types.indexOf('Files') > -1 || types.indexOf('text/x-pb-image') > -1 || types.indexOf('text/x-pb-el') > -1) { e.preventDefault(); holder.classList.add('drag'); }
+    if (types.indexOf('Files') > -1 || types.indexOf('text/x-pb-image') > -1 || types.indexOf('text/x-pb-el') > -1 || types.indexOf('text/x-pb-media') > -1) { e.preventDefault(); holder.classList.add('drag'); }
   });
   ws.addEventListener('dragleave', function (e) { if (!ws.contains(e.relatedTarget)) holder.classList.remove('drag'); });
   ws.addEventListener('drop', function (e) {
     holder.classList.remove('drag');
     var pt = canvas.getPointer(e); var at = new fabric.Point(pt.x, pt.y);
-    var img = e.dataTransfer.getData('text/x-pb-image'), el = e.dataTransfer.getData('text/x-pb-el');
+    var img = e.dataTransfer.getData('text/x-pb-image'), el = e.dataTransfer.getData('text/x-pb-el'), media = e.dataTransfer.getData('text/x-pb-media');
+    if (media) { e.preventDefault(); PB.useMediaUpload(media, at); return; }
     if (img) { e.preventDefault(); var cr = e.dataTransfer.getData('text/x-pb-credit'); PB.usePhoto(img, { at: at, credit: cr || null }); return; }
     if (el && PB.dropElement) { e.preventDefault(); PB.dropElement(el, at); return; }
     if (e.dataTransfer.files && e.dataTransfer.files.length) { e.preventDefault(); PB.readFiles(e.dataTransfer.files, at); }

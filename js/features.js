@@ -37,7 +37,7 @@
   $('#btnRedo').addEventListener('click', function () { PB.redo(); });
   $('#btnHome').addEventListener('click', function () { if (PB.goHome) PB.goHome(); else location.hash = '#/'; });
   $('#btnResize').addEventListener('click', function () { PB.openResize(); });
-  $('#btnPresent').addEventListener('click', function () { PB.present(0); });
+  $('#btnPresent').addEventListener('click', function () { PB.presentMenu(this); });
   $('#btnShare').addEventListener('click', function () { PB.openShare(); });
   $('#btnFullscreen').addEventListener('click', function () { PB.present(state.current); });
   var nameEl = $('#designName');
@@ -488,9 +488,11 @@
       var url = location.href.split('#')[0] + '#/view/' + code;
       link.value = url;
       var kb = Math.round(url.length / 1024);
-      $('#shareNote').textContent = url.length > 60000
+      var dd = PB.designData(), hasMedia = PB.media.idsIn(dd.pages, dd.audio).length > 0;
+      $('#shareNote').textContent = (url.length > 60000
         ? 'This link is long (' + kb + ' KB) because the design contains uploaded images. Very long links may not open in every app. For those, send the project file instead.'
-        : 'Anyone with this link can view the design as a presentation and make their own editable copy.';
+        : 'Anyone with this link can view the design as a presentation and make their own editable copy.') +
+        (hasMedia ? ' Videos and audio are too big for a link: viewers see a still frame of each video and hear no sound. Send a video download or the project file to include them.' : '');
     }).catch(function () { link.value = ''; $('#shareNote').textContent = 'Could not create a link in this browser. Use the project file instead.'; });
   };
   $('#shareCopy').addEventListener('click', function () {
@@ -510,8 +512,9 @@
       if (!d || !Array.isArray(d.pages) || !d.pages.length || !d.width || !d.height) throw new Error('not a project');
       var nd = { id: STORE.uid(), name: d.name || file.name.replace(/(\.pixboard)?\.json$/i, ''), width: d.width, height: d.height,
         pages: d.pages.map(function (p) { return typeof p === 'string' ? p : JSON.stringify(p); }), pageMeta: d.pageMeta || [],
-        guides: d.guides || { v: [], h: [] }, current: 0, updated: Date.now() };
-      return STORE.put(nd).then(function () { PB.openDesign(nd.id); PB.toast('Opened ' + nd.name + '.'); });
+        guides: d.guides || { v: [], h: [] }, audio: Array.isArray(d.audio) ? d.audio : [], current: 0, updated: Date.now() };
+      // Videos and audio travel inside the project file; put them back in this browser's media store.
+      return PB.media.unpack(d.media).then(function () { return STORE.put(nd); }).then(function () { PB.openDesign(nd.id); PB.toast('Opened ' + nd.name + '.'); });
     }).catch(function () { PB.toast('That file is not a Pixboard project.'); });
   };
   $('#openFile').addEventListener('change', function () {

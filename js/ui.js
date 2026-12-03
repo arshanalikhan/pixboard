@@ -386,11 +386,17 @@
 
   function imageControls(objs) {
     var img = objs[0];
+    if (PB.isVideo(img)) { videoControls(img); return; }
     ctx.appendChild(btn('sliders-horizontal', 'Edit image: filters, effects, shadows and adjustments', function () { PB.openPhoto('main'); }, { label: 'Edit', cls: 'labeled' }));
     ctx.appendChild(btn('wand-sparkles', img.pbMask ? 'Erase or restore parts of the cut-out' : 'Remove the background', function () { PB.removeBackground(img); }, { label: 'BG remover', cls: 'labeled', on: !!img.pbMask }));
     ctx.appendChild(btn('crop', 'Crop and straighten (double-click)', function () { PB.startCrop(img); }, { label: 'Crop', cls: 'labeled' }));
     ctx.appendChild(btn('replace', 'Replace this photo', function (e, b) { replacePopover(b, img); }, { label: 'Replace', cls: 'labeled' }));
-    ctx.appendChild(btn('flip-horizontal-2', 'Flip', function (e, b) {
+    ctx.appendChild(flipBtn());
+    ctx.appendChild(shapeBtn(img));
+    ctx.appendChild(btn('square-dashed', 'Border and corners', function (e, b) { PB.popover(b, function (p) { borderPopover(p, false); }); }));
+  }
+  function flipBtn() {
+    return btn('flip-horizontal-2', 'Flip', function (e, b) {
       PB.popover(b, function (p) {
         var m = h('div', { class: 'menu-list' });
         [['flip-horizontal-2', 'Flip horizontal', 'flipX'], ['flip-vertical-2', 'Flip vertical', 'flipY']].forEach(function (f) {
@@ -400,8 +406,10 @@
         });
         p.appendChild(m);
       });
-    }, { label: 'Flip', cls: 'labeled' }));
-    ctx.appendChild(btn('frame', 'Shape (mask)', function (e, b) {
+    }, { label: 'Flip', cls: 'labeled' });
+  }
+  function shapeBtn(img) {
+    return btn('frame', 'Shape (mask)', function (e, b) {
       PB.popover(b, function (p) {
         var g = h('div', { class: 'mask-grid' });
         ['rect', 'rounded', 'circle', 'triangle', 'diamond', 'pentagon', 'hexagon', 'star', 'burst', 'heart', 'arch', 'blob', 'speech'].forEach(function (name) {
@@ -422,7 +430,29 @@
         });
         p.appendChild(g);
       });
-    }, { label: 'Shape', cls: 'labeled' }));
+    }, { label: 'Shape', cls: 'labeled' });
+  }
+  // Videos: play, trim, volume and looping, plus the photo tools that make sense for a moving picture.
+  function videoControls(v) {
+    var M = PB.media, pv = v.pbVideo || {}, playing = M.isPlaying(v), vol = pv.volume == null ? 1 : pv.volume;
+    ctx.appendChild(btn(playing ? 'pause' : 'play', playing ? 'Pause' : 'Play this video', function () { M.toggle(v); }, { label: playing ? 'Pause' : 'Play', cls: 'labeled' }));
+    ctx.appendChild(btn('scissors', 'Trim: choose the part of the video to keep', function () { M.startTrim(v); }, { label: 'Trim ' + M.fmtTime(M.clipLen(pv)), cls: 'labeled' }));
+    ctx.appendChild(btn(vol > 0 ? 'volume-2' : 'volume-x', 'Volume', function (e, b) {
+      PB.popover(b, function (p) {
+        p.appendChild(slider('Volume', 0, 100, 1, Math.round(vol * 100), function (x) { M.setVolume(v, x / 100); }, function () { PB.commit(); updateCtx(); }));
+        var mute = h('button', { class: 'btn ghost small' }, PB.icon(vol > 0 ? 'volume-x' : 'volume-2') + (vol > 0 ? 'Mute' : 'Unmute'));
+        mute.addEventListener('click', function () { M.setVolume(v, vol > 0 ? 0 : 1); PB.commit(); PB.closePopover(); updateCtx(); });
+        p.appendChild(mute);
+      });
+    }, { label: vol > 0 ? '' : 'Muted', cls: vol > 0 ? '' : 'labeled' }));
+    ctx.appendChild(btn('repeat', pv.loop ? 'Looping: plays again from the start until the page ends. Click to play once.' : 'Play once. Click to loop until the page ends.', function () {
+      v.pbVideo = Object.assign({}, v.pbVideo, { loop: !pv.loop }); PB.media.refitPage(); PB.commit(); updateCtx();
+      PB.toast(v.pbVideo.loop ? 'The video loops until the page ends.' : 'The video plays once.', 2000);
+    }, { label: 'Loop', cls: 'labeled', on: !!pv.loop }));
+    ctx.appendChild(sep());
+    ctx.appendChild(btn('crop', 'Crop (double-click)', function () { PB.startCrop(v); }, { label: 'Crop', cls: 'labeled' }));
+    ctx.appendChild(flipBtn());
+    ctx.appendChild(shapeBtn(v));
     ctx.appendChild(btn('square-dashed', 'Border and corners', function (e, b) { PB.popover(b, function (p) { borderPopover(p, false); }); }));
   }
   // Replace keeps the photo's size, position, shape, border and shadow.
@@ -508,7 +538,7 @@
     var meta = state.pageMeta[state.current] || {};
     ctx.appendChild(btn('timer', 'Page duration in presentations and videos', function (e, b) {
       PB.popover(b, function (p) {
-        p.appendChild(slider('Seconds', 1, 30, 0.5, meta.dur || 5, function (v) { state.pageMeta[state.current] = Object.assign({}, state.pageMeta[state.current], { dur: v }); }, function () { PB.scheduleSave(); }));
+        p.appendChild(slider('Seconds', 1, 30, 0.5, meta.dur || 5, function (v) { state.pageMeta[state.current] = Object.assign({}, state.pageMeta[state.current], { dur: v, durAuto: false }); }, function () { PB.scheduleSave(); PB.emit('meta'); }));
       });
     }, { label: (meta.dur || 5) + 's', cls: 'labeled' }));
   }
@@ -518,7 +548,9 @@
     if (state.readOnly) return;
     if (PB.cropping) { cropControls(); PB.fillIcons(ctx); return; }
     if (P.brushing()) { brushControls(); PB.fillIcons(ctx); return; }
+    if (PB.media.trimming()) { PB.media.trimControls(ctx, btn, sep); PB.fillIcons(ctx); return; }
     var a = PB.active(), objs = PB.deepObjects();
+    if (!a && PB.timeline && PB.timeline.selected()) { PB.timeline.trackControls(ctx, btn, sep); PB.fillIcons(ctx); return; }
     if (!a) { pageControls(); PB.fillIcons(ctx); return; }
     var anyText = objs.some(isText), allImg = objs.length && objs.every(isImage);
     var special = objs.length === 1 && a.pbType && /^(chart|table|qr)$/.test(a.pbType);
@@ -530,7 +562,7 @@
     if (!anyText && (allImg || objs.some(function (o) { return !isText(o); }))) {
       ctx.appendChild(sep());
       // A single photo has its shadows and effects in Edit image.
-      if (!(allImg && objs.length === 1)) ctx.appendChild(btn('sparkles', 'Shadows', function () { PB.openPanel('effects'); }, { label: 'Effects', cls: 'labeled' }));
+      if (!(allImg && objs.length === 1 && !PB.isVideo(objs[0]))) ctx.appendChild(btn('sparkles', 'Shadows', function () { PB.openPanel('effects'); }, { label: 'Effects', cls: 'labeled' }));
     }
     ctx.appendChild(btn('clapperboard', 'Animate', function () { PB.openPanel('animate'); }, { label: 'Animate', cls: 'labeled' }));
     ctx.appendChild(btn('move', 'Position', function () { PB.openPanel('position'); }, { label: 'Position', cls: 'labeled' }));
@@ -729,11 +761,11 @@
       }
       return;
     }
-    var onePhoto = objs.length === 1 && isImage(objs[0]);
+    var onePhoto = objs.length === 1 && isImage(objs[0]) && !PB.isVideo(objs[0]);
     root.appendChild(h('h3', { text: 'Shadows' }));
     shadowGrid(root, objs, onePhoto ? P.SHADOWS.map(function (s) { return s[0]; }) : SHAPE_SHADOWS, renderEffects);
     shadowOptions(root, objs);
-    if (objs.some(isImage)) {
+    if (objs.some(function (o) { return isImage(o) && !PB.isVideo(o); })) {
       root.appendChild(h('p', { class: 'muted small' }, 'Filters, effects, adjustments and the background remover are in <b>Edit image</b>.'));
       var eb = h('button', { class: 'btn ghost full', text: 'Edit image' }); eb.addEventListener('click', function () { PB.openPhoto('main'); });
       root.appendChild(eb);
@@ -869,7 +901,7 @@
     var b = P.brushState(); if (b) return b.img;
     var c = PB.cropImage && PB.cropImage(); if (c) return c;
     var objs = PB.deepObjects();
-    return objs.length === 1 && isImage(objs[0]) ? objs[0] : null;
+    return objs.length === 1 && isImage(objs[0]) && !PB.isVideo(objs[0]) ? objs[0] : null;
   }
   PB.editImage = editImg;
   PB.openPhoto = function (view) {
@@ -1285,6 +1317,9 @@
       if (a.type === 'group' && !a.pbType) item('ungroup', 'Ungroup', PB.toggleGroup, 'Ctrl+Shift+G');
       item(a.locked ? 'lock-open' : 'lock', a.locked ? 'Unlock' : 'Lock', function () { PB.toggleLock(); updateCtx(); }, 'Alt+Shift+L');
       item('link', 'Link', PB.openLinkDialog, 'Ctrl+K');
+      hr();
+      item('clapperboard', 'Animate', function () { PB.openPanel('animate'); if (PB.animateTab) PB.animateTab('element'); });
+      item('timer', 'Show timing', function () { if (PB.timeline) PB.timeline.showTiming(a.type === 'activeSelection' ? a.getObjects() : [a]); });
       if (isImage(a)) { hr(); item('crop', 'Crop image', function () { PB.startCrop(a); }); item('image', 'Set image as background', function () { PB.setImageAsBackground(a); }); }
     } else {
       item('clipboard-paste', 'Paste', PB.pasteClipboard, 'Ctrl+V', !PB.hasClipboard());
@@ -1455,6 +1490,7 @@
   PB.on('change', function () { refreshLayers(); if (!PB.cropping) updateCtx(); });
   PB.on('page', function () { renderPageStrip(); updateCtx(); });
   PB.on('crop', function () { updateCtx(); placeFloatbar(); });
+  PB.on('video', function () { if (!PB.cropping && !P.brushing()) updateCtx(); });
   PB.on('panel', function (name) {
     if (name === 'effects') renderEffects();
     if (name === 'position') renderPosition();

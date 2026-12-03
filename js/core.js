@@ -14,7 +14,7 @@
     'hasControls', 'editable', 'upperOn', 'originalText', 'pbType', 'pbData', 'pbClip', 'pbRadius', 'pbBoxW', 'pbBoxH', 'pbFit',
     'pbEmpty', 'pbEffect', 'pbEffectOpts', 'pbCurve', 'pbList', 'anim', 'pbLink', 'pbAdjust', 'pbFilter', 'pbCredit', 'pbNote',
     'pbBaseFill', 'pbBg', 'selectable', 'evented', 'crossOrigin', 'pbIsBg', 'pbOrigSrc', 'pbOrigScale',
-    'pbAuto', 'pbColorEdit', 'pbRegions', 'pbFx', 'pbMask', 'pbSubject', 'pbArea', 'pbStraighten', 'pbInvert'];
+    'pbAuto', 'pbColorEdit', 'pbRegions', 'pbFx', 'pbMask', 'pbSubject', 'pbArea', 'pbStraighten', 'pbInvert', 'pbVideo', 'pbTime', 'pbUid'];
 
   var state = PB.state = {
     id: null, name: 'Untitled design', width: 1080, height: 1080, pages: [], pageMeta: [], thumbs: [], current: 0, zoom: 0.5,
@@ -104,7 +104,10 @@
     var noFill = !o.fill || o.fill === 'transparent' || o.fill === 'none' || o.fill === 'rgba(0,0,0,0)';
     return noFill && !!o.stroke;
   };
-  function snapshot() { return JSON.stringify(canvas.toJSON(EXTRA)); }
+  function snapshot() {
+    if (PB.previewing && PB.previewBase) PB.previewBase();
+    return JSON.stringify(canvas.toJSON(EXTRA));
+  }
   PB.snapshot = snapshot;
   PB.safeName = function () { return (state.name || 'design').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'design'; };
   PB.centerObj = function (o) { o.setPositionByOrigin(new fabric.Point(W() / 2, H() / 2), 'center', 'center'); o.setCoords(); };
@@ -462,6 +465,7 @@
   PB.commitSoon = PB.debounce(commit, 400);
   var loadJSON = PB.loadJSON = function (json, cb) {
     if (PB.photo && PB.photo.brushing()) PB.photo.endBrush(false);
+    if (PB.media) { if (PB.media.trimming()) PB.media.endTrim(false); PB.media.stop(); }
     hLock = true;
     canvas.discardActiveObject();
     canvas.loadFromJSON(json, function () {
@@ -496,7 +500,7 @@
     // While a page is loading the canvas still shows the previous page, so the stored JSON is the truth.
     if (!state.loading) state.pages[state.current] = snapshot();
     return { id: state.id, name: state.name, width: W(), height: H(), pages: state.pages.slice(), pageMeta: state.pageMeta.slice(),
-      guides: state.guides, current: state.current, app: 'pixboard', version: 2 };
+      guides: state.guides, current: state.current, audio: (state.audio || []).map(function (t) { return Object.assign({}, t); }), app: 'pixboard', version: 2 };
   };
   var saving = false;
   PB.saveNow = function () {
@@ -520,7 +524,8 @@
   function sameContent(a, b) {
     if (a.name !== b.name || a.width !== b.width || a.height !== b.height || !a.pages || a.pages.length !== b.pages.length) return false;
     for (var i = 0; i < a.pages.length; i++) if (a.pages[i] !== b.pages[i]) return false;
-    return JSON.stringify(a.pageMeta || []) === JSON.stringify(b.pageMeta || []) && JSON.stringify(a.guides || {}) === JSON.stringify(b.guides || {});
+    return JSON.stringify(a.pageMeta || []) === JSON.stringify(b.pageMeta || []) && JSON.stringify(a.guides || {}) === JSON.stringify(b.guides || {}) &&
+      JSON.stringify(a.audio || []) === JSON.stringify(b.audio || []);
   }
   PB.scheduleSave = PB.debounce(PB.saveNow, 800);
   function setSaveStatus(s) { var el = $('#saveStatus'); if (el) { el.textContent = s; el.title = s; } }
@@ -561,6 +566,7 @@
   PB.gotoPage = function (i, skipSave, done) {
     if (PB.cropping) PB.endCrop(true);
     if (PB.photo && PB.photo.brushing()) PB.photo.endBrush(true);
+    if (PB.media && PB.media.trimming()) PB.media.endTrim(true);
     if (!skipSave && !state.loading) state.pages[state.current] = snapshot();
     state.current = Math.max(0, Math.min(i, state.pages.length - 1));
     state.loading = true;
@@ -855,7 +861,7 @@
         if ((k === 'rx' || k === 'ry') && o.type !== 'rect') return;
         o.set(k, styleClip[k]);
       });
-      if (isImage(o) && styleClip.photo && PB.photo) {
+      if (isImage(o) && !o.pbVideo && styleClip.photo && PB.photo) {
         PHOTO_STYLE.forEach(function (k) { o[k] = styleClip.photo[k] ? JSON.parse(JSON.stringify(styleClip.photo[k])) : null; });
         o.filters = []; PB.photo.render(o);
       }
@@ -1039,6 +1045,7 @@
     if (!isImage(img) || img.locked) return;
     if (crop) PB.endCrop(true);
     if (PB.photo && PB.photo.brushing()) PB.photo.endBrush(true);
+    if (PB.media) { if (PB.media.trimming()) PB.media.endTrim(true); PB.media.stop(img); }
     PB.cropping = true; // panels stay open while the selection briefly clears
     canvas.discardActiveObject();
     if (PB.photo) PB.photo.ensureFull(img);
@@ -1143,6 +1150,11 @@
   };
 
   /* ---------- Canvas events ---------- */
+  // Every element keeps an id that survives saving and duplicating pages, so Match and move can follow it.
+  canvas.on('object:added', function (e) {
+    var o = e.target; if (!o || o.excludeFromExport) return;
+    if (!o.pbUid || canvas.getObjects().some(function (x) { return x !== o && x.pbUid === o.pbUid; })) o.pbUid = PB.uid();
+  });
   canvas.on('selection:created', function () { PB.emit('select'); });
   canvas.on('selection:updated', function () { PB.emit('select'); });
   canvas.on('selection:cleared', function () { PB.emit('select'); });
@@ -1224,6 +1236,7 @@
     state.pageMeta = state.pages.map(function (_, i) { return (d.pageMeta && d.pageMeta[i]) || {}; });
     state.thumbs = state.pages.map(function () { return null; });
     state.guides = d.guides && d.guides.v ? { v: d.guides.v.slice(), h: d.guides.h.slice() } : { v: [], h: [] };
+    state.audio = Array.isArray(d.audio) ? d.audio.map(function (t) { return Object.assign({}, t); }) : [];
     state.current = Math.min(d.current || 0, state.pages.length - 1);
     var nameEl = $('#designName'); if (nameEl) nameEl.value = state.name;
     PB.zoomFit();

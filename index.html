@@ -162,11 +162,12 @@
         <!-- Uploads -->
         <section class="panel-page" data-page="uploads">
           <label class="upload-drop" id="uploadDrop">
-            <input type="file" id="uploadInput" accept="image/*,.svg" multiple hidden>
+            <input type="file" id="uploadInput" accept="image/*,.svg,video/*,audio/*,.mp4,.webm,.mov,.m4v,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden>
             <span data-icon="upload"></span>
             <strong>Upload files</strong>
-            <span class="muted small">Images and SVGs. Or drag and drop them anywhere, or paste with Ctrl+V.</span>
+            <span class="muted small">Images, videos and audio. Or drag and drop them anywhere, or paste images with Ctrl+V.</span>
           </label>
+          <div class="seg tabs small up-tabs" id="uploadTabs"><button data-up="image" class="on">Images</button><button data-up="video">Videos</button><button data-up="audio">Audio</button></div>
           <div class="upload-grid" id="uploadGrid"></div>
         </section>
 
@@ -278,9 +279,22 @@
         </div>
         <div class="hud" id="hud" hidden></div>
       </div>
+      <div class="timeline" id="timeline" hidden>
+        <div class="tl-scroll" id="tlScroll">
+          <div class="tl-inner" id="tlInner">
+            <div class="tl-ruler" id="tlRuler" title="Click or drag to move the playhead"></div>
+            <div class="tl-pages" id="tlPages"></div>
+            <div class="tl-tracks" id="tlTracks"></div>
+            <div class="tl-head" id="tlHead"></div>
+          </div>
+        </div>
+      </div>
       <div class="bottombar">
+        <button class="bb-btn play-btn" id="btnPlay" title="Play (Space)"></button>
+        <span class="play-time" id="playTime">0:00 / 0:05</span>
         <button class="bb-btn" id="btnNotes" title="Speaker notes"><span data-icon="notebook-pen"></span><span class="lbl">Notes</span></button>
         <button class="bb-btn" id="btnPagesToggle" title="Show or hide pages"><span data-icon="layout-grid"></span><span class="lbl">Pages</span></button>
+        <button class="bb-btn" id="btnTimeline" title="Timeline: page lengths, audio and playback"><span data-icon="film"></span><span class="lbl">Timeline</span></button>
         <div class="pages" id="pageStrip"></div>
         <div class="spacer"></div>
         <button class="icon-btn small" id="zoomOut" title="Zoom out (Ctrl -)"><span data-icon="minus"></span></button>
@@ -309,18 +323,53 @@
 
 <div class="present" id="present" hidden>
   <canvas id="presentCanvas"></canvas>
+  <canvas id="presentFx"></canvas>
+  <video id="presentCam" class="present-cam" muted playsinline hidden></video>
+  <div class="present-side" id="presentSide" hidden></div>
+  <div class="present-rec" id="presentRec" hidden>
+    <span class="rec-dot"></span><span class="rec-state" id="recState">Recording</span><span class="rec-time" id="recTime">00:00</span>
+    <button class="btn small rec-pause" id="recPause"><span data-icon="pause"></span><span>Pause</span></button>
+    <button class="icon-btn" id="recCamBtn" title="Hide the camera"><span data-icon="video"></span></button>
+    <button class="icon-btn" id="recMicBtn" title="Mute the microphone"><span data-icon="mic"></span></button>
+    <span class="spacer"></span>
+    <span class="rec-hint">Magic shortcuts work while you record. Press ? to see them.</span>
+    <button class="btn small danger" id="recEnd"><span data-icon="square"></span><span>End recording</span></button>
+  </div>
   <div class="present-ui" id="presentUi">
     <button class="icon-btn" id="presentPrev" title="Previous"><span data-icon="chevron-left"></span></button>
     <span id="presentCount">1 / 1</span>
     <button class="icon-btn" id="presentNext" title="Next"><span data-icon="chevron-right"></span></button>
     <button class="icon-btn" id="presentAuto" title="Autoplay (A)"><span data-icon="play"></span></button>
     <button class="icon-btn" id="presentNotesBtn" title="Speaker notes (N)"><span data-icon="notebook-pen"></span></button>
+    <button class="icon-btn" id="presentPv" title="Presenter view (P)"><span data-icon="presentation"></span></button>
+    <button class="icon-btn" id="presentKeys" title="Magic shortcuts (?)"><span data-icon="keyboard"></span></button>
     <button class="icon-btn" id="presentFull" title="Full screen (F)"><span data-icon="maximize-2"></span></button>
     <button class="icon-btn" id="presentExit" title="Exit (Esc)"><span data-icon="x"></span></button>
   </div>
+  <div class="present-keys" id="presentKeysPanel" hidden></div>
   <div class="present-notes" id="presentNotes" hidden></div>
   <div class="view-banner" id="viewBanner" hidden><span>You are viewing a shared Pixboard design.</span><button class="btn primary small" id="viewEdit">Edit a copy</button></div>
 </div>
+
+<dialog id="dlgRecord" class="dialog rec-dialog">
+  <div class="dlg-head"><h2>Present and record</h2><button class="icon-btn" data-close><span data-icon="x"></span></button></div>
+  <p class="muted small">Record yourself presenting this design. Your camera shows in a circle in the corner and your voice is recorded with the pages. Your notes stay beside the page, where only you see them. The video stays on this device until you download it or add it to your uploads.</p>
+  <div class="rec-preview"><video id="recCam" autoplay muted playsinline></video><div class="rec-nocam" id="recNoCam"><span data-icon="video-off"></span><span id="recCamMsg">Starting your camera...</span></div></div>
+  <div class="row">
+    <label class="field">Camera <select id="recCamSel"><option value="">Default camera</option><option value="off">No camera</option></select></label>
+    <label class="field">Microphone <select id="recMicSel"><option value="">Default microphone</option><option value="off">No microphone</option></select></label>
+  </div>
+  <div class="rec-meter" title="Microphone level"><span id="recMeter"></span></div>
+  <p class="muted small" id="recMicNote"></p>
+  <div class="dialog-actions"><button class="btn" data-close>Cancel</button><button class="btn primary" id="recStart"><span data-icon="circle-dot"></span>Start recording</button></div>
+</dialog>
+
+<dialog id="dlgRecDone" class="dialog wide">
+  <div class="dlg-head"><h2>Your recording</h2><button class="icon-btn" id="recDoneClose" title="Close"><span data-icon="x"></span></button></div>
+  <video id="recResult" controls playsinline></video>
+  <p class="muted small" id="recInfo"></p>
+  <div class="dialog-actions"><button class="btn" id="recDiscard">Discard</button><button class="btn" id="recUpload"><span data-icon="upload"></span>Add to uploads</button><button class="btn primary" id="recDownload"><span data-icon="download"></span>Download</button></div>
+</dialog>
 
 <dialog id="dlgCreate" class="dialog wide">
   <div class="dlg-head"><h2>Create a design</h2><button class="icon-btn" data-close><span data-icon="x"></span></button></div>
@@ -377,9 +426,16 @@
     <select id="exportPages" class="select"><option value="current">Current page</option><option value="all">All pages</option><option value="custom">Custom range</option></select>
   </label>
   <input class="ex-range" id="exportRange" placeholder="For example 1-3, 5" hidden>
+  <label class="field ex-opt" data-ex="video">Quality
+    <select id="exportRes" class="select"><option value="480">480p</option><option value="720">720p</option><option value="1080" selected>1080p (HD)</option><option value="2160">4K</option></select>
+  </label>
+  <div class="muted small ex-opt" data-ex="video" id="exportVidDims"></div>
+  <label class="field ex-opt" data-ex="gif">Size
+    <select id="exportGifSize" class="select"><option value="480">Small</option><option value="720" selected>Medium</option><option value="1080">Large</option></select>
+  </label>
   <div class="ex-opt" data-ex="video gif">
     <label class="field">Seconds per page <span class="val" id="exportDurVal">5s</span><input type="range" id="exportDur" min="1" max="15" step="0.5" value="5"></label>
-    <p class="muted small">Animations and page transitions are included. Video downloads as MP4 when your browser supports it, otherwise WebM.</p>
+    <p class="muted small">For pages without their own length. Animations, transitions and videos are included, and videos also get your audio. Video downloads as MP4 when your browser supports it, otherwise WebM.</p>
   </div>
   <div class="progress" id="exportProgress" hidden><div></div></div>
   <button class="btn primary full" id="btnDoExport">Download</button>
@@ -446,10 +502,14 @@
 <script src="js/templates.js"></script>
 <script src="js/core.js"></script>
 <script src="js/photo.js"></script>
+<script src="js/media.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/panels.js"></script>
 <script src="js/elements.js"></script>
 <script src="js/animate.js"></script>
+<script src="js/present.js"></script>
+<script src="js/timeline.js"></script>
+<script src="js/animate-panel.js"></script>
 <script src="js/export.js"></script>
 <script src="js/features.js"></script>
 <script src="js/home.js"></script>
