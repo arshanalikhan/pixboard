@@ -702,7 +702,8 @@
     o.push(R({ left: 0, top: 0, width: bw, height: H, fill: p.accent }));
     o.push(C({ left: bw - H * 0.3, top: H * 0.2, radius: H * 0.3, fill: p.bg, opacity: 0.15 }));
     var tag = c.num || c.kicker || '';
-    if (tag) o.push(T(tag.toUpperCase(), { left: bw * 0.1, top: H / 2 - fit(tag, bw * 0.8, 120 * u, f, 2) * 0.6, width: bw * 0.8, fontFamily: f.h, fontWeight: f.hw, fontSize: fit(tag, bw * 0.8, 120 * u, f, 2), fill: on(p.accent), textAlign: 'center' }));
+    var tgs = tag ? fit(tag, bw * 0.8, 110 * u, f, 1) : 0;
+    if (tag) o.push(T(tag.toUpperCase(), { left: bw * 0.1, top: H / 2 - tgs * 0.6, width: bw * 0.8, fontFamily: f.h, fontWeight: f.hw, fontSize: tgs, fill: on(p.accent), textAlign: 'center' }));
     var x = bw + W * 0.04, btn = c.cta ? Math.min(W * 0.22, btnW(c.cta, u * 0.9)) : 0, tw = W - x - btn - W * 0.08;
     var ts = fit(c.title, tw, 120 * u, f, 1);
     o.push(T(c.title, { left: x, top: H / 2 - ts * (c.sub ? 0.95 : 0.6), width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink }));
@@ -1111,6 +1112,206 @@
   D.cats.push({ id: 'invite', name: 'Invitations', type: 'invite', tags: 'print invitation invite card wedding party', fillNum: false,
     layouts: ['arch', 'corners', 'initial', 'rings', 'glass', 'stripe', 'gradient', 'dots', 'seal', 'magazine', 'ribbon'],
     copy: D.invite });
+})();
+(function () {
+  var D = window.PIX_TPL_DATA; if (!D) return;
+  // Business cards: title is the name, sub the role, kicker the initials, foot the brand, body the contact lines.
+  D.cards = [
+    'business|AM|Alex Morgan|Creative Director||||NORTHWIND||+1 555 0142~alex@northwind.studio~northwind.studio',
+    'realestate|JR|Jordan Reyes|Licensed Realtor||||KEYSTONE HOMES||+1 555 0188~jordan@keystonehomes.com~keystonehomes.com',
+    'wellness|LP|Dr. Lena Park|Physiotherapist||||MOVE WELL CLINIC||+1 555 0110~lena@movewell.health~movewell.health',
+    'tech|SK|Sam Kim|Software Engineer||||BYTEFORGE||+1 555 0167~sam@byteforge.dev~byteforge.dev',
+    'food|RB|Rosa Bianchi|Head Chef||||TRATTORIA ROSA||+1 555 0133~rosa@trattoriarosa.com~trattoriarosa.com',
+    'fashion|EV|Elise Vance|Stylist and Consultant||||ATELIER VANCE||+1 555 0121~elise@ateliervance.com~ateliervance.com',
+    'education|MO|Marcus Obi|Math Tutor||||BRIGHT MINDS||+1 555 0159~marcus@brightminds.edu~brightminds.edu',
+    'event|NH|Nina Hart|Event Planner||||HART AND CO||+1 555 0176~nina@hartandco.events~hartandco.events',
+    'fitness|TD|Tyler Dunn|Personal Trainer||||IRON PEAK GYM||+1 555 0194~tyler@ironpeak.fit~ironpeak.fit',
+    'nature|GW|Grace Wu|Landscape Architect||||GREENLINE STUDIO||+1 555 0105~grace@greenline.design~greenline.design',
+    'music|DJ|Dee Jay Cole|DJ and Producer||||NIGHTSHIFT AUDIO||+1 555 0138~bookings@nightshift.audio~nightshift.audio',
+    'pets|HB|Hannah Bell|Dog Groomer||||WAGS AND WHISKERS||+1 555 0147~hello@wagsandwhiskers.pet~wagsandwhiskers.pet',
+    'business|OF|Omar Farouk|Financial Advisor||||LEDGER PARTNERS||+1 555 0152~omar@ledgerpartners.com~ledgerpartners.com',
+    'wedding|CL|Chloe Laurent|Wedding Photographer||||LAURENT PHOTO||+1 555 0181~chloe@laurentphoto.com~laurentphoto.com',
+    'tech|PN|Priya Nair|Product Manager||||CLOUDNEST||+1 555 0116~priya@cloudnest.io~cloudnest.io',
+    'nonprofit|BA|Ben Adler|Program Director||||OPEN DOORS FOUNDATION||+1 555 0129~ben@opendoors.org~opendoors.org'
+  ];
+  D.cats.push({ id: 'biz-card', name: 'Business cards', type: 'biz-card', tags: 'print business card contact', fillNum: false,
+    layouts: ['card', 'cardCenter', 'cardMono'], copy: D.cards });
+
+  // Logos: title is the brand, sub the tagline, kicker the initials or year.
+  D.logos = [
+    'food|EST 2019|Golden Crust|Artisan bakery', 'tech|NX|Nexa Labs|Smart tools for teams', 'nature|PEAK|Summit Trail|Outdoor gear',
+    'fitness|FIT|Pulse Studio|Move every day', 'business|AC|Atlas Consulting|Strategy and growth', 'pets|PAW|Happy Tails|Pet care',
+    'fashion|LUX|Maison Lune|Modern tailoring', 'wellness|ZEN|Still Water|Spa and wellness', 'music|REC|Vinyl House|Records and coffee',
+    'education|EDU|Little Oak|Learning center', 'realestate|HOME|Harbor Realty|Find your place', 'food|BREW|Night Owl|Coffee roasters',
+    'kids|PLAY|Tiny Giants|Toys and games', 'event|LIVE|Stage Nine|Events and venues', 'nonprofit|CARE|Hands Together|Community aid',
+    'holiday|1987|Pine Lodge|Cabins and cocoa', 'travel|GO|Northbound|Small group trips', 'tech|AI|Signal Box|Data made simple',
+    'food|FARM|Green Acre|Organic produce', 'business|LAW|Reed and Lowe|Attorneys at law'
+  ];
+  D.cats.push({ id: 'logo', name: 'Logos', type: 'logo', tags: 'logo brand mark identity', fillNum: false,
+    layouts: ['monogram', 'lockup', 'shield', 'emblem', 'wordmark', 'sticker'], copy: D.logos });
+
+  // Resumes: title name, sub role, items skills, body profile.
+  D.resumes = [
+    'business||Jordan Ellis|Marketing Manager|||woman||Campaign planning;Brand strategy;Analytics;Team leadership;Copywriting|Marketing lead with eight years growing brands in retail and travel. I love turning data into clear stories.',
+    'tech||Aisha Khan|Frontend Developer|||people||JavaScript;React;Accessibility;Testing;Design systems|Developer who builds fast, friendly interfaces. Five years shipping products used by millions.',
+    'education||Daniel Brooks|Primary School Teacher|||woman||Lesson planning;Classroom care;Reading support;Parent contact;Art and music|Patient teacher who helps young learners feel confident and curious every day.',
+    'wellness||Maria Santos|Registered Nurse|||people||Patient care;Triage;Medication safety;Record keeping;Calm under pressure|Caring nurse with ten years in emergency and community health.',
+    'food||Leo Martin|Sous Chef|||woman||Menu design;Kitchen management;Food safety;Pastry;Ordering|Hands on chef who runs a calm kitchen and cooks with the seasons.',
+    'fashion||Zoe Laurent|Graphic Designer|||people||Branding;Layout;Illustration;Typography;Photo editing|Designer with a love for bold type and clear ideas. Clients include cafes, studios and festivals.',
+    'business||Chris Nguyen|Data Analyst|||woman||SQL;Spreadsheets;Dashboards;Statistics;Presenting|Analyst who finds the answer in the numbers and explains it in plain words.',
+    'realestate||Sophia Reed|Project Coordinator|||people||Scheduling;Budgets;Vendors;Reporting;Problem solving|Organized coordinator who keeps teams on time and on budget.',
+    'nonprofit||Sam Taylor|Volunteer Coordinator|||woman||Recruiting;Training;Events;Fundraising;Social media|People person who has built volunteer teams of over 200.',
+    'tech||Ravi Patel|IT Support Specialist|||people||Networking;Help desk;Hardware;Security basics;Documentation|Friendly troubleshooter who fixes problems and explains them simply.',
+    'event||Emma Clarke|Customer Service Lead|||woman||Communication;Conflict resolution;Training;CRM tools;Scheduling|Team lead known for happy customers and a happier team.',
+    'education||Noah Kim|Recent Graduate|||people||Research;Writing;Teamwork;Excel;Spanish|Curious graduate in economics, ready to learn fast and contribute.'
+  ];
+  D.cats.push({ id: 'resume', name: 'Resumes', type: 'resume', tags: 'resume cv job document', fillNum: false,
+    layouts: ['resume', 'resume2'], copy: D.resumes });
+
+  // Certificates.
+  D.certs = [
+    'education|Certificate of Completion|Jamie Rivera|For finishing the Introduction to Design course||||Instructor signature',
+    'business|Employee of the Month|Alex Chen|With thanks for outstanding work in March||||Manager signature',
+    'kids|Super Star Award|Mia Lopez|For kindness and great effort this term||||Teacher',
+    'fitness|Certificate of Achievement|Ryan Scott|For completing the 30 Day Challenge||||Coach',
+    'education|Diploma|Olivia Grant|Has completed the requirements of the program||||Director',
+    'nonprofit|Certificate of Appreciation|Sarah Lee|For 100 hours of volunteer service||||Program lead',
+    'event|First Place|Team Rocket|Winners of the Spring Hackathon||||Judges',
+    'wellness|Certified Yoga Teacher|Ana Costa|200 hour teacher training||||Lead trainer',
+    'kids|Reading Champion|Leo Park|For reading 50 books this year||||Librarian',
+    'business|Certificate of Training|Mark Evans|Workplace Safety Level 2||||Trainer',
+    'holiday|Gift Certificate|Spa Day for Two|A relaxing day, on us||||Valid for 12 months',
+    'education|Honor Roll|Priya Shah|For excellent grades in all subjects||||Principal'
+  ];
+  D.cats.push({ id: 'certificate', name: 'Certificates', type: 'certificate', tags: 'print certificate award diploma', fillNum: false,
+    layouts: ['seal', 'corners', 'frame', 'initial', 'rings'], copy: D.certs });
+
+  // Menus: items are dish / price.
+  D.menus = [
+    'food|Dinner|The Garden Table|Seasonal plates|||food|Ask about allergies|Tomato soup/8;Roast chicken/22;Mushroom risotto/18;Grilled salmon/24;Lemon tart/9',
+    'food|Cafe|Morning Ritual|Coffee and pastries|||coffee|Oat milk available|Espresso/3;Flat white/4.5;Chai latte/4.5;Croissant/3.5;Banana bread/4',
+    'food|Pizzeria|Forno Nero|Wood fired since 1998|||food|Gluten free bases on request|Margherita/12;Pepperoni/14;Four cheese/15;Veggie garden/13;Tiramisu/7',
+    'food|Brunch|Sunny Side|Weekends 9 to 2|||fruit|Bottomless coffee $5|Pancake stack/11;Avocado toast/12;Eggs Benedict/14;Fruit bowl/8;Fresh juice/5',
+    'food|Bar|Happy Hour|Every day 4 to 6|||music|Please drink responsibly|House lemonade/5;Iced tea/4;Nachos/9;Wings/11;Fries/5',
+    'holiday|Festive|Holiday Feast|Three courses to share|||forest|Book your table early|Roast squash soup/9;Herb turkey/26;Glazed carrots/7;Cranberry sauce/3;Pudding/8',
+    'food|Bakery|Fresh Today|Baked every morning|||food|Order cakes two days ahead|Sourdough/7;Baguette/4;Cinnamon roll/4.5;Brownie/3.5;Cheesecake slice/5',
+    'kids|Kids menu|Little Eaters|For ages 10 and under|||fruit|Comes with juice|Mini pizza/7;Chicken bites/7;Pasta and butter/6;Fruit cup/4;Ice cream/3',
+    'food|Street food|Taco Stand|Fresh tortillas daily|||food|Cash and card|Fish taco/4;Carnitas/4;Veggie taco/3.5;Elote/4;Horchata/3',
+    'wellness|Juice bar|Green Room|Cold pressed and fresh|||fruit|Add protein $2|Green glow/7;Berry boost/7;Carrot ginger/6;Acai bowl/10;Energy bites/4'
+  ];
+  D.cats.push({ id: 'menu', name: 'Menus', type: 'menu', tags: 'print menu restaurant cafe food', fillNum: false,
+    layouts: ['menu2', 'list', 'corners', 'stripe'], copy: D.menus });
+})();
+(function () {
+  var D = window.PIX_TPL_DATA; if (!D) return;
+  // Postcards.
+  D.postcards = [
+    'travel|Greetings from|The Coast|Wish you were here|||beach', 'travel|Hello from|The Mountains|Fresh air and big views|||mountain',
+    'travel|Postcard|City Lights|Out exploring every night|||city', 'nature|Greetings from|The Lake House|Slow days by the water|||lake',
+    'holiday|Season greetings|Warm Winter Wishes|From all of us to you|||forest', 'wedding|Thank you|For Celebrating With Us|Love, Maya and Daniel|||flowers',
+    'business|You are invited|Studio Open House|Drop by, say hello|||workspace', 'travel|Greetings from|The Desert Road|Sunsets for days|||road',
+    'kids|Hello|From Summer Camp|Having the best time|||nature', 'food|Thank you|For Dining With Us|See you again soon|||food',
+    'realestate|We moved|New Home, Same Us|Come visit anytime|||architecture', 'travel|Bon voyage|Off on an Adventure|Back in two weeks|||sea'
+  ];
+  D.cats.push({ id: 'postcard', name: 'Postcards', type: 'postcard', tags: 'print postcard landscape mail', fillNum: false,
+    layouts: ['stripe', 'arch', 'glass', 'gradient', 'rise', 'collage', 'magazine', 'corners', 'echo'], copy: D.postcards });
+
+  // Book and album covers.
+  D.books = [
+    'nature|A novel|The Quiet Valley|Ella Morgan|||forest|Bestselling author', 'quotes|Poems|Small Lights|Noor Haddad|||sky|Collected poems',
+    'travel|Memoir|Roads I Have Known|Peter Lang|||road|A true story', 'tech|Guide|Code for Beginners|Jamie Fox|||laptop|Second edition',
+    'food|Cookbook|Simple Suppers|Rosa Bianchi|||food|100 easy recipes', 'kids|Picture book|The Moon and Me|Lily Hart|||sky|For ages 3 to 7',
+    'business|Business|Lead With Care|Omar Farouk|||workspace|Practical leadership', 'event|Thriller|Midnight Station|Ray Carter|||city|A gripping read',
+    'wellness|Self help|Rest Is Not Lazy|Ana Costa|||lake|A gentle guide', 'holiday|Romance|Snow in June|Clara Bell|||flowers|A love story',
+    'nature|Field guide|Birds of the Coast|Sam Rivers|||sea|Illustrated edition', 'education|Textbook|World History|Grade 9|||books|Volume one'
+  ];
+  D.cats.push({ id: 'book-cover', name: 'Book covers', type: 'book-cover', tags: 'print book cover ebook novel', fillNum: false,
+    layouts: ['book', 'cover', 'arch', 'gradient', 'magazine', 'rings', 'initial', 'corners', 'echo', 'rise'], copy: D.books });
+  D.albums = [
+    'music|Debut album|Neon Rivers|Kai and the Tides', 'music|EP|Slow Motion|Luna Vale', 'music|Mixtape|Summer Tapes|DJ Mara',
+    'music|Single|Gold Hour|The Wildflowers', 'music|Live|Live at the Hall|Blue Room Trio', 'music|Album|Paper Planes|Northern Lights Band',
+    'music|Soundtrack|City of Glass|Original score', 'music|Podcast|Deep Talk|New episodes weekly', 'music|Playlist|Focus Flow|Music for work',
+    'music|Album|After Midnight|Jade Monroe'
+  ];
+  D.cats.push({ id: 'album-cover', name: 'Album and podcast covers', type: 'album-cover', tags: 'album cover music podcast square', fillNum: false,
+    layouts: ['cover', 'rings', 'gradient', 'dots', 'echo', 'sunburst', 'brutal', 'glass', 'initial'], copy: D.albums });
+
+  // Tickets, gift cards, bookmarks and labels.
+  D.tickets = [
+    'music|Admit one|Summer Sound Weekend|Main stage, general admission|Row A|JUL 14', 'event|Admit one|Comedy Night|Doors 8 PM, show 9 PM|Seat 12|FRI 9PM',
+    'event|VIP pass|Design Week 2027|All talks and workshops|Badge required|MAY 4', 'kids|Admit one|Puppet Theater|Saturday matinee|Seat 7|SAT 2PM',
+    'travel|Boarding pass|Weekend Getaway|Gate 4, seat 12A|Board 9:40|FLIGHT', 'event|Raffle|Charity Draw|Win great local prizes|No. 0042|$5',
+    'music|Admit two|Jazz Night|The Blue Room|Table 3|THU', 'event|Entry|Film Festival|Opening night screening|Screen 1|OCT 3'
+  ];
+  D.cats.push({ id: 'ticket', name: 'Tickets', type: 'ticket', tags: 'print ticket event pass admission', fillNum: false,
+    layouts: ['ticket', 'wideBlock', 'wideStripes', 'stripe', 'gradient'], copy: D.tickets });
+  D.gifts = [
+    'sale|Gift card|For You|A little something to spend on yourself||$50', 'wellness|Gift voucher|Spa Day|One full treatment of your choice||$120',
+    'food|Gift card|Dinner Is on Us|Valid at any of our cafes||$25', 'fashion|Gift card|Treat Yourself|Shop online or in store||$100',
+    'holiday|Holiday gift|Happy Holidays|With warm wishes this season||$40', 'birthday|Birthday gift|Happy Birthday|Make a wish and go shopping||$30',
+    'kids|Gift voucher|Toy Shop Treat|Pick any toy you like||$20', 'fitness|Gift pass|One Month Free|Unlimited classes for a month||1 MONTH'
+  ];
+  D.cats.push({ id: 'gift-card', name: 'Gift cards', type: 'gift-card', tags: 'print gift card voucher', fillNum: false,
+    layouts: ['gift', 'cardCenter', 'gradient', 'stripe', 'dots', 'glass'], copy: D.gifts });
+  D.marks = [
+    'education||Keep Reading|One more chapter||||Public Library', 'quotes||Dream Big|Then read bigger||||Story Corner',
+    'nature||Wander|Between the pages||||Trail Books', 'kids||Book Buddy|This book belongs to||||Name here',
+    'holiday||Cozy Reads|Blanket, tea, book||||Winter reading club', 'wellness||Slow Down|Read at your own pace||||Quiet Hours'
+  ];
+  D.cats.push({ id: 'bookmark', name: 'Bookmarks', type: 'bookmark', tags: 'print bookmark reading tall', fillNum: false,
+    layouts: ['strip', 'stripe', 'gradient', 'dots', 'echo', 'rings'], copy: D.marks });
+  D.labels = [
+    'food|Homemade|Strawberry Jam|Small batch', 'food|Fresh|Sourdough|Baked today', 'wellness|Natural|Lavender Soap|Handmade',
+    'nature|Organic|Wild Honey|Raw and pure', 'food|Hot sauce|Fire Kiss|Extra spicy', 'fashion|Handmade|Made With Love|Thank you',
+    'kids|Party favor|Thanks for Coming|Love, Lily', 'holiday|Gift tag|Merry and Bright|To and from', 'business|Thank you|For Your Order|Hope you love it',
+    'pets|Treats|Good Dog Biscuits|Peanut butter', 'food|Coffee|Morning Blend|Medium roast', 'wedding|Favor|Sweet Love|Thank you for coming'
+  ];
+  D.cats.push({ id: 'label', name: 'Labels and stickers', type: 'label', tags: 'print label sticker packaging tag round', fillNum: false,
+    layouts: ['sticker', 'shield', 'emblem', 'rings', 'monogram'], copy: D.labels });
+
+  // Banners and headers.
+  D.banners = [
+    'business|Hiring|Build the Future With Us|Design, engineering and sales roles open|See jobs|5 ROLES',
+    'tech|Developer|Writing Code That Lasts|Open source, web and cloud|Follow me|DEV',
+    'food|Now open|Fresh Bread Every Morning|Cafe and bakery on Main Street|Visit us|7 AM',
+    'sale|Summer sale|Up to Half Off Everything|Ends Sunday at midnight|Shop now|50%',
+    'education|Learn with us|Courses for Curious Minds|New classes every month|Browse courses|NEW',
+    'music|New album|Out Everywhere Friday|Pre save it now|Listen|FRI',
+    'travel|Explore|Small Trips, Big Memories|Weekend getaways from $199|Plan a trip|$199',
+    'nonprofit|Join us|Every Hand Helps|Volunteer this weekend|Sign up|SAT',
+    'fitness|Coaching|Stronger Every Week|Online programs for real life|Start free|FREE',
+    'wellness|Newsletter|Calm in Your Inbox|One mindful note every Sunday|Subscribe|SUN',
+    'realestate|Realtor|Helping You Find Home|Buy, sell and rent with care|Get in touch|HOME',
+    'event|Conference|Future of Work Summit|Two days of talks and workshops|Register|JUN 9'
+  ];
+  D.cats.push({ id: 'li-banner', name: 'Profile banners', type: 'li-banner', tags: 'banner header linkedin cover wide',
+    layouts: ['wideBlock', 'wideStripes', 'wideCenter', 'banner'], copy: D.banners });
+  D.cats.push({ id: 'yt-banner', name: 'Channel art', type: 'yt-banner', tags: 'youtube channel banner art wide',
+    layouts: ['wideBlock', 'wideStripes', 'wideCenter', 'banner', 'gradient'], copy: D.banners });
+  D.cats.push({ id: 'fb-cover', name: 'Page covers', type: 'fb-cover', tags: 'facebook cover page header wide',
+    layouts: ['wideBlock', 'wideStripes', 'wideCenter', 'banner', 'stripe'], copy: D.banners });
+  D.cats.push({ id: 'email-header', name: 'Email headers', type: 'email-header', tags: 'email newsletter header banner',
+    layouts: ['wideBlock', 'wideStripes', 'wideCenter', 'banner'], copy: D.banners });
+  D.cats.push({ id: 'leaderboard', name: 'Web banners', type: 'leaderboard', tags: 'web ad banner leaderboard display',
+    layouts: ['wideBlock', 'wideStripes', 'wideCenter'], copy: D.banners });
+  D.cats.push({ id: 'ad-rect', name: 'Web ads', type: 'ad-rect', tags: 'web ad display rectangle marketing',
+    layouts: ['stripe', 'badge', 'gradient', 'glass', 'rise', 'brutal', 'arch'], copy: D.banners.concat(D.social.slice(0, 8)) });
+
+  // Infographics and wallpapers.
+  D.info = D.social.filter(function (s) { return s.split('|').length > 8; }).concat([
+    'business|How it works|From Idea to Launch|Four steps to your first product|Learn more||desk||Research/Talk to people;Plan/Pick one problem;Build/Start small;Launch/Then listen',
+    'education|Study guide|How to Remember More|Science backed tips for students|Save this||books||Space it out/Review over days;Test yourself/Not just reread;Sleep/Memory sets overnight;Teach it/Explain to a friend'
+  ]);
+  D.cats.push({ id: 'infographic', name: 'Infographics', type: 'infographic', tags: 'infographic steps tall chart', fillNum: false,
+    layouts: ['timeline', 'checklist', 'list', 'cards'], copy: D.info });
+  D.walls = [
+    'quotes||Stay Curious', 'nature||Go Outside', 'quotes||One Day at a Time', 'wellness||Breathe', 'tech||Focus Mode',
+    'quotes||Make It Happen', 'nature||Wild and Free', 'holiday||Let It Snow', 'kids||Dream Big', 'music||Turn It Up'
+  ];
+  D.cats.push({ id: 'phone-wallpaper', name: 'Phone wallpapers', type: 'phone-wallpaper', tags: 'wallpaper phone lock screen', fillNum: false,
+    layouts: ['wallpaper', 'gradient', 'rings', 'dots', 'sunburst', 'echo'], copy: D.walls });
+  D.cats.push({ id: 'desktop-wallpaper', name: 'Desktop wallpapers', type: 'desktop-wallpaper', tags: 'wallpaper desktop background', fillNum: false,
+    layouts: ['wallpaper', 'gradient', 'rings', 'dots', 'sunburst'], copy: D.walls });
 })();
 /* @@CATEGORIES@@ */
 
