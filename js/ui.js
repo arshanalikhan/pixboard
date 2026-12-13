@@ -438,6 +438,7 @@
     ctx.appendChild(btn(playing ? 'pause' : 'play', playing ? 'Pause' : 'Play this video', function () { M.toggle(v); }, { label: playing ? 'Pause' : 'Play', cls: 'labeled' }));
     ctx.appendChild(btn('scissors', 'Trim: choose the part of the video to keep', function () { M.startTrim(v); }, { label: 'Trim ' + M.fmtTime(M.clipLen(pv)), cls: 'labeled' }));
     ctx.appendChild(btn('split', 'Split the clip where it is playing, or at the timeline playhead (S)', function () { M.split(v); }, { label: 'Split', cls: 'labeled' }));
+    if (PB.openCaptions) ctx.appendChild(btn('captions', 'Captions: write the speech in this video as timed text', function () { PB.openCaptions({ video: v }); }, { label: 'Captions', cls: 'labeled' }));
     var sp = M.speed(pv);
     ctx.appendChild(btn('gauge', 'Playback speed', function (e, b) {
       PB.popover(b, function (p) {
@@ -699,7 +700,7 @@
   /* ---------- Effects panel ---------- */
   var TEXT_EFFECTS = [
     ['none', 'None'], ['shadow', 'Shadow'], ['lift', 'Lift'], ['hollow', 'Hollow'], ['splice', 'Splice'], ['outline', 'Outline'],
-    ['echo', 'Echo'], ['glitch', 'Glitch'], ['neon', 'Neon'], ['background', 'Background'], ['glow', 'Glow']
+    ['echo', 'Echo'], ['glitch', 'Glitch'], ['neon', 'Neon'], ['background', 'Background'], ['glow', 'Glow'], ['extrude', '3D']
   ];
   var EFFECT_DEFAULTS = {
     shadow: { offset: 20, dir: -45, blur: 10, transparency: 30, color: '#000000' },
@@ -711,7 +712,8 @@
     glitch: { offset: 15, dir: 0, pair: 'cyan-magenta' },
     neon: { intensity: 50 },
     background: { round: 50, spread: 50, transparency: 0, color: '#ffd60a' },
-    glow: { size: 50, transparency: 30, color: '#ffd60a' }
+    glow: { size: 50, transparency: 30, color: '#ffd60a' },
+    extrude: { depth: 40, dir: -45, color: '' }
   };
   PB.applyTextEffect = function (t, name, opts) {
     var base = PB.textEffectColor(t);
@@ -742,7 +744,7 @@
       t.set({ fill: '#' + light.toHex(), shadow: new fabric.Shadow({ color: base, blur: fs * (0.15 + 0.5 * opts.intensity / 100), offsetX: 0, offsetY: 0 }) });
     } else if (name === 'glow') {
       t.set('shadow', new fabric.Shadow({ color: PB.rgba(opts.color, 1 - opts.transparency / 100), blur: fs * (0.1 + 0.6 * opts.size / 100), offsetX: 0, offsetY: 0 }));
-    } else if (name === 'echo' || name === 'glitch' || name === 'background') {
+    } else if (name === 'echo' || name === 'glitch' || name === 'background' || name === 'extrude') {
       t.set('fill', base);
     }
     t.dirty = true;
@@ -754,6 +756,7 @@
     var texts = objs.filter(isText);
     if (texts.length) {
       var t = texts[0], cur = t.pbEffect || 'none';
+      if (t.pbBubble && PB.bubbleOptions) PB.bubbleOptions(root, texts, renderEffects);
       root.appendChild(h('h3', { text: 'Style' }));
       var g = h('div', { class: 'effect-grid' });
       TEXT_EFFECTS.forEach(function (e) {
@@ -821,6 +824,7 @@
     }
     return '<svg viewBox="0 0 80 40" width="64" height="32" aria-hidden="true"><g font-size="13" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="currentColor">' + out + '</g></svg>';
   }
+  PB.colorRow = function (label, value, onChange) { return colorRow(label, value, onChange); };
   function colorRow(label, value, onChange) {
     var row = h('label', { class: 'color-row' }, '<span></span>');
     row.firstChild.textContent = label;
@@ -846,10 +850,11 @@
       glitch: [['offset', 'Offset', 0, 100], ['dir', 'Direction', -180, 180]],
       neon: [['intensity', 'Intensity', 0, 100]],
       background: [['round', 'Roundness', 0, 100], ['spread', 'Spread', 0, 100], ['transparency', 'Transparency', 0, 100], ['color', 'Color']],
-      glow: [['size', 'Size', 0, 100], ['transparency', 'Transparency', 0, 100], ['color', 'Color']]
+      glow: [['size', 'Size', 0, 100], ['transparency', 'Transparency', 0, 100], ['color', 'Color']],
+      extrude: [['depth', 'Depth', 0, 100], ['dir', 'Direction', -180, 180], ['color', 'Side color']]
     }[name] || [];
     defs.forEach(function (d) {
-      if (d[0] === 'color') box.appendChild(colorRow(d[1], o.color || PB.textEffectColor(t), upd('color')));
+      if (d[0] === 'color') box.appendChild(colorRow(d[1], o.color || (name === 'extrude' ? PB.shade(PB.textEffectColor(t), -0.38) : PB.textEffectColor(t)), upd('color')));
       else box.appendChild(slider(d[1], d[2], d[3], 1, o[d[0]], upd(d[0]), PB.commit));
     });
     if (name === 'glitch') {

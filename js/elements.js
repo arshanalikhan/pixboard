@@ -504,6 +504,10 @@
     DROP['shape:' + s.id] = function (at) { var o = PB.makeShape(s); o.setPositionByOrigin(at, 'center', 'center'); PB.addObject(o, { keepPosition: true }); };
     return elBtn('<svg class="shape-prev" viewBox="0 0 100 100">' + shapeSvg(s) + '</svg>', s.name, function () { PB.addObject(PB.makeShape(s)); }, 'shape:' + s.id);
   }
+  function bubbleBtn(b) {
+    DROP['bubble:' + b.id] = function (at) { PB.addBubble(b.id, at); };
+    return elBtn(PB.bubblePreview(b.id), b.name + ' bubble', function () { PB.addBubble(b.id); }, 'bubble:' + b.id);
+  }
   function lineBtn(l) {
     var prev = l.curve ? '<path d="M8 70 Q50 10 92 70" fill="none" stroke-width="6"/>' : l.zig ? '<path d="M6 60 L20 40 L34 60 L48 40 L62 60 L76 40 L92 60" fill="none" stroke-width="6"/>'
       : '<path d="' + lineD(84, l.ends, 16).replace(/(-?\d+(\.\d+)?) (-?\d+(\.\d+)?)/g, function (m, a, b, c) { return (+a + 8) + ' ' + (+c + 50); }) + '" fill="none" stroke-width="6"' + (l.dash === 'dash' ? ' stroke-dasharray="14 8"' : l.dash === 'dot' ? ' stroke-dasharray="1 10" stroke-linecap="round"' : '') + '/>';
@@ -540,6 +544,8 @@
   function renderBrowse() {
     browse.innerHTML = '';
     section('Shapes', function () { seeAll('Shapes', function (box) { SHAPES.forEach(function (s) { box.appendChild(shapeBtn(s)); }); }); }, function (row) { SHAPES.slice(0, 8).forEach(function (s) { row.appendChild(shapeBtn(s)); }); });
+    section('Speech bubbles', function () { seeAll('Speech bubbles', function (box) { PB.BUBBLES.forEach(function (b) { box.appendChild(bubbleBtn(b)); }); }); },
+      function (row) { PB.BUBBLES.slice(0, 4).forEach(function (b) { row.appendChild(bubbleBtn(b)); }); });
     section('Lines and arrows', function () { seeAll('Lines and arrows', function (box) { LINES.forEach(function (l) { box.appendChild(lineBtn(l)); }); }); }, function (row) { LINES.slice(0, 4).forEach(function (l) { row.appendChild(lineBtn(l)); }); });
     section('Graphics', function () { seeAll('Graphics', fillIcons, 'icons'); }, function (row) {
       loadIcons().then(function (d) { ['star', 'heart', 'sparkles', 'sun', 'leaf', 'camera', 'gift', 'rocket'].forEach(function (n) { var it = d.filter(function (x) { return x[0] === n; })[0]; if (it) row.appendChild(iconBtn(it)); }); });
@@ -612,6 +618,8 @@
     browse.hidden = true; results.hidden = false; results.innerHTML = '';
     var sh = SHAPES.filter(function (s) { return matches(s.name + ' ' + s.id, q); });
     if (sh.length) { results.appendChild(h('h3', { text: 'Shapes' })); var sg = h('div', { class: 'el-grid' }); sh.forEach(function (s) { sg.appendChild(shapeBtn(s)); }); results.appendChild(sg); }
+    var bb = PB.BUBBLES.filter(function (b) { return matches(b.name + ' speech bubble comic talk', q); });
+    if (bb.length) { results.appendChild(h('h3', { text: 'Speech bubbles' })); var bg = h('div', { class: 'el-grid' }); bb.forEach(function (b) { bg.appendChild(bubbleBtn(b)); }); results.appendChild(bg); }
     var ln = LINES.filter(function (l) { return matches(l.name, q); });
     if (ln.length) { results.appendChild(h('h3', { text: 'Lines' })); var lg = h('div', { class: 'el-grid' }); ln.forEach(function (l) { lg.appendChild(lineBtn(l)); }); results.appendChild(lg); }
     if (matches('chart graph data bar pie line', q.split(' ')[0])) { results.appendChild(h('h3', { text: 'Charts' })); var cg = h('div', { class: 'el-grid' }); CHART_TYPES.forEach(function (t) { cg.appendChild(chartBtn(t)); }); results.appendChild(cg); }

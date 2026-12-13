@@ -5,17 +5,17 @@ Trash with restore,home,must,yes,yes,
 Start a design from preset sizes or custom size,home,must,yes,yes,27 sizes plus custom
 Template gallery with search and categories,templates,must,yes,yes,far smaller library (licensed volume cannot be matched)
 Save a design as your own template,templates,should,yes,yes,File > Save as template; shows under Your templates on home and in the editor
-Bulk create designs from a CSV,templates,could,yes,no,fill text and photo slots from spreadsheet rows
+Bulk create designs from a CSV,templates,could,yes,yes,paste rows or open a CSV; text columns and photo URL columns; up to 500 rows
 Pages: add duplicate reorder delete grid view notes,editor,must,yes,yes,
 Shapes lines arrows icons stickers frames grids,elements,must,yes,yes,
 Charts tables QR codes,elements,must,yes,yes,
 Sticky notes,elements,could,yes,yes,
-Speech bubbles,elements,could,yes,no,
+Speech bubbles,elements,could,yes,yes,7 styles with editable text, tail direction and length, colors
 Textures and patterns backgrounds,elements,could,yes,partial,background patterns only
 Lottie animated stickers,elements,could,yes,no,
 Fonts and font combinations,text,must,yes,yes,83 fonts and 16 combinations
 Text effects and curved text,text,must,yes,yes,
-3D text,text,could,yes,no,
+3D text,text,could,yes,yes,extruded text effect with depth, direction and side color
 Warp and bend text,text,could,yes,yes,curve plus wave, flag, rise, bulge and pinch with a strength slider
 Spell check,text,should,yes,partial,uses the browser spell checker
 Photo filters adjustments crop flip masks,photos,must,yes,yes,
@@ -35,9 +35,9 @@ Video filters and adjustments,video,should,yes,yes,same engine as photos; no sub
 Stock videos,video,should,yes,no,needs a free licensed source
 Audio tracks with trim volume fades,audio,must,yes,yes,
 Sound effects library,audio,could,yes,no,needs a free licensed source
-Beat sync,audio,could,yes,no,
-Voice recorder and voiceover,audio,should,yes,partial,present and record exists; no standalone voiceover track
-Auto captions and subtitles,video,should,yes,no,speech recognition in the browser
+Beat sync,audio,could,yes,yes,finds the tempo in the browser and moves page ends onto beats
+Voice recorder and voiceover,audio,should,yes,yes,record over the playing design; lands as an audio track
+Auto captions and subtitles,video,should,yes,yes,Whisper in the browser; also reads and writes .srt and .vtt
 Timeline with page clips playhead and element timing,timeline,must,yes,yes,
 Animations on enter exit and emphasis,animation,must,yes,yes,35 animations
 Motion paths,animation,should,yes,yes,
@@ -50,22 +50,29 @@ PDF print with bleed and crop marks,download,should,yes,yes,
 CMYK print export,download,could,yes,no,
 MP4 and GIF download,download,must,yes,yes,
 PowerPoint download,download,should,yes,yes,PPTX writer: plain text stays editable; the rest is one picture per slide; speaker notes included
-Import PDF and PowerPoint as editable designs,import,should,yes,no,
+Import PDF and PowerPoint as editable designs,import,should,yes,partial,PDF imports with editable text; PowerPoint import not built
 Share link view only,share,must,yes,yes,design travels inside the link
 Real-time co-editing and comments,collaboration,should,yes,no,needs a server; out of scope for a serverless app unless a backend is added
 Resize a design for other formats,editor,must,yes,yes,
 Brand kit logos colors fonts,brand,must,yes,yes,
 Rulers guides margins bleed,editor,should,yes,yes,
 Find and replace,editor,should,yes,yes,
-Translate a design,ai,could,yes,no,needs a translation service
+Translate a design,ai,could,yes,partial,uses the browser built-in translator; only browsers that have one (recent Chrome and Edge on computers)
 AI writing assistant,ai,could,yes,no,needs an LLM API key from the user
 AI image generation,ai,could,yes,no,needs a paid model API
 Magic animate,ai,should,yes,yes,rule based
 Whiteboards with infinite canvas,formats,could,yes,no,
 Docs format,formats,could,yes,no,
-Websites from a design,formats,could,yes,no,
+Websites from a design,formats,could,yes,partial,downloads a one-file web page with page images and working links; no site editor or hosting
 Social content planner and scheduling,publishing,could,yes,skip,needs accounts on social networks and a server
 Print ordering and delivery,print,could,yes,skip,a print and shipping business is not software
 Licensed stock library of 141 million items,content,could,yes,skip,licensed content
 Apps marketplace and partner integrations,integrations,could,yes,skip,their partner network is not part of the product
 Teams billing and admin controls,team,could,yes,skip,no accounts in a serverless app
+Styles: one click fonts and colors for the whole design,brand,should,yes,yes,12 original styles plus your brand kit; keeps light and dark where they were
+Color palette from a photo and color harmonies,brand,could,yes,yes,
+Mockups of a design on devices and prints,photos,could,yes,yes,6 drawn mockups; no licensed photo mockups
+Version history,editor,should,yes,yes,kept in the browser; every 10 minutes plus named versions
+Embed a design in a website,share,could,yes,yes,iframe code from the share link
+AI video generation and Magic Morph,ai,could,yes,no,needs a paid model API
+Content planner and approvals,collaboration,could,yes,no,needs a server and accounts

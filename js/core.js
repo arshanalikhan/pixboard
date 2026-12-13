@@ -14,7 +14,7 @@
     'hasControls', 'editable', 'upperOn', 'originalText', 'pbType', 'pbData', 'pbClip', 'pbRadius', 'pbBoxW', 'pbBoxH', 'pbFit',
     'pbEmpty', 'pbEffect', 'pbEffectOpts', 'pbCurve', 'pbWarp', 'pbList', 'anim', 'pbLink', 'pbAdjust', 'pbFilter', 'pbCredit', 'pbNote',
     'pbBaseFill', 'pbBg', 'selectable', 'evented', 'crossOrigin', 'pbIsBg', 'pbOrigSrc', 'pbOrigScale',
-    'pbAuto', 'pbColorEdit', 'pbRegions', 'pbFx', 'pbMask', 'pbSubject', 'pbArea', 'pbStraighten', 'pbInvert', 'pbVideo', 'pbTime', 'pbUid'];
+    'pbAuto', 'pbColorEdit', 'pbRegions', 'pbFx', 'pbMask', 'pbSubject', 'pbArea', 'pbStraighten', 'pbInvert', 'pbVideo', 'pbTime', 'pbUid', 'pbBubble', 'pbCaption', 'pbBulk'];
 
   var state = PB.state = {
     id: null, name: 'Untitled design', width: 1080, height: 1080, pages: [], pageMeta: [], thumbs: [], current: 0, zoom: 0.5,
@@ -93,6 +93,12 @@
   PB.hex = function (c) {
     if (!c || typeof c !== 'string') return '#000000';
     try { return '#' + new fabric.Color(c).toHex(); } catch (e) { return '#000000'; }
+  };
+  // Lighter (k > 0) or darker (k < 0) version of a color.
+  PB.shade = function (c, k) {
+    var s = new fabric.Color(c || '#000').getSource();
+    var f = function (v) { return Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); };
+    return '#' + new fabric.Color('rgb(' + f(s[0]) + ',' + f(s[1]) + ',' + f(s[2]) + ')').toHex();
   };
   PB.rgba = function (c, a) { var col = new fabric.Color(c || '#000'); col.setAlpha(a); return col.toRgba(); };
   PB.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -346,6 +352,7 @@
       ctx.fillStyle = t.pbNote; roundRect(ctx, -t.width / 2 - pad, -t.height / 2 - pad, t.width + pad * 2, t.height + pad * 2, 6); ctx.fill();
       ctx.restore();
     }
+    if (t.pbBubble && PB.drawBubble) PB.drawBubble(t, ctx);
     if (e === 'background') drawLineBackgrounds(t, ctx, o);
     var renderMain = function () {
       if (t.pbCurve && !t.isEditing) { t._setTextStyles(ctx); curvedText(t, ctx); }
@@ -363,6 +370,15 @@
       var sd = offsetFor(t, o, 20);
       ctx.save(); ctx.translate(sd.x, sd.y);
       withProps(t, { fill: o.color || '#ffd60a', stroke: null, strokeWidth: 0, styles: {} }, renderMain); ctx.restore();
+    } else if (e === 'extrude') {
+      // 3D: stacked copies in a darker shade, drawn back to front.
+      var xd = offsetFor(t, { dir: o.dir, offset: o.depth != null ? o.depth : 40 }, 40), side = o.color || PB.shade(color, -0.38);
+      var steps = Math.max(3, Math.min(48, Math.round(Math.hypot(xd.x, xd.y) / Math.max(0.6, t.fontSize * 0.01))));
+      for (var xs = steps; xs >= 1; xs--) {
+        ctx.save(); ctx.translate(xd.x * xs / steps, xd.y * xs / steps);
+        withProps(t, { fill: xs === steps ? PB.shade(side, -0.2) : side, stroke: side, strokeWidth: Math.max(0.5, t.fontSize * 0.012), shadow: null, styles: {} }, renderMain);
+        ctx.restore();
+      }
     } else if (e === 'glitch') {
       var gd = offsetFor(t, { dir: o.dir != null ? o.dir : 0, offset: o.offset != null ? o.offset : 15 }, 15);
       var pair = o.pair === 'blue-red' ? ['#ff2d55', '#00c2ff'] : ['#00f0ff', '#ff00e6'];
@@ -375,7 +391,7 @@
   var shouldCache = fabric.Object.prototype.shouldCache;
   fabric.Text.prototype.shouldCache = function () {
     // A clip path (used by some animations) needs the cache, or it would erase the canvas behind the text.
-    if ((this.pbEffect || this.pbCurve || warpOn(this) || this.pbNote) && !this.clipPath) { this.ownCaching = false; return false; }
+    if ((this.pbEffect || this.pbCurve || warpOn(this) || this.pbNote || this.pbBubble) && !this.clipPath) { this.ownCaching = false; return false; }
     return shouldCache.call(this);
   };
   // Curved text: single line, box sized to the arc.
