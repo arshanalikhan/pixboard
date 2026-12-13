@@ -1344,6 +1344,147 @@
   };
   I.dumbbellRun = I.gym;
 
+  /* More icons: places, moods, people, nature and memories. */
+  var SKIN = '#f1c27d', SKIN2 = '#c68642', HAIR = '#3b2414', PINK = '#ff6b9d', CONC = '#6c757d', YEL = '#ffd166';
+  function face(g, x, y, r, hair, long) {
+    if (long) g.r(x - r * 1.1, y - r * 0.6, r * 2.2, r * 2.1, hair, r * 0.9);
+    g.c(x, y, r, SKIN);
+    g.p(arc(x, y - r * 0.1, r * 1.02, 180, 360, 12, r * 0.95), hair);
+  }
+  I.building = function (g) {
+    g.r(-26, -46, 52, 92, '#5c7cfa', 3);
+    for (var r = 0; r < 6; r++) for (var c = 0; c < 3; c++) g.r(-18 + c * 14, -38 + r * 13, 8, 8, (r + c) % 3 ? '#dbe4ff' : YEL, 1);
+    g.r(-7, 30, 14, 16, DK, 1);
+  };
+  I.city = function (g) {
+    g.r(-46, -4, 26, 50, '#748ffc', 2); g.r(-18, -40, 30, 86, '#4c6ef5', 2); g.r(14, -18, 32, 64, '#91a7ff', 2);
+    [[-40, 4], [-30, 4], [-40, 18], [-30, 18], [-11, -30], [1, -30], [-11, -14], [1, -14], [-11, 2], [1, 2], [22, -8], [34, -8], [22, 8], [34, 8]].forEach(function (p) { g.r(p[0], p[1], 6, 7, WH, 1); });
+    g.r(-50, 44, 100, 4, DK);
+  };
+  I.road = function (g) {
+    g.p([[-50, 46], [-50, 20], [-8, -40], [8, -40], [50, 20], [50, 46]], GREEN);
+    g.p([[-34, 46], [-6, -40], [6, -40], [34, 46]], '#495057');
+    [[-40, -28], [-20, -6], [4, 22]].forEach(function (y, i) { var a = y[0], b = y[1], w1 = 1 + (a + 40) / 30, w2 = 1 + (b + 40) / 30; g.p([[-w1, a], [w1, a], [w2, b], [-w2, b]], YEL); });
+  };
+  I.bridge = function (g) {
+    g.r(-50, 10, 100, 8, '#e8590c', 1);
+    g.l(q([-50, 10], [0, -70], [50, 10]), '#e8590c', 5);
+    for (var i = -3; i <= 3; i++) { var x = i * 12, t = (x + 50) / 100, yy = (1 - t) * (1 - t) * 10 + 2 * (1 - t) * t * -70 + t * t * 10; g.l([[x, yy], [x, 10]], '#e8590c', 2); }
+    g.r(-36, 18, 8, 28, CONC); g.r(28, 18, 8, 28, CONC);
+    g.l(q([-50, 40], [0, 32], [50, 40]), SKY, 4);
+  };
+  I.smile = function (g) {
+    g.c(0, 0, 44, YEL); g.c(-15, -10, 5, DK); g.c(15, -10, 5, DK);
+    g.l(arc(0, 4, 22, 20, 160, 12), DK, 5);
+    g.c(-27, 10, 6, '#ff8fa3'); g.c(27, 10, 6, '#ff8fa3');
+  };
+  I.sad = function (g) {
+    g.c(0, 0, 44, '#a5d8ff'); g.c(-15, -10, 5, DK); g.c(15, -10, 5, DK);
+    g.l(arc(0, 30, 18, 200, 340, 12), DK, 5);
+    g.p(q([-17, -2], [-22, 12], [-17, 16]).concat(q([-17, 16], [-12, 12], [-17, -2]).slice(1)), BLUE);
+  };
+  I.rain = function (g) {
+    g.c(-18, -8, 18, '#ced4da'); g.c(4, -18, 22, '#dee2e6'); g.c(24, -6, 16, '#ced4da'); g.r(-36, -6, 76, 18, '#dee2e6', 9);
+    [[-24, 22], [-6, 30], [12, 22], [28, 30]].forEach(function (p) { g.l([[p[0], p[1]], [p[0] - 5, p[1] + 12]], BLUE, 4); });
+  };
+  I.people = function (g) {
+    face(g, -18, -18, 13, HAIR); g.r(-36, 0, 36, 42, BLUE, 14);
+    face(g, 18, -18, 13, '#7f4f24', true); g.r(0, 0, 36, 42, PINK, 14);
+  };
+  I.family = function (g) {
+    face(g, -24, -22, 12, HAIR); g.r(-40, -6, 32, 50, BLUE, 12);
+    face(g, 24, -22, 12, '#7f4f24', true); g.r(8, -6, 32, 50, PINK, 12);
+    face(g, 0, 6, 9, HAIR); g.r(-11, 18, 22, 28, YEL, 9);
+  };
+  I.boy = function (g) {
+    g.c(0, -14, 24, SKIN); g.p(arc(0, -18, 25, 180, 360, 14, 22), HAIR); g.p([[-25, -18], [-10, -30], [8, -24], [25, -18], [25, -26], [-25, -26]], HAIR);
+    g.c(-8, -12, 3, DK); g.c(8, -12, 3, DK); g.l(arc(0, -6, 8, 30, 150, 8), DK, 3);
+    g.r(-24, 14, 48, 34, BLUE, 14);
+  };
+  I.girl = function (g) {
+    g.c(-26, -18, 10, HAIR); g.c(26, -18, 10, HAIR);
+    g.c(0, -14, 24, SKIN); g.p(arc(0, -16, 25, 180, 360, 14, 22), HAIR);
+    g.c(-8, -12, 3, DK); g.c(8, -12, 3, DK); g.l(arc(0, -6, 8, 30, 150, 8), DK, 3);
+    g.p([[-10, 12], [10, 12], [28, 48], [-28, 48]], PINK); g.c(18, -34, 6, RED);
+  };
+  I.school = function (g) {
+    g.r(-40, -6, 80, 52, '#f08c00', 2); g.p([[-46, -4], [0, -36], [46, -4]], RED);
+    g.c(0, -14, 8, WH, DK, 2); g.l([[0, -14], [0, -19], [0, -14], [4, -12]], DK, 2);
+    g.r(-8, 22, 16, 24, WOOD, 1); [[-32, 8], [-20, 8], [12, 8], [24, 8]].forEach(function (p) { g.r(p[0], p[1], 8, 10, SKY, 1); });
+    g.l([[0, -36], [0, -50]], DK, 2); g.p([[0, -50], [14, -46], [0, -42]], BLUE);
+  };
+  I.hospital = function (g) {
+    g.r(-40, -30, 80, 76, '#e9ecef', 3, GREY, 2);
+    g.r(-8, -24, 16, 36, RED); g.r(-18, -14, 36, 16, RED);
+    [[-34, 20], [-20, 20], [12, 20], [26, 20]].forEach(function (p) { g.r(p[0], p[1], 8, 8, SKY, 1); });
+    g.r(-8, 30, 16, 16, BLUE, 1);
+  };
+  I.photos = function (g) {
+    g.p(rot(box(-40, -34, 56, 46), -12, -12, -11), WH, GREY, 2);
+    g.p(rot(box(-35, -29, 46, 30), -12, -12, -11), '#74c0fc');
+    g.p(rot(box(-14, -14, 56, 50), 10, 14, 11), WH, GREY, 2);
+    g.p(rot(box(-9, -9, 46, 32), 10, 14, 11), '#8ce99a');
+    g.p(rot([[-6, 22], [10, 4], [22, 16], [30, 8], [36, 22]], 10, 14, 11), GREEN2); g.c(26, 0, 4, YEL);
+  };
+  I.palm = function (g) {
+    g.l(q([4, 46], [-4, 10], [6, -18]), WOOD, 7);
+    g.p(lens([6, -18], [-40, -24], 10), GREEN); g.p(lens([6, -18], [44, -26], 10), GREEN2);
+    g.p(lens([6, -18], [-26, 8], 9), GREEN2); g.p(lens([6, -18], [34, 8], 9), GREEN); g.p(lens([6, -18], [2, -50], 9), '#52b788');
+    g.c(2, -12, 4, WOOD); g.c(10, -12, 4, WOOD);
+  };
+  I.fist = function (g) {
+    g.r(-12, 16, 24, 32, '#f4a261', 4);
+    g.r(-24, -26, 48, 44, '#f4a261', 10);
+    for (var i = 0; i < 4; i++) g.l([[-24 + i * 12 + 6, -26], [-24 + i * 12 + 6, -6]], '#c97b3e', 2.5);
+    g.r(-30, -6, 18, 14, '#f4a261', 6);
+  };
+  I.mountain = function (g) {
+    g.c(26, -26, 10, YEL);
+    g.p([[-50, 44], [-14, -26], [22, 44]], '#495057'); g.p([[-14, -26], [-24, -6], [-14, -12], [-6, -6]], WH);
+    g.p([[-6, 44], [24, -6], [50, 44]], '#6c757d'); g.p([[24, -6], [16, 8], [24, 4], [32, 8]], WH);
+  };
+  I.flower = function (g) {
+    g.l(q([0, 2], [-4, 26], [0, 48]), GREEN2, 4); g.p(lens([0, 30], [-24, 16], 7), GREEN);
+    for (var i = 0; i < 6; i++) { var a = i * 60; g.p(rot(lens([0, -14], [0, -46], 11), a, 0, -14), i % 2 ? '#ff8fab' : '#ff6b9d'); }
+    g.c(0, -14, 9, YEL);
+  };
+  I.bird = function (g) {
+    g.p(arc(0, 6, 30, 180, 360, 16, 26).concat([[30, 6], [10, 30], [-24, 22]]), SKY);
+    g.c(18, -12, 14, SKY); g.c(22, -14, 3, DK); g.p([[30, -12], [44, -8], [30, -4]], ORANGE);
+    g.p([[-6, -2], [-34, -26], [-16, 10]], BLUE); g.p([[-30, 8], [-48, 2], [-36, 18]], BLUE);
+  };
+  I.globe = function (g) {
+    g.c(0, 0, 42, '#4dabf7');
+    g.p([[-30, -20], [-10, -30], [-2, -16], [-18, -4], [-14, 12], [-28, 6]], GREEN);
+    g.p([[8, -2], [26, -10], [34, 6], [20, 26], [10, 18]], GREEN);
+    g.l(arc(0, 0, 42, 0, 360, 24), '#1c7ed6', 3);
+  };
+  I.rocket = function (g) {
+    g.p(q([-14, 26], [-18, -20], [0, -48]).concat(q([0, -48], [18, -20], [14, 26]).slice(1)), '#e9ecef');
+    g.c(0, -12, 8, SKY, DK, 2); g.p([[-14, 10], [-28, 30], [-14, 26]], RED); g.p([[14, 10], [28, 30], [14, 26]], RED);
+    g.p([[-8, 26], [8, 26], [0, 48]], ORANGE); g.p([[-4, 26], [4, 26], [0, 38]], YEL);
+  };
+  I.bus = function (g) {
+    g.r(-44, -30, 88, 56, YEL, 8); g.r(-38, -22, 76, 22, SKY, 3); g.l([[-12, -22], [-12, 0]], YEL, 3); g.l([[14, -22], [14, 0]], YEL, 3);
+    g.r(-44, 8, 88, 6, DK); g.c(-24, 28, 10, DK); g.c(24, 28, 10, DK); g.c(-24, 28, 4, GREY); g.c(24, 28, 4, GREY);
+  };
+  I.crane = function (g) {
+    g.r(-30, -30, 8, 76, ORANGE); g.r(-46, -34, 92, 7, ORANGE); g.p([[-26, -34], [-26, -48], [-12, -34]], ORANGE);
+    g.l([[30, -27], [30, 6]], DK, 2); g.r(22, 6, 16, 12, '#495057', 1);
+    g.r(-6, 18, 50, 28, GREY, 1); for (var i = 0; i < 3; i++) g.r(0 + i * 14, 24, 8, 8, WH, 1);
+    g.r(-50, 44, 100, 4, DK);
+  };
+  I.lion = function (g) {
+    for (var i = 0; i < 14; i++) { var a = i * Math.PI * 2 / 14; g.c(Math.cos(a) * 30, Math.sin(a) * 30 + 2, 14, '#b5651d'); }
+    g.c(0, 2, 28, '#f6bd60'); g.c(-20, -20, 7, '#f6bd60'); g.c(20, -20, 7, '#f6bd60');
+    g.c(-10, -4, 4, DK); g.c(10, -4, 4, DK); g.p([[-6, 8], [6, 8], [0, 14]], '#6f1d1b');
+    g.l([[0, 14], [0, 20], [-7, 24]], DK, 2); g.l([[0, 20], [7, 24]], DK, 2);
+  };
+  I.handshake = function (g) {
+    g.p([[-50, -6], [-26, -18], [-4, -10], [6, 2], [-10, 18], [-30, 12], [-50, 14]], '#f4a261');
+    g.p([[50, -6], [26, -18], [4, -14], [-16, -2], [-8, 8], [12, 24], [30, 14], [50, 14]], SKIN2);
+    g.r(-50, -10, 12, 28, BLUE, 2); g.r(38, -10, 12, 28, '#495057', 2);
+  };
   K2.icons = I;
   // Draws an icon centred on (cx, cy) inside a size x size box.
   K2.drawIcon = function (name, cx, cy, size, op) { var g = G(cx, cy, size, op); (I[name] || I.star)(g); return g.o; };
@@ -2390,7 +2531,7 @@
     ['fb-post', 'Facebook posts', 'social landscape facebook', ['iconBand', 'versus', 'iconScatter', 'ribbon']],
     ['ig-portrait', 'Portrait posts', 'social portrait 4:5 instagram', ['iconHero', 'iconScatter', 'echo']],
     ['x-post', 'X posts', 'twitter social landscape', ['iconBand', 'versus', 'gradient']]
-  ], 3);
+  ], 4);
 })();
 (function () {
   var D = window.PIX_TPL_DATA; if (!D || !D.addTopics) return;
@@ -2575,7 +2716,7 @@
     ['invite', 'Invitations', 'print invitation invite card party', ['iconHero', 'iconScatter', 'corners']],
     ['ig-portrait', 'Portrait posts', 'social portrait 4:5 instagram', ['iconHero', 'iconScatter', 'echo']],
     ['x-post', 'X posts', 'twitter social landscape', ['iconBand', 'gradient', 'iconScatter']]
-  ], 3);
+  ], 4);
 })();
 (function () {
   var D = window.PIX_TPL_DATA; if (!D || !D.addTopics) return;
@@ -2774,7 +2915,274 @@
     ['li-post', 'LinkedIn posts', 'linkedin social professional', ['iconHero', 'iconBand', 'iconScatter']],
     ['ig-portrait', 'Portrait posts', 'social portrait 4:5 instagram', ['iconHero', 'iconScatter', 'echo']],
     ['x-post', 'X posts', 'twitter social landscape', ['iconBand', 'gradient', 'iconScatter']]
-  ], 3);
+  ], 4);
+})();
+(function () {
+  var D = window.PIX_TPL_DATA; if (!D || !D.addTopics) return;
+  /* Subjects people search by: places, moods, people, seasons, nature and community. At least 100 each. */
+  var SUB = [
+    { icon: 'school', theme: 'education', tags: 'school schools education students classroom kids pupils primary high school campus', lines: [
+      "Admissions open|Join Our School Family|Nursery to Grade 12, small classes and caring teachers|Apply now|2027|Green Valley School",
+      "Annual day|School Annual Day|Dance, drama and music by our students|Join us|DEC 20|School Auditorium, 5 PM",
+      "Sports day|School Sports Day|Races, relays and cheering for every house|See the events|FEB 9|Main Ground, 8 AM",
+      "First day|Welcome Back, Students!|A new year of learning and friendship begins|Say hello|DAY 1|",
+      "School rules|Our Classroom Promise|How we learn together every day|Print this|5 RULES||Kind/Be kind to everyone;Listen/Listen when others speak;Try/Always do your best;Tidy/Keep our room clean"
+    ] },
+    { icon: 'grad', theme: 'education', tags: 'college colleges university campus student undergraduate fresher semester hostel uni', lines: [
+      "Freshers|Welcome Freshers 2027|Meet your seniors, clubs and new friends|See the plan|AUG 5|Main Lawn, 6 PM",
+      "College fest|Annual College Fest|Three days of music, tech and cultural events|Get passes|3 DAYS|North Campus",
+      "Admissions|Apply to Our Degree Programs|Arts, science and commerce courses|Apply now|2027|Applications close June 30",
+      "Campus life|College Survival Guide|Small habits for a great first year|Save this|5 TIPS||Sleep/Keep a routine;Notes/Review after class;Clubs/Join one you love;Budget/Track your spending",
+      "Inter college|Inter College Debate|Teams from twelve colleges, one trophy|Register a team|12 TEAMS|Seminar Hall"
+    ] },
+    { icon: 'building', theme: 'realestate', tags: 'building buildings architecture tower office block apartment skyscraper construction property', lines: [
+      "Now leasing|Office Space in the City Tower|Bright floors with a skyline view|Book a visit|24 FLOORS|Central Business District",
+      "New launch|Apartments That Rise Above|2 and 3 bedroom homes with a rooftop garden|Enquire now|2 & 3 BHK|Skyline Residency",
+      "Architecture|Great Buildings Walk|A guided tour of the city's best architecture|Join the tour|SAT 10AM|Starts at Town Hall",
+      "Grand opening|Our New Building Is Open|More space for our team and our customers|Visit us|NOW OPEN|12 Market Street",
+      "Building facts|Inside Our Green Building|How we save energy every day|Learn more|4 WAYS||Solar/Rooftop panels;Water/Rain harvesting;Light/Daylight windows;Air/Natural cooling"
+    ] },
+    { icon: 'city', theme: 'travel', tags: 'city cities urban skyline downtown metro town street life citylife', lines: [
+      "City guide|48 Hours in the City|Where to eat, walk and watch the sunset|Read the guide|2 DAYS|",
+      "City lights|Life in the Big City|Busy streets, bright lights, big dreams|Explore more|||",
+      "Walking tour|Old Town Walking Tour|Stories behind the streets and squares|Book a spot|SUN 9AM|Clock Tower",
+      "City plan|Top Things to Do in Town|Our picks for your weekend|Save this|5 PICKS||Market/Morning food market;Museum/City history museum;Park/Riverside park;Rooftop/Sunset views",
+      "Clean city|Keep Our City Clean|Join neighbours for a Saturday clean up|Sign up|SAT 7AM|Central Square"
+    ] },
+    { icon: 'photos', theme: 'event', tags: 'memories memory nostalgia throwback remember moments photos album flashback', lines: [
+      "Throwback|Memories We Made|The best moments from this year|Look back|2026|",
+      "Photo album|Our Favourite Memories|Little moments that mean the most|Share yours|||",
+      "Reunion|Ten Years of Memories|Class reunion for the batch of 2017|RSVP|NOV 14|Old School Hall",
+      "Memory lane|Then and Now|How far we have come together|See more|10 YEARS|",
+      "Year in review|Moments to Remember|Our year in five pictures|Swipe through|5 MOMENTS||Spring/The first trip;Summer/Beach days;Autumn/New home;Winter/Family dinner"
+    ] },
+    { icon: 'smile', theme: 'quotes', tags: 'happy happiness joy smile cheerful good vibes positive glad fun mood', lines: [
+      "Good vibes|Choose Happy Today|Little joys add up to a big smile|Share a smile|||",
+      "Happiness|Happiness Is Homemade|Small moments, shared with people you love|Pass it on|||",
+      "Smile day|World Smile Day|One smile can change someone's day|Join in|OCT 2|",
+      "Daily joy|Five Ways to Feel Happier|Simple habits that lift your mood|Save this|5 WAYS||Walk/Get outside;Thanks/Write three good things;Call/Talk to a friend;Move/Dance a little",
+      "Happy news|Something to Smile About|Great news is on its way|Stay tuned|SOON|"
+    ] },
+    { icon: 'sad', theme: 'quotes', tags: 'sad sadness feelings emotional low mood heartbreak missing you sorry grief comfort', lines: [
+      "It's okay|It's Okay Not to Be Okay|Take your time, you are not alone|Reach out|||",
+      "Missing you|Missing You Today|Some days are quieter without you|Send love|||",
+      "Gentle reminder|Sad Days Pass Too|Tomorrow can feel lighter than today|Be kind to yourself|||",
+      "Self care|When You Feel Low|Small steps that can help|Save this|4 STEPS||Talk/Call someone you trust;Rest/Sleep and drink water;Walk/Get some fresh air;Help/Ask a professional",
+      "I'm sorry|I'm Sorry|I hope we can talk and make things right|Let's talk|||"
+    ] },
+    { icon: 'rain', theme: 'nature', tags: 'rain rainy monsoon cloud clouds weather storm umbrella drizzle', lines: [
+      "Monsoon|Monsoon Is Here|Grab an umbrella and a hot cup of tea|Stay dry|JUNE|",
+      "Rainy day|Rainy Day Specials|Hot soup and fritters, delivered warm|Order now|20% OFF|Till the rain stops",
+      "Weather alert|Heavy Rain Expected|Plan your travel and stay safe|Read the tips|ALERT||Charge/Keep phones charged;Travel/Avoid flooded roads;Home/Clear the drains;Help/Check on neighbours",
+      "Rain mood|Let It Rain|Some days are made for books and blankets|Cozy up|||",
+      "Monsoon sale|Monsoon Sale|Raincoats, boots and umbrellas|Shop now|UP TO 40%|This week only"
+    ] },
+    { icon: 'lion', theme: 'nature', tags: 'animals animal wildlife zoo creatures safari lion tiger elephant wild animal day', lines: [
+      "Zoo day|A Day at the Zoo|Meet lions, giraffes and more|Plan your visit|OPEN 9AM|City Zoo",
+      "Wildlife week|Protect Wild Animals|Every species matters to our planet|Take action|OCT 1-7|",
+      "Animal facts|Fun Animal Facts|Did you know these?|Learn more|4 FACTS||Lion/Sleeps up to 20 hours;Elephant/Never forgets a friend;Owl/Turns its head far;Octopus/Has three hearts",
+      "Safari|Weekend Safari Trip|Jeep rides, guides and wild views|Book now|2 DAYS|National Park",
+      "Kids club|Animal Art Workshop|Draw and paint your favourite animals|Sign up|AGES 5+|Saturday 11 AM"
+    ] },
+    { icon: 'bird', theme: 'nature', tags: 'birds bird birdwatching wings sparrow parrot nature feathers flight', lines: [
+      "Bird walk|Morning Bird Walk|Spot over 30 species with a guide|Join us|SUN 6AM|Lakeside Trail",
+      "Save sparrows|World Sparrow Day|Put out water and grains for little birds|Do your part|MAR 20|",
+      "Birdwatching|Beginner's Birding Guide|What you need to start|Save this|4 THINGS||Binoculars/A light pair;Notebook/Log what you see;Guide/A local bird book;Patience/Quiet mornings",
+      "Free as a bird|Spread Your Wings|New beginnings start today|Fly high|||",
+      "Pet birds|Bird Care Clinic|Checkups for parrots, finches and more|Book a visit|SAT|Happy Paws Vet"
+    ] },
+    { icon: 'plant', theme: 'nature', tags: 'plants plant gardening garden green houseplants nursery seeds grow trees leaves', lines: [
+      "Plant sale|Green Your Home|Indoor plants that are easy to love|Shop plants|BUY 2 GET 1|This weekend",
+      "Plant a tree|Plant a Tree Day|Bring a sapling and grow our park|Join us|JUN 5|Community Park, 8 AM",
+      "Plant care|Plant Care Basics|Keep your green friends happy|Save this|4 TIPS||Light/Bright indirect light;Water/Only when dry;Food/Feed in spring;Pot/Room for roots",
+      "Grow your own|Kitchen Garden Workshop|Grow herbs and veggies on your balcony|Sign up|SAT 10AM|Green Thumb Nursery",
+      "Plant parent|Proud Plant Parent|Twenty plants and counting|Show yours|20+|"
+    ] },
+    { icon: 'flower', theme: 'nature', tags: 'flowers flower bloom floral blossom roses bouquet florist spring garden', lines: [
+      "Flower show|Spring Flower Show|Thousands of blooms in one garden|Get tickets|MAR 15|Botanical Garden",
+      "Florist|Fresh Flowers Every Day|Bouquets for every moment|Order now|SAME DAY|Bloom & Petal",
+      "Bloom|Bloom Where You Are Planted|Grow a little every day|Share this|||",
+      "Bouquet guide|What Flowers Mean|Pick the right bloom|Save this|4 FLOWERS||Rose/Love;Sunflower/Joy;Lily/Peace;Tulip/New start",
+      "Flower sale|Weekend Flower Market|Local growers, fresh cut stems|Visit us|SAT 8AM|Town Square"
+    ] },
+    { icon: 'palm', theme: 'nature', tags: 'jungle forest rainforest wild trees adventure trek wilderness tropical woods', lines: [
+      "Jungle trek|Into the Jungle|A guided trek through the rainforest|Book now|2 DAYS|Green Hills Reserve",
+      "Jungle party|Jungle Theme Party|Come dressed as your favourite animal|RSVP|SAT 4PM|The Party Barn",
+      "Save forests|Protect Our Forests|Forests give us air, water and life|Take action|MAR 21|",
+      "Trek checklist|Jungle Trek Packing List|Don't forget these|Save this|5 ITEMS||Shoes/Good grip boots;Water/Two litres;Spray/Insect repellent;Rain/Light poncho",
+      "Wild camp|Jungle Adventure Camp|Treehouses, trails and campfires for kids|Enroll now|AGES 8+|Summer break"
+    ] },
+    { icon: 'mountain', theme: 'travel', tags: 'mountains mountain hills hiking trek peak summit hill station camping outdoors', lines: [
+      "Hike|Weekend Mountain Hike|Sunrise at the summit, breakfast on top|Join the trek|SAT 4AM|Base Camp Parking",
+      "Hill station|Escape to the Hills|Cool air, warm tea, slow mornings|Book a stay|3 NIGHTS|Pine Valley",
+      "Trek tips|Mountain Trek Tips|Stay safe on the trail|Save this|4 TIPS||Start early/Beat the heat;Layers/Weather changes fast;Map/Know your route;Buddy/Never hike alone",
+      "Summit|The Mountains Are Calling|And I must go|Plan a trip|||",
+      "Camping|Mountain Camping Trip|Tents, stars and a campfire|Reserve a spot|2 DAYS|Eagle Ridge"
+    ] },
+    { icon: 'globe', theme: 'nature', tags: 'earth environment planet green climate save earth eco sustainability nature world', lines: [
+      "Earth day|Happy Earth Day|Small changes, big difference|Pledge now|APR 22|",
+      "Go green|Live a Greener Life|Easy swaps for every day|Save this|5 SWAPS||Bags/Carry cloth bags;Bottle/Refill, don't buy;Lights/Switch off;Travel/Walk or cycle",
+      "Clean up|Beach and Park Clean Up|Gloves and bags provided|Volunteer|SUN 7AM|Meet at the Pier",
+      "Climate|Act on Climate Today|Our planet needs everyone|Learn more|||",
+      "World|One Planet, One Home|Let's take care of it together|Share this|||"
+    ] },
+    { icon: 'rocket', theme: 'tech', tags: 'space rocket astronaut planets stars galaxy science moon launch universe', lines: [
+      "Space week|World Space Week|Talks, telescopes and stargazing|Join in|OCT 4-10|Science Centre",
+      "Launch|We Have Lift Off|Our new app is live|Try it now|LAUNCH|",
+      "Kids science|Junior Astronaut Camp|Build rockets and explore the planets|Enroll now|AGES 7+|Space Lab",
+      "Planets|Meet the Planets|Our solar system in four facts|Learn more|8 PLANETS||Mercury/Closest to the sun;Venus/Hottest planet;Mars/The red planet;Jupiter/The biggest",
+      "Stargazing|Stargazing Night|Telescopes, hot cocoa and the night sky|Book a spot|FRI 8PM|Hilltop Field"
+    ] },
+    { icon: 'people', theme: 'event', tags: 'friends friendship besties buddies bff squad friendship day pals gang', lines: [
+      "Friendship day|Happy Friendship Day|Thanks for always being there|Tag a friend|AUG 2|",
+      "Besties|Friends Like Family|The ones who stay through everything|Share the love|||",
+      "Squad night|Friends Night Out|Games, food and too much laughing|RSVP|SAT 7PM|Our Place",
+      "Friends forever|Ten Years of Friendship|Still the same silly squad|Celebrate|10 YEARS|",
+      "Friendship|What Makes a Good Friend|The little things matter|Save this|4 THINGS||Listen/They really hear you;Honest/They tell you the truth;Fun/They make you laugh;There/They show up"
+    ] },
+    { icon: 'family', theme: 'event', tags: 'family families parents mom dad kids home together reunion family day siblings', lines: [
+      "Family day|Happy Family Day|Home is wherever we are together|Share the love|||",
+      "Family reunion|The Big Family Reunion|Three generations, one long table|RSVP|DEC 26|Grandma's House",
+      "Family fun|Family Fun Fair|Rides, games and food for all ages|Get tickets|SUN 11AM|City Park",
+      "Family time|Family Weekend Plan|Ideas for time together|Save this|4 IDEAS||Cook/Make dinner together;Walk/Evening stroll;Games/Board game night;Movie/Pick a classic",
+      "Our family|We're Growing!|A new little one joins our family soon|Share the news|SOON|"
+    ] },
+    { icon: 'boy', theme: 'kids', tags: 'boy boys son kid child birthday boy little man baby boy', lines: [
+      "Birthday boy|Happy Birthday, Little Man!|Join us for Arjun's 6th birthday|RSVP|SAT 4PM|Fun Zone",
+      "It's a boy|It's a Boy!|Welcome to the world, baby Leo|Share the joy|NEW|",
+      "Proud parent|Our Son, Our Star|So proud of everything you do|Share|||",
+      "Boys camp|Summer Camp for Boys|Football, swimming and science fun|Enroll now|AGES 8+|June to July",
+      "Growing up|Things Every Boy Should Know|Kind habits that last a lifetime|Save this|4 HABITS||Kind/Be kind;Help/Help at home;Feel/It's fine to cry;Try/Keep trying"
+    ] },
+    { icon: 'girl', theme: 'kids', tags: 'girl girls daughter kid child birthday girl little princess baby girl', lines: [
+      "Birthday girl|Happy Birthday, Princess!|Join us for Aisha's 5th birthday|RSVP|SUN 3PM|Party Palace",
+      "It's a girl|It's a Girl!|Welcome to the world, baby Mia|Share the joy|NEW|",
+      "Girl power|Girls Can Do Anything|Dream big, little one|Share this|||",
+      "Girls in science|Girls Coding Club|Build games and apps after school|Join now|AGES 10+|Thursdays 4 PM",
+      "Daughters day|Happy Daughters Day|To the light of our lives|Celebrate|SEP 27|"
+    ] },
+    { icon: 'heart', theme: 'wedding', tags: 'love romance valentine couple romantic sweetheart crush i love you relationship', lines: [
+      "With love|You Make Me Happy|Every day with you is my favourite|Send this|||",
+      "Date night|Date Night Special|Dinner for two by candlelight|Book a table|FRI 8PM|Rosewood Bistro",
+      "Love quote|Love Is in the Little Things|Coffee in bed, holding hands, saved seats|Share|||",
+      "Together|Our Love Story|How it all began|Read more|5 YEARS||Met/At a friend's party;First date/Pizza by the lake;Trip/Our first holiday;Home/Moved in together",
+      "Proposal|Will You Marry Me?|A question four years in the making|Say yes|||"
+    ] },
+    { icon: 'sun', theme: 'travel', tags: 'summer summertime sunny beach vacation holidays heat sunshine ice cream pool', lines: [
+      "Summer sale|Summer Sale Is On|Fresh looks for sunny days|Shop now|50% OFF|Ends Sunday",
+      "Summer camp|Summer Fun Camp|Sports, art and swimming for kids|Enroll now|AGES 6+|May to June",
+      "Beach day|Hello Summer|Sun, sand and long days|Plan a trip|||",
+      "Summer list|Summer Bucket List|Things to do before it ends|Save this|5 THINGS||Beach/A day at the sea;Picnic/Lunch in the park;Ice cream/Try a new flavour;Stars/Sleep under them",
+      "Pool party|Summer Pool Party|Music, mocktails and a big splash|RSVP|SAT 2PM|The Blue Lagoon Club"
+    ] },
+    { icon: 'snow', theme: 'holiday', tags: 'winter cold snow snowfall cozy christmas season chilly frost holidays warm', lines: [
+      "Winter sale|Winter Sale|Jackets, sweaters and boots|Shop now|40% OFF|Till Jan 15",
+      "Cozy season|Hello Winter|Warm drinks and cozy blankets|Stay warm|||",
+      "Winter camp|Snow Adventure Camp|Skiing, sledding and snowball fights|Book now|5 DAYS|Frost Valley",
+      "Winter care|Winter Wellness Tips|Stay healthy when it's cold|Save this|4 TIPS||Layers/Dress warm;Water/Keep drinking;Skin/Moisturise daily;Move/Stay active",
+      "Coat drive|Winter Coat Drive|Give a warm coat to someone in need|Donate|DEC 1-20|Community Centre"
+    ] },
+    { icon: 'flower', theme: 'nature', tags: 'spring springtime season blossom bloom fresh new season easter', lines: [
+      "Spring sale|Spring Into Savings|Fresh styles for a fresh season|Shop now|30% OFF|This week",
+      "Hello spring|Hello Spring|Flowers bloom, days grow longer|Step outside|||",
+      "Spring clean|Spring Cleaning Checklist|Freshen up your home|Save this|5 JOBS||Windows/Wash them;Closet/Clear old clothes;Kitchen/Deep clean;Garden/Plant new seeds",
+      "Spring fair|Spring Fair|Food, crafts and flowers|Visit us|APR 6|Town Green",
+      "New season|New Season, New Start|Let something new grow|Begin today|||"
+    ] },
+    { icon: 'leaf', theme: 'nature', tags: 'autumn fall season leaves harvest cozy pumpkin spice october', lines: [
+      "Fall sale|Fall Into Savings|Cozy layers for crisp days|Shop now|35% OFF|This weekend",
+      "Hello autumn|Hello Autumn|Crunchy leaves and warm drinks|Cozy up|||",
+      "Harvest|Harvest Festival|Fresh produce, music and pies|Join us|OCT 12|Farm Fields",
+      "Fall list|Autumn Bucket List|Things to do this season|Save this|4 THINGS||Walk/Leaf walk in the park;Bake/Apple pie;Read/A cozy book;Pick/Pumpkin patch",
+      "Fall menu|Autumn Menu Is Here|Spiced lattes and warm soups|See the menu|NEW|"
+    ] },
+    { icon: 'road', theme: 'travel', tags: 'roads road highway street travel road trip driving traffic route journey', lines: [
+      "Road trip|The Great Road Trip|Five days, one car, endless views|Plan yours|5 DAYS|",
+      "Road safety|Road Safety Week|Drive safe, arrive alive|Take the pledge|JAN 11-17|",
+      "Safety tips|Safe Driving Rules|Simple rules that save lives|Save this|5 RULES||Belt/Always buckle up;Speed/Keep to the limit;Phone/Don't text and drive;Rest/Stop when tired",
+      "Road works|New Road Opening Soon|A faster link between the city and the airport|Learn more|12 KM|Opens in March",
+      "Journey|Life Is a Long Road|Enjoy every mile|Keep going|||"
+    ] },
+    { icon: 'bridge', theme: 'business', tags: 'infrastructure bridge bridges construction roads development civil engineering public works project transport', lines: [
+      "Infrastructure|Building Tomorrow's City|New roads, bridges and metro lines|See the plan|2030|",
+      "New bridge|The River Bridge Is Open|Cross the river in five minutes|Learn more|NOW OPEN|",
+      "Project update|Infrastructure Progress Report|Where our projects stand this year|Read the report|4 PROJECTS||Metro/Line 2 tracks laid;Bridge/Deck complete;Roads/30 km resurfaced;Water/New treatment plant",
+      "Civil engineering|Civil Engineering Expo|Ideas that shape cities|Register|NOV 3|Expo Centre",
+      "Smart city|Smart City Summit|Leaders on transport, energy and housing|Get passes|SEP 18|City Hall"
+    ] },
+    { icon: 'crane', theme: 'business', tags: 'construction builder contractor building site renovation civil work in progress infrastructure', lines: [
+      "Under construction|Something Big Is Coming|Our new home is being built|Stay tuned|2027|",
+      "Builders|Quality Construction Services|Homes, offices and renovations|Get a quote|25 YEARS|Solid Build Co",
+      "Safety first|Construction Site Safety|Rules for everyone on site|Print this|4 RULES||Helmet/Always wear it;Boots/Steel toe only;Signs/Follow every sign;Report/Speak up about risks",
+      "Progress|Construction Update|Floor 10 is complete|See photos|10/20|",
+      "Hiring|Site Workers Wanted|Masons, carpenters and helpers|Apply now|NOW HIRING|Daily pay"
+    ] },
+    { icon: 'bus', theme: 'travel', tags: 'transport bus transit commute public transport school bus travel metro train', lines: [
+      "New route|New Bus Route Launched|Every 10 minutes from the station to the college|See timings|ROUTE 21|",
+      "School bus|School Bus Service|Safe pickup and drop for every student|Register|NEW TERM|",
+      "Commute|Go Green, Take the Bus|Less traffic, cleaner air|Plan your trip|||",
+      "Bus tips|Bus Travel Tips|Make your commute easy|Save this|4 TIPS||Pass/Get a monthly pass;App/Track live buses;Early/Leave five minutes early;Kind/Give seats to elders",
+      "Day trip|Bus Tour of the City|See twelve landmarks in a day|Book seats|SAT 9AM|Central Bus Stand"
+    ] },
+    { icon: 'hospital', theme: 'wellness', tags: 'hospital clinic healthcare doctor medical health care nurse emergency', lines: [
+      "Now open|Our New Hospital Wing|More beds, more care, closer to you|Learn more|100 BEDS|City Care Hospital",
+      "Health camp|Free Health Check Camp|Blood pressure, sugar and eye checks|Register free|SUN 9AM|Community Hall",
+      "Thank you|Thank You, Nurses and Doctors|For caring for us every day|Share this|||",
+      "Hospital info|Visiting Hours and Rules|Help our patients rest well|Read more|4 RULES||Hours/4 to 7 PM;Visitors/Two at a time;Quiet/Keep voices low;Hands/Wash on entry",
+      "Blood drive|Donate Blood, Save Lives|One donation can help three people|Book a slot|JUN 14|City Care Hospital"
+    ] },
+    { icon: 'fist', theme: 'nonprofit', tags: 'union unions workers trade union labour labor rights solidarity student union unity strike', lines: [
+      "Union meeting|General Body Meeting|All members, your voice matters|Attend|FRI 6PM|Union Office",
+      "Solidarity|Stronger Together|Fair pay, safe work, respect for all|Join the union|||",
+      "Student union|Student Union Elections|Vote for your representatives|Cast your vote|SEP 12|Campus Hall",
+      "Workers day|Happy Workers' Day|Honouring every worker who keeps us going|Share|MAY 1|",
+      "Our demands|What Our Union Stands For|Our goals for this year|Read more|4 GOALS||Pay/Fair wages;Safety/Safe workplaces;Hours/Reasonable shifts;Voice/A seat at the table"
+    ] },
+    { icon: 'handshake', theme: 'business', tags: 'partnership deal teamwork agreement collaboration unity together union handshake community', lines: [
+      "Partnership|We're Teaming Up|Two brands, one big idea|Learn more|NEW|",
+      "Teamwork|Teamwork Makes the Dream Work|Great things are never done alone|Share this|||",
+      "Community|Neighbours Helping Neighbours|Join our community help network|Get involved|||",
+      "Deal|Agreement Signed|A new chapter for both our teams|Read more|2027|",
+      "Collaboration|How We Work Together|Our team values|Save this|4 VALUES||Trust/We keep our word;Share/We share what we know;Listen/Every voice counts;Win/We win together"
+    ] },
+    { icon: 'book', theme: 'education', tags: 'teacher teachers teachers day education school thank you teacher tutor mentor', lines: [
+      "Teachers day|Happy Teachers' Day|Thank you for lighting the way|Share the thanks|SEP 5|",
+      "Tuition|Home Tuition Classes|Maths and science for Grades 6 to 10|Book a demo|SMALL BATCH|",
+      "Thank you|Thank You, Teacher|You made learning feel like magic|Send this|||",
+      "Teaching tips|Tips for New Teachers|Start the year strong|Save this|4 TIPS||Names/Learn them fast;Routine/Keep it simple;Praise/Notice effort;Rest/Look after yourself",
+      "Hiring|Teachers Wanted|Join our growing school|Apply now|5 ROLES|Green Valley School"
+    ] }
+  ];
+  var X = 'subjects topics everyday';
+  D.addTopics('sub', 'event', X, SUB, [
+    ['ig-post', 'Instagram posts', 'social square instagram', ['iconHero', 'iconScatter', 'badge', 'ribbon']],
+    ['story', 'Stories', 'social vertical reel story', ['iconHero', 'iconBand', 'iconScatter', 'stripe']],
+    ['poster', 'Posters', 'print poster event portrait', ['iconHero', 'iconScatter', 'sunburst', 'corners']],
+    ['flyer', 'Flyers', 'print flyer letter handout', ['iconBand', 'iconHero', 'checklist', 'brutal']],
+    ['fb-post', 'Facebook posts', 'social landscape facebook', ['iconBand', 'iconScatter', 'gradient']],
+    ['li-post', 'LinkedIn posts', 'linkedin social professional', ['iconHero', 'iconBand', 'iconScatter']],
+    ['ig-portrait', 'Portrait posts', 'social portrait 4:5 instagram', ['iconHero', 'iconScatter', 'echo']],
+    ['x-post', 'X posts', 'twitter social landscape', ['iconBand', 'gradient', 'iconScatter']]
+  ], 5);
+  /* Photo collages: grids of photos with a caption, for memories, friends, family and trips. */
+  var COL = [
+    { icon: 'photos', theme: 'event', tags: 'collage photo collage photos grid moodboard memories scrapbook album', lines: [
+      "Photo collage|Our Best Moments|A year of memories in one place|Share yours|2026|",
+      "Scrapbook|Summer Scrapbook|Beach days, ice cream and sunsets|See more|||",
+      "Friends|Squad Goals|The best people, the best times|Tag your squad|||",
+      "Family album|Family Moments|Little memories we will keep forever|Share the love|||",
+      "Trip diary|Travel Diary|Five cities, one unforgettable trip|Swipe through|5 CITIES|",
+      "Moodboard|Moodboard|Colours, textures and ideas|Save this|||"
+    ] }
+  ];
+  D.addTopics('col', 'event', X + ' collage photos', COL, [
+    ['ig-post', 'Instagram posts', 'social square instagram', ['collage', 'iconScatter', 'magazine', 'tiles']],
+    ['story', 'Stories', 'social vertical reel story', ['collage', 'tiles', 'magazine', 'iconScatter']],
+    ['poster', 'Posters', 'print poster portrait', ['collage', 'tiles', 'magazine']],
+    ['fb-post', 'Facebook posts', 'social landscape facebook', ['collage', 'tiles', 'magazine']],
+    ['ig-portrait', 'Portrait posts', 'social portrait 4:5 instagram', ['collage', 'tiles', 'magazine', 'iconScatter']],
+    ['x-post', 'X posts', 'twitter social landscape', ['collage', 'tiles', 'gradient']]
+  ], 6);
 })();
 /* @@CATEGORIES@@ */
 
