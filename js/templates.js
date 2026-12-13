@@ -127,7 +127,7 @@
   // Rough font size so a string fits the width in the given number of lines.
   var fitLines = {};
   function fit(str, width, max, font, lines) {
-    var f = (font && font.cond) ? 0.42 : (font && font.script) ? 0.42 : (font && font.serif) ? 0.52 : 0.58;
+    var f = (font && font.wk) ? font.wk : (font && font.cond) ? 0.42 : (font && font.script) ? 0.42 : (font && font.serif) ? 0.52 : 0.58;
     var longest = 0;
     String(str).split('\n').forEach(function (l) { longest = Math.max(longest, l.length); });
     var per = Math.max(1, Math.ceil(longest / (lines || 1)));
@@ -251,7 +251,7 @@
   L.minimal = function (W, H, p, f, c) {
     var u = Math.min(W, H) / 1080, o = [];
     var tw = W * 0.8, ts = fit(c.title, tw, 200 * u, f, 3);
-    var cw = (f && (f.cond || f.script)) ? 0.42 : (f && f.serif) ? 0.52 : 0.58, tl = Math.min(3, Math.max(1, Math.ceil(String(c.title).length * cw * ts / tw)));
+    var cw = (f && f.wk) ? f.wk : (f && (f.cond || f.script)) ? 0.42 : (f && f.serif) ? 0.52 : 0.58, tl = Math.min(3, Math.max(1, Math.ceil(String(c.title).length * cw * ts / tw)));
     var room = c.sub ? H * 0.42 : H * 0.55;
     if (ts * 1.05 * tl > room) { ts = room / (1.05 * tl); tl = Math.min(3, Math.max(1, Math.ceil(String(c.title).length * cw * ts / tw))); }
     o.push(R({ left: W * 0.08, top: H * 0.12, width: 90 * u, height: 10 * u, fill: p.accent }));
@@ -646,7 +646,7 @@
     lin: lin, fit: fit, L: L };
 })();
 
-/* Template search: every word of the query has to match the template's name, tags or size name.
+/* Template search: every word of the query has to match the start of a word in the template's name, tags or size name.
  * A word also matches its singular ("sports" finds "sport") and a few common other words for the
  * same thing ("soccer" finds football templates, "gym" finds fitness ones).
  */
@@ -658,10 +658,10 @@
     pingpong: 'table tennis ping pong', tt: 'table tennis', game: 'match sports gaming', games: 'match sports gaming', match: 'versus game',
     gaming: 'esports game', gamer: 'esports gaming', esport: 'esports', marathon: 'running run', jog: 'running', jogging: 'running',
     bike: 'cycling', bicycle: 'cycling', biking: 'cycling', swim: 'swimming', karate: 'martial', judo: 'martial', taekwondo: 'martial',
-    xmas: 'christmas', bday: 'birthday', bdays: 'birthday', deepavali: 'diwali', ramzan: 'ramadan', eid: 'ramadan', holi: 'colors',
+    xmas: 'christmas', bday: 'birthday', bdays: 'birthday', deepavali: 'diwali', ramzan: 'ramadan', eid: 'ramadan',
     party: 'birthday event celebration', celebration: 'party festival', festival: 'festivals holiday', festivals: 'festival holiday', holiday: 'festival season',
     school: 'education class', class: 'education lesson', teacher: 'education school', study: 'education', college: 'education university',
-    restaurant: 'food menu cafe', cafe: 'coffee food', drinks: 'food drink', meal: 'food',
+    restaurant: 'food menu cafe', cafe: 'coffee', drinks: 'food drink', meal: 'food',
     job: 'hiring career resume', jobs: 'hiring career', hiring: 'job career', vacancy: 'hiring job',
     sale: 'offer discount deal', offer: 'sale discount deal', discount: 'sale offer', deal: 'sale offer',
     doctor: 'clinic medical health', hospital: 'clinic medical', health: 'wellness medical', dentist: 'clinic dental',
@@ -677,10 +677,33 @@
     if (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) v.push(w.slice(0, -1));
     return v;
   }
+  function clean(s) { return ' ' + String(s || '').toLowerCase().replace(/[^a-z0-9&]+/g, ' ') + ' '; }
+  // Every word used by the templates, so a query word that is a whole word somewhere ("holi")
+  // matches only whole words, and an unfinished word ("footb") still matches as a prefix.
+  var vocab = null, vocabN = -1, modes = {};
+  function whole(x) {
+    var all = window.PIX_TEMPLATES || [];
+    if (!vocab || vocabN !== all.length) {
+      vocab = Object.create(null); vocabN = all.length; modes = {};
+      all.forEach(function (t) { vocab[clean(t.name + ' ' + t.tags + ' ' + t.typeName)] = 1; });
+      vocab = Object.keys(vocab).join('');
+    }
+    return vocab.indexOf(' ' + x + ' ') > -1;
+  }
+  function plan(w) {
+    if (modes[w]) return modes[w];
+    var v = variants(w).map(function (x) { return clean(x).trim(); }).filter(Boolean);
+    var exact = v.some(whole);
+    return (modes[w] = { v: v, exact: exact });
+  }
   window.PIX_TPL_MATCH = function (text, q) {
-    var t = (text || '').toLowerCase();
-    return (q || '').toLowerCase().trim().split(/\s+/).filter(Boolean).every(function (w) {
-      return variants(w).some(function (x) { return t.indexOf(x) > -1; });
+    var t = clean(text);
+    return clean(q).trim().split(' ').filter(Boolean).every(function (w) {
+      var m = plan(w);
+      return m.v.some(function (x) {
+        if (!m.exact) return t.indexOf(' ' + x) > -1;
+        return t.indexOf(' ' + x + ' ') > -1 || t.indexOf(' ' + x + 's ') > -1 || t.indexOf(' ' + x + 'es ') > -1;
+      });
     });
   };
 })();

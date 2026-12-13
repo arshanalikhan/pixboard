@@ -68,7 +68,7 @@
   var F = Object.assign({}, K.F, {
     poster: { h: 'Archivo Black', hw: 'normal', b: 'Archivo' },
     spartan: { h: 'League Spartan', hw: '900', b: 'Lexend' },
-    fat: { h: 'Abril Fatface', hw: 'normal', b: 'Lato', serif: true },
+    fat: { h: 'Abril Fatface', hw: 'normal', b: 'Lato', wk: 0.64 },
     bodoni: { h: 'Bodoni Moda', hw: 'bold', b: 'Raleway', serif: true },
     fraunces: { h: 'Fraunces', hw: '900', b: 'Manrope', serif: true },
     oswald: { h: 'Oswald', hw: '700', b: 'Lato', cond: true },
@@ -78,12 +78,12 @@
     dancing: { h: 'Dancing Script', hw: '700', b: 'Lora', script: true },
     lobster: { h: 'Lobster', hw: 'normal', b: 'Open Sans', serif: true },
     prata: { h: 'Prata', hw: 'normal', b: 'Mulish', serif: true },
-    bungee: { h: 'Bungee', hw: 'normal', b: 'Rubik' },
+    bungee: { h: 'Bungee', hw: 'normal', b: 'Rubik', wk: 0.7 },
     mono: { h: 'Space Mono', hw: 'bold', b: 'Space Mono' },
     kanit: { h: 'Kanit', hw: '900', b: 'Kanit' },
     merri: { h: 'Merriweather', hw: '900', b: 'Figtree', serif: true },
     amatic: { h: 'Amatic SC', hw: '700', b: 'Josefin Sans', cond: true },
-    titan: { h: 'Titan One', hw: 'normal', b: 'Nunito' },
+    titan: { h: 'Titan One', hw: 'normal', b: 'Nunito', wk: 0.64 },
     parisienne: { h: 'Parisienne', hw: 'normal', b: 'Cormorant Garamond', script: true },
     bangers: { h: 'Bangers', hw: 'normal', b: 'Roboto', cond: true },
     zilla: { h: 'Zilla Slab', hw: 'bold', b: 'Work Sans', serif: true },
@@ -100,7 +100,7 @@
   function fitW(str, w, max, f, n) {
     n = n || 1;
     var s = K.fit(str, w, max, f, n);
-    var k = f && (f.cond || f.script) ? 0.42 : f && f.serif ? 0.52 : 0.58, word = 0;
+    var k = f && f.wk ? f.wk : f && (f.cond || f.script) ? 0.42 : f && f.serif ? 0.52 : 0.58, word = 0;
     String(str).split(/\s+/).forEach(function (x) { word = Math.max(word, x.length); });
     for (var i = 0; i < 16 && (textH(str, s, w, f, 1) > n * s * 1.001 || word * k * 1.05 * s > w); i++) s *= 0.93;
     return K.fit(str, w, s, f, n);
@@ -110,7 +110,7 @@
   function headLH(f) { return f.cond ? 0.92 : f.script ? 1.15 : 1.04; }
   // Rough height of a block of text, for stacking.
   function textH(str, size, width, f, lh) {
-    var k = f && f.cond ? 0.42 : f && f.script ? 0.42 : f && f.serif ? 0.52 : 0.58;
+    var k = f && f.wk ? f.wk : f && f.cond ? 0.42 : f && f.script ? 0.42 : f && f.serif ? 0.52 : 0.58;
     // Wrap word by word, so a long word that drops to the next line is counted.
     var n = 0, cw = k * 1.05 * size, per = Math.max(1, Math.floor(Math.max(1, width) / cw));
     String(str || '').split('\n').forEach(function (l) {
@@ -1429,7 +1429,7 @@
   // Small icons scattered around the edges, with the message on a card in the middle.
   L.iconScatter = function (W, H, p, f, c) {
     var u = U(W, H), o = [], m = Math.min(W, H), land = isLand(W, H); CUR = o;
-    var spots = land ? [[0.07, 0.2, 0.16], [0.93, 0.22, 0.2], [0.1, 0.84, 0.2], [0.9, 0.82, 0.15], [0.5, 0.06, 0.1]]
+    var spots = land ? [[0.07, 0.2, 0.16], [0.93, 0.22, 0.2], [0.1, 0.84, 0.2], [0.9, 0.82, 0.15]]
       : [[0.12, 0.08, 0.17], [0.88, 0.12, 0.22], [0.1, 0.92, 0.22], [0.9, 0.9, 0.16], [0.06, 0.5, 0.1], [0.95, 0.52, 0.12]];
     spots.forEach(function (s, i) { K2.drawIcon(c.icon, W * s[0], H * s[1], m * s[2] * 1.6, i % 2 ? 0.85 : 1).forEach(function (x) { o.push(x); }); });
     var cw = land ? W * 0.62 : W * 0.78, ch = land ? H * 0.72 : H * 0.62, cx = (W - cw) / 2, cy = (H - ch) / 2;
@@ -2390,6 +2390,390 @@
     ['fb-post', 'Facebook posts', 'social landscape facebook', ['iconBand', 'versus', 'iconScatter', 'ribbon']],
     ['ig-portrait', 'Portrait posts', 'social portrait 4:5 instagram', ['iconHero', 'iconScatter', 'echo']],
     ['x-post', 'X posts', 'twitter social landscape', ['iconBand', 'versus', 'gradient']]
+  ], 3);
+})();
+(function () {
+  var D = window.PIX_TPL_DATA; if (!D || !D.addTopics) return;
+  /* Festivals and holidays: greetings, sales, events and invites for each one. */
+  var FEST = [
+    { icon: 'diya', tags: 'diwali deepavali festival of lights diya lamp rangoli hindu india puja', lines: [
+      "Festival of lights|Happy Diwali|May your home glow with joy, love and light|Share the joy|||",
+      "Diwali sale|Festive Offers Are Here|Up to 40% off on gifts, sweets and decor|Shop now|40% OFF|This week only",
+      "You are invited|Diwali Night Celebration|Dinner, music, lights and fireworks with friends|RSVP now|NOV 8|The Sharma Residence, 7 PM",
+      "Season's greetings|Wishing You a Bright Diwali|From all of us at Lotus Sweets|Visit our store|||",
+      "Diwali checklist|Get Ready for Diwali|Everything to do before the big night|Save this|5 DAYS||Clean/Declutter the house;Decorate/Lights and rangoli;Shop/Sweets and gifts;Puja/Lamps at dusk"
+    ] },
+    { icon: 'colors', tags: 'holi festival of colours colors spring rang gulal pichkari india', lines: [
+      "Festival of colours|Happy Holi|Let the colours of joy fill your life|Share the colours|||",
+      "Holi party|Colour Splash Festival|Organic colours, DJ, food stalls and dance|Get passes|MAR 14|Riverside Lawns, 10 AM",
+      "Holi offer|Bright Deals for Holi|Flat 25% off on all colours and sweets|Shop now|25% OFF|Till Holi",
+      "Play safe|Safe Holi Tips|Have fun and look after your skin and eyes|Save this|5 TIPS||Oil/Coat your skin and hair;Natural/Use herbal colours;Eyes/Wear sunglasses;Water/Save water, play dry",
+      "Kids special|Little Hands Holi Party|Safe colours, games and snacks for children|Book a spot|AGES 3+|Sunny Park Society"
+    ] },
+    { icon: 'moon', tags: 'eid mubarak eid al fitr eid al adha ramadan ramzan islamic muslim crescent moon', lines: [
+      "Eid Mubarak|Eid Mubarak|Wishing you peace, joy and blessings|Share the wishes|||",
+      "Festive sale|Eid Collection Is Here|New kurtas, abayas and festive wear|Shop the collection|NEW|In store and online",
+      "You are invited|Eid Dinner Gathering|Join us for a feast with family and friends|RSVP|EID DAY|Our home, 8 PM",
+      "Blessed Eid|May This Eid Bring Happiness|Warm wishes from the Khan family|Send love|||",
+      "Eid menu|Special Eid Feast Menu|Biryani, kebabs, sheer khurma and more|Order now|EID||Starters/Seekh kebab;Main/Mutton biryani;Sides/Raita and salad;Dessert/Sheer khurma"
+    ] },
+    { icon: 'lantern', tags: 'ramadan ramzan iftar suhoor fasting ramadan kareem lantern month islamic', lines: [
+      "Ramadan Kareem|Ramadan Mubarak|A month of peace, prayer and reflection|Share the wishes|||",
+      "Iftar|Community Iftar Night|Break your fast with neighbours and friends|Join us|SUNSET|Central Community Hall",
+      "Iftar deals|Ramadan Iftar Specials|Family platters and fresh dates every evening|Order now|FROM 6PM|Al Noor Kitchen",
+      "Timetable|Ramadan Timings|Suhoor and iftar times for this week|Save this|WEEK 1||Mon/Suhoor 4:52, Iftar 6:41;Tue/Suhoor 4:51, Iftar 6:42;Wed/Suhoor 4:50, Iftar 6:42;Thu/Suhoor 4:49, Iftar 6:43",
+      "Give back|Ramadan Food Drive|Help us pack food boxes for families in need|Donate now|500 BOXES|Drop off at the masjid"
+    ] },
+    { icon: 'tree', tags: 'christmas xmas holiday season santa tree december merry noel', lines: [
+      "Merry Christmas|Merry Christmas|Wishing you warmth, joy and good cheer|Share the cheer|||",
+      "Holiday sale|Christmas Sale|Gifts for everyone on your list|Shop now|50% OFF|Ends December 24",
+      "You are invited|Christmas Party|Food, games, music and a secret Santa swap|RSVP|DEC 20|The Miller House, 7 PM",
+      "Countdown|12 Days of Christmas Deals|A new surprise offer every day|See today's deal|DAY 1|Online and in store",
+      "Holiday hours|Our Christmas Opening Hours|Plan your visit over the holidays|Save this|DEC||Dec 24/9 AM to 3 PM;Dec 25/Closed;Dec 26/10 AM to 4 PM;Dec 31/9 AM to 2 PM"
+    ] },
+    { icon: 'gift', tags: 'christmas gift guide presents holiday shopping secret santa xmas', lines: [
+      "Gift guide|Holiday Gift Guide|Thoughtful presents under $50|Shop the guide|UNDER $50|Curated for you",
+      "Secret Santa|Secret Santa Swap|Draw a name, buy a gift, spread the fun|Join the swap|$20 LIMIT|Office party, Dec 19",
+      "Wrapped and ready|Free Gift Wrapping|On every order this holiday season|Shop now|FREE|Until Christmas Eve",
+      "Last chance|Order by December 18|For delivery before Christmas|Order today|DEC 18|Standard shipping",
+      "Gift ideas|Gifts They Will Love|Our top picks this season|See all|TOP 4||Cozy/Knit blanket;Sweet/Cookie hamper;Fun/Board game night;Calm/Candle set"
+    ] },
+    { icon: 'pumpkin', tags: 'halloween spooky pumpkin trick or treat costume october scary haunted', lines: [
+      "Trick or treat|Happy Halloween|Have a spooktacular night|Share the fright|||",
+      "Costume party|Halloween Costume Party|Best costume wins a prize, come dressed to scare|RSVP|OCT 31|The Old Mill, 8 PM",
+      "Spooky sale|Halloween Sale|Scary good deals on costumes and decor|Shop now|31% OFF|Till Oct 31",
+      "Kids event|Trick or Treat Trail|Candy stops, crafts and a pumpkin patch|Join the trail|AGES 3+|Maple Street, 5 PM",
+      "Haunted house|Enter if You Dare|Our haunted house opens this weekend|Get tickets|FRI TO SUN|Hollow Lane Barn"
+    ] },
+    { icon: 'leaf', tags: 'thanksgiving autumn fall harvest grateful turkey dinner november friendsgiving', lines: [
+      "Give thanks|Happy Thanksgiving|Grateful for you and the table we share|Share the love|||",
+      "Friendsgiving|Friendsgiving Dinner|Bring a dish and your appetite|RSVP|NOV 25|Our place, 6 PM",
+      "Harvest sale|Fall Harvest Sale|Cozy deals for the season|Shop now|30% OFF|This weekend",
+      "Menu|Thanksgiving Dinner Menu|A feast for the whole family|Reserve a table|NOV 27||Starter/Butternut squash soup;Main/Roast turkey and stuffing;Sides/Mash and greens;Dessert/Pumpkin pie",
+      "Food drive|Thanksgiving Food Drive|Help us feed 200 families this season|Donate now|200 MEALS|Drop off at City Hall"
+    ] },
+    { icon: 'lantern', tags: 'lunar new year chinese new year spring festival red lantern lucky year of', lines: [
+      "Lunar New Year|Happy Lunar New Year|Wishing you luck, health and prosperity|Share the luck|||",
+      "Festival night|Lunar New Year Festival|Lion dance, lanterns, dumplings and fireworks|Get tickets|FEB 10|Chinatown Square",
+      "Festive menu|New Year Banquet|Eight lucky dishes for the whole family|Book a table|8 DISHES|Golden Dragon Restaurant",
+      "Lucky offer|Red Envelope Deals|Open a surprise discount with every order|Shop now|LUCKY 8|This week only",
+      "Traditions|New Year Traditions|Small rituals for a lucky year|Save this|4 IDEAS||Clean/Sweep away bad luck;Red/Wear something red;Feast/Eat dumplings;Gift/Share red envelopes"
+    ] },
+    { icon: 'dandiya', tags: 'navratri garba dandiya durga puja dussehra nine nights dance gujarat', lines: [
+      "Nine nights|Happy Navratri|May the goddess bless you with strength and joy|Share the wishes|||",
+      "Garba night|Dandiya Raas Night|Live band, best dressed prizes and food stalls|Get passes|OCT 3|Royal Grounds, 8 PM",
+      "Festive wear|Navratri Collection|Chaniya cholis and kediyus in nine colours|Shop now|NEW|In store now",
+      "Workshop|Learn Garba in 3 Days|Steps for beginners before the big nights|Join the class|3 DAYS||Day 1/Basic two clap;Day 2/Dodhiyu;Day 3/Dandiya steps",
+      "Happy Dussehra|Victory of Good Over Evil|Wishing you a joyful Dussehra|Share the wishes|||"
+    ] },
+    { icon: 'pot', tags: 'onam pongal harvest festival kerala tamil nadu sadya pookalam sankranti', lines: [
+      "Harvest festival|Happy Onam|May this Onam bring prosperity to your home|Share the wishes|||",
+      "Onam Sadya|Traditional Onam Sadya|26 dishes on a banana leaf|Book your plate|26 DISHES|Kerala Kitchen, 12 PM",
+      "Happy Pongal|Pongalo Pongal|Wishing you a sweet and joyful harvest|Share the wishes|||",
+      "Pookalam contest|Flower Carpet Contest|Make the best pookalam and win prizes|Register now|AUG 28|Society Clubhouse",
+      "Festive menu|Pongal Special Thali|Sweet pongal, vadai, payasam and more|Order now|THALI||Sweet/Sakkarai pongal;Savoury/Ven pongal;Side/Medhu vadai;Dessert/Payasam"
+    ] },
+    { icon: 'kite', tags: 'makar sankranti uttarayan lohri kite festival january harvest', lines: [
+      "Kite festival|Happy Makar Sankranti|May your dreams fly as high as your kites|Share the wishes|||",
+      "Kite flying|Uttarayan Kite Festival|Rooftop party, music and til chikki|Join the fun|JAN 14|Sunrise Terrace",
+      "Happy Lohri|Warm Lohri Wishes|Bonfire, songs and sweet rewari|Share the warmth|||",
+      "Kite sale|Kites and Manja Sale|All sizes and colours, best prices in town|Shop now|20% OFF|Till Jan 15",
+      "Bonfire night|Lohri Bonfire Night|Dhol, dance and popcorn by the fire|RSVP|JAN 13|Green Valley Society, 7 PM"
+    ] },
+    { icon: 'egg', tags: 'easter bunny egg hunt spring sunday chocolate april', lines: [
+      "Happy Easter|Happy Easter|Wishing you a sweet and sunny spring|Share the joy|||",
+      "Egg hunt|Easter Egg Hunt|Over 1,000 eggs hidden in the park|Register now|SAT 10AM|Willow Park",
+      "Easter sale|Spring Easter Sale|Treats, baskets and decor|Shop now|25% OFF|This weekend",
+      "Brunch|Easter Sunday Brunch|Family brunch with a kids craft corner|Book a table|SUN 11AM|The Garden Cafe",
+      "Craft time|Egg Decorating Workshop|Paint, glitter and fun for all ages|Sign up|AGES 4+|Library, Saturday"
+    ] },
+    { icon: 'heart', tags: "valentine valentines day love romance couple february 14 date heart", lines: [
+      "With love|Happy Valentine's Day|You make every day brighter|Send love|||",
+      "Date night|Valentine's Dinner for Two|Four courses, candles and live music|Reserve now|FEB 14|Rosewood Bistro",
+      "Love sale|Valentine's Gift Sale|Flowers, chocolates and jewellery|Shop now|20% OFF|Until Feb 14",
+      "Galentine's|Galentine's Brunch|Celebrate your best friends|RSVP|FEB 13|The Pink Table",
+      "Date ideas|Five Cozy Date Ideas|For the perfect Valentine's evening|Save this|5 IDEAS||Cook/Dinner at home;Walk/Sunset stroll;Movie/Film night;Write/Love letters"
+    ] },
+    { icon: 'heartHand', tags: "mothers day mom mum mother family love may brunch", lines: [
+      "For mom|Happy Mother's Day|Thank you for everything you do|Share the love|||",
+      "Brunch|Mother's Day Brunch|Treat mom to a special meal|Book a table|MAY 10|Bloom Cafe",
+      "Gift sale|Gifts for Mom|Flowers, spa sets and more|Shop now|25% OFF|Until Sunday",
+      "Spa day|Pamper Mom Spa Package|Massage, facial and afternoon tea|Book now|2 HOURS|Serenity Spa",
+      "Thank you mom|To the Best Mom Ever|Love you more than words can say|Send a card|||"
+    ] },
+    { icon: 'tie', tags: "fathers day dad papa father family june gift", lines: [
+      "For dad|Happy Father's Day|Thanks for being our hero|Share the love|||",
+      "Gift ideas|Gifts Dad Will Love|Tools, gadgets, grooming and more|Shop now|20% OFF|Until Sunday",
+      "BBQ|Father's Day BBQ|Grill, games and cold drinks|RSVP|JUN 15|Our backyard, 1 PM",
+      "Special offer|Dad Eats Free|On Father's Day with any family meal|Book a table|JUN 15|Smokehouse Grill",
+      "Thank you dad|To the World's Best Dad|You taught us everything|Send a card|||"
+    ] },
+    { icon: 'flag', tags: 'independence day republic day national day patriotic freedom flag august 15 july 4 nation', lines: [
+      "Freedom|Happy Independence Day|Proud of our past, hopeful for our future|Share the pride|||",
+      "Freedom sale|Independence Day Sale|Big savings to celebrate freedom|Shop now|UP TO 50%|3 days only",
+      "Flag hoisting|Flag Hoisting Ceremony|Join us for the anthem and celebrations|Be there|8 AM|School Grounds",
+      "Happy Republic Day|Celebrating Our Constitution|Unity, justice and liberty for all|Share the pride|||",
+      "Parade|Community Parade and Fair|Floats, music, food and fireworks|Join us|10 AM|Main Street"
+    ] },
+    { icon: 'fireworks', tags: 'new year nye countdown party fireworks celebration resolution january december 31', lines: [
+      "Cheers|Happy New Year|Here's to a year of joy and new beginnings|Share the cheer|||",
+      "Countdown party|New Year's Eve Party|DJ, dinner and a midnight toast|Get tickets|DEC 31|Skyline Rooftop, 9 PM",
+      "New year sale|New Year Sale|Start the year with big savings|Shop now|30% OFF|Jan 1 to Jan 7",
+      "Resolutions|My Goals for the New Year|Small steps, big changes|Save this|5 GOALS||Move/Walk every day;Read/One book a month;Save/A little each week;Rest/Sleep by 11",
+      "Thank you|Thank You for an Amazing Year|We can't wait for what's next|See our year|||"
+    ] },
+    { icon: 'menorah', tags: 'hanukkah chanukah festival of lights menorah jewish december dreidel', lines: [
+      "Festival of lights|Happy Hanukkah|Wishing you eight nights of light and joy|Share the light|||",
+      "Candle lighting|Community Menorah Lighting|Songs, latkes and doughnuts for all|Join us|DEC 14|Town Square, 5 PM",
+      "Party|Hanukkah Party|Dreidel games, food and family fun|RSVP|NIGHT 3|The Cohen Home, 6 PM",
+      "Gift sale|Eight Nights of Gifts|A new deal every night of Hanukkah|Shop now|8 DEALS|Online",
+      "Recipes|Hanukkah Kitchen|Our favourite festive treats|Save this|4 DISHES||Latkes/Crispy potato pancakes;Sufganiyot/Jam doughnuts;Brisket/Slow roasted;Gelt/Chocolate coins"
+    ] },
+    { icon: 'rakhi', tags: 'raksha bandhan rakhi brother sister siblings bond august thread', lines: [
+      "Siblings|Happy Raksha Bandhan|A thread of love, a lifetime of care|Share the love|||",
+      "Rakhi store|Rakhi Collection|Handmade rakhis and gift hampers|Shop now|NEW|Ships worldwide",
+      "Gift ideas|Gifts for Your Sister|Thoughtful presents she will love|See ideas|TOP 4||Jewellery/Silver studs;Sweet/Chocolate box;Self care/Spa kit;Books/Her wishlist",
+      "Send rakhi|Send Rakhi Abroad|Delivered in 5 days with sweets|Order now|5 DAYS|Order by August 1",
+      "Dear brother|To My Brother|Thank you for always having my back|Send a card|||"
+    ] },
+    { icon: 'sparkle', tags: 'ganesh chaturthi ganpati vinayaka modak festival maharashtra', lines: [
+      "Ganpati Bappa Morya|Happy Ganesh Chaturthi|May Lord Ganesha remove every obstacle|Share the wishes|||",
+      "Aarti|Ganpati Aarti and Prasad|Join our society celebrations every evening|Be there|10 DAYS|Clubhouse, 7 PM",
+      "Eco friendly|Eco Ganesha Idols|Clay idols that dissolve safely in water|Order now|100% CLAY|Book early",
+      "Modak special|Fresh Modaks Every Day|Ukadiche, chocolate and kesar modaks|Order now|21 PIECES|Delivery across the city",
+      "Visarjan|Visarjan Procession|Dhol tasha and a green visarjan|Join us|DAY 10|Lake Road, 4 PM"
+    ] },
+    { icon: 'snow', tags: 'winter holidays season snow cozy december january winter sale', lines: [
+      "Hello winter|Winter Is Here|Stay warm and cozy this season|Share the warmth|||",
+      "Winter sale|Winter Clearance Sale|Coats, knits and boots, all marked down|Shop now|60% OFF|Ends Sunday",
+      "Season's greetings|Happy Holidays|Warm wishes for the season from our team|Send wishes|||",
+      "Winter fair|Winter Wonderland Fair|Ice skating, hot cocoa and craft stalls|Get tickets|DEC 6|Central Park",
+      "Cozy list|Winter Comfort List|Little things for cold days|Save this|5 IDEAS||Drink/Hot chocolate;Read/A good book;Bake/Cinnamon rolls;Wear/Warm socks"
+    ] },
+    { icon: 'sun', tags: 'summer holidays vacation beach sunshine june july summer sale', lines: [
+      "Hello summer|Summer Is Here|Sunshine, smiles and long days ahead|Share the sunshine|||",
+      "Summer sale|Big Summer Sale|Swimwear, sandals and sunglasses|Shop now|40% OFF|This week",
+      "Kids camp|Summer Fun Camp|Art, sports, science and swimming|Enroll now|JUNE|Ages 5 to 12",
+      "Party|Summer Pool Party|Music, snacks and cool drinks|RSVP|SAT 2PM|Blue Lagoon Pool",
+      "Checklist|Summer Bucket List|Things to do before the season ends|Save this|5 IDEAS||Beach/Day trip;Picnic/In the park;Camp/Under the stars;Ice cream/Try a new flavour"
+    ] },
+    { icon: 'star', tags: 'festival greetings holiday season wishes celebration festive occasion', lines: [
+      "Season's greetings|Warm Festive Wishes|May this season bring you peace and joy|Share the wishes|||",
+      "Festive sale|Festive Season Sale|Celebrate with up to 50% off|Shop now|50% OFF|Limited time",
+      "Holiday hours|Festive Opening Hours|Plan your visit this season|Save this|HOLIDAYS||Weekdays/9 AM to 8 PM;Saturday/10 AM to 6 PM;Sunday/11 AM to 4 PM;Holiday/Closed",
+      "Celebrate|Festival Gift Hampers|Sweets, dry fruits and treats in one box|Order now|FROM $29|Free delivery",
+      "Thank you|Thank You for Celebrating With Us|See you next season|Follow us|||"
+    ] }
+  ];
+  var X = 'festival festivals holiday holidays celebration greetings wishes festive season';
+  D.addTopics('fest', 'festival', X, FEST, [
+    ['ig-post', 'Instagram posts', 'social square instagram', ['iconHero', 'iconScatter', 'badge', 'ribbon']],
+    ['story', 'Stories', 'social vertical reel story', ['iconHero', 'iconBand', 'iconScatter', 'stripe']],
+    ['poster', 'Posters', 'print poster event portrait', ['iconHero', 'iconScatter', 'sunburst', 'corners']],
+    ['flyer', 'Flyers', 'print flyer letter handout', ['iconBand', 'iconHero', 'checklist', 'ribbon']],
+    ['fb-post', 'Facebook posts', 'social landscape facebook', ['iconBand', 'iconScatter', 'gradient']],
+    ['invite', 'Invitations', 'print invitation invite card party', ['iconHero', 'iconScatter', 'corners']],
+    ['ig-portrait', 'Portrait posts', 'social portrait 4:5 instagram', ['iconHero', 'iconScatter', 'echo']],
+    ['x-post', 'X posts', 'twitter social landscape', ['iconBand', 'gradient', 'iconScatter']]
+  ], 3);
+})();
+(function () {
+  var D = window.PIX_TPL_DATA; if (!D || !D.addTopics) return;
+  /* Everyday subjects people search for: school, work, small shops, events and hobbies. */
+  var DAY = [
+    { icon: 'grad', theme: 'education', tags: 'graduation graduate convocation class of commencement degree congrats', lines: [
+      "Class of 2027|Congratulations, Graduate!|So proud of everything you achieved|Share the news|||",
+      "You are invited|Graduation Party|Celebrate Maya's big day with us|RSVP|JUN 21|The Patel Home, 4 PM",
+      "Convocation|Convocation Ceremony|Gowns, caps and proud families|See the schedule|MAY 30|Main Auditorium, 10 AM",
+      "Next chapter|Graduation Checklist|Everything to sort before the big day|Save this|5 STEPS||Gown/Pick up cap and gown;Tickets/Invite family;Photos/Book a photographer;Party/Plan the celebration",
+      "Proud parents|We Did It!|Four years of hard work, one big smile|Share the joy|||"
+    ] },
+    { icon: 'book', theme: 'education', tags: 'back to school school education class student teacher study classroom term', lines: [
+      "New term|Back to School|Fresh books, new friends, big dreams|Shop supplies|AUG|New term starts soon",
+      "Admissions open|Enroll for the New Session|Nursery to Grade 10, limited seats|Apply now|2027|Green Valley School",
+      "Supplies sale|Back to School Sale|Bags, books and stationery|Shop now|30% OFF|Till Aug 31",
+      "Study tips|How to Study Smarter|Five habits of top students|Save this|5 TIPS||Plan/Make a weekly plan;Focus/One task at a time;Review/Revise every day;Rest/Sleep well",
+      "Parents meet|Parent Teacher Meeting|Talk with teachers about your child's progress|Book a slot|SAT 9AM|School Hall"
+    ] },
+    { icon: 'briefcase', theme: 'business', tags: 'hiring job vacancy career recruitment we are hiring work opportunity apply', lines: [
+      "We're hiring|Join Our Team|We're looking for a Product Designer|Apply now|FULL TIME|Remote friendly",
+      "Open roles|We Are Hiring!|Five open roles across design, sales and engineering|See all jobs|5 ROLES||Design/Product designer;Sales/Account executive;Engineering/Frontend developer;Ops/Office manager",
+      "Internship|Summer Internship Program|Paid internships for students and new grads|Apply by May 1|PAID|12 weeks",
+      "Job fair|Career Fair 2027|Meet 40 companies hiring right now|Register free|APR 18|City Convention Centre",
+      "Welcome aboard|Welcome to the Team|Say hello to our newest teammate, Alex|Say hello|||"
+    ] },
+    { icon: 'laptop', theme: 'tech', tags: 'webinar online event zoom workshop live session virtual conference talk', lines: [
+      "Free webinar|Grow Your Business Online|Practical tips from our marketing team|Save your seat|THU 6PM|Online, 45 minutes",
+      "Live session|Ask Me Anything|Bring your questions, we'll answer live|Join live|FRI 5PM|On our channel",
+      "Agenda|Webinar Agenda|What we'll cover in one hour|Register now|60 MIN||Intro/Welcome and goals;Talk/Main presentation;Demo/Live walkthrough;Q&A/Your questions",
+      "Conference|Future of Work Summit|Talks, panels and networking for founders|Get tickets|OCT 12|Harbour Expo Hall",
+      "Replay|Missed It? Watch the Replay|The full session is now online|Watch now|||"
+    ] },
+    { icon: 'mic', theme: 'music', tags: 'podcast episode new episode listen audio show interview host guest', lines: [
+      "New episode|Episode 42 Is Out|How small habits change everything|Listen now|EP 42|Out now",
+      "Guest|This Week's Guest|A chat with chef Lina Torres about her first restaurant|Listen now|EP 18|Wherever you listen",
+      "Launch|Our Podcast Is Live|Weekly stories about money and life|Subscribe|NEW|Every Monday",
+      "Quote|Quote of the Episode|Start before you feel ready|Hear more|||",
+      "Coming up|Next on the Show|Three episodes we can't wait to share|Follow us|SOON||Ep 43/Remote work;Ep 44/Side projects;Ep 45/Saving early"
+    ] },
+    { icon: 'coffee', theme: 'food', tags: 'cafe coffee shop coffeehouse latte espresso barista brunch breakfast', lines: [
+      "Now open|Fresh Coffee, Every Morning|Your new neighbourhood cafe is here|Visit us|7 AM|Corner Street Cafe",
+      "Happy hour|Two Coffees for One|Every weekday from 3 to 5 PM|Come in|2 FOR 1|Weekdays",
+      "New menu|Our Seasonal Drinks|Warm, sweet and freshly made|See the menu|NEW||Latte/Honey cinnamon;Mocha/Dark chocolate;Chai/Spiced oat;Cold brew/Vanilla cream",
+      "Loyalty|Your 10th Coffee Is Free|Collect stamps with every cup|Get your card|FREE|In store",
+      "Brunch|Weekend Brunch Menu|Pancakes, eggs and fresh juice|Book a table|SAT SUN|9 AM to 2 PM"
+    ] },
+    { icon: 'cake', theme: 'food', tags: 'bakery cake cakes pastry bread cupcake dessert baker sweets', lines: [
+      "Fresh daily|Baked Fresh Every Morning|Bread, croissants and cakes from our oven|Visit us|6 AM|Rise and Shine Bakery",
+      "Custom cakes|Order Your Dream Cake|Birthdays, weddings and every celebration|Order now|2 DAYS|Order two days ahead",
+      "Today's special|Cupcake Friday|Buy six, get two free|Pick up today|6 + 2|Fridays only",
+      "Menu|Our Bestsellers|Treats our customers love|See the menu|TOP 4||Red velvet/Slice $4;Croissant/Butter $3;Brownie/Fudge $3;Sourdough/Loaf $6",
+      "Class|Baking Class for Beginners|Learn to bake bread at home|Book a seat|SAT 11AM|Our kitchen"
+    ] },
+    { icon: 'scissors', theme: 'fashion', tags: 'salon hair barber beauty haircut spa nails makeup grooming parlour', lines: [
+      "New look|Fresh Cuts, Great Vibes|Walk ins welcome all week|Book now|7 DAYS|Studio Nine Salon",
+      "Offer|First Visit 20% Off|Haircut, colour and styling|Book a visit|20% OFF|New clients",
+      "Price list|Our Services|Simple prices, expert stylists|Book now|PRICES||Cut/From $25;Colour/From $60;Blow dry/$30;Beard trim/$15",
+      "Bridal|Bridal Hair and Makeup|Look your best on the big day|Book a trial|BRIDES|By appointment",
+      "Barber|Classic Barber Shop|Fades, shaves and beard care|Walk in today|$20|Main Street"
+    ] },
+    { icon: 'medical', theme: 'wellness', tags: 'clinic doctor health hospital medical checkup dental dentist care appointment', lines: [
+      "Health check|Free Health Checkup Camp|Blood pressure, sugar and eye tests|Register now|SUN 9AM|Community Centre",
+      "Now open|Your Family Clinic|Caring doctors close to home|Book an appointment|OPEN 7 DAYS|Lakeview Clinic",
+      "Dental care|Smile Brighter|Cleaning, whitening and checkups|Book a visit|15% OFF|Bright Smile Dental",
+      "Tips|Stay Healthy This Season|Simple habits that help|Save this|5 TIPS||Wash/Clean hands often;Water/Drink enough;Sleep/Rest well;Move/Walk daily",
+      "Vaccination|Flu Shot Drive|Quick, free and walk in|Get yours|FREE|Till Nov 30"
+    ] },
+    { icon: 'heartHand', theme: 'nonprofit', tags: 'charity donate donation fundraiser volunteer ngo nonprofit cause help give', lines: [
+      "Give today|Help Us Feed 1,000 Families|Every dollar becomes a meal|Donate now|$1 = 1 MEAL|Food for All",
+      "Volunteer|Volunteers Wanted|Join our weekend clean up drive|Sign up|SAT 8AM|City Beach",
+      "Fundraiser|Charity Fun Run|Run, walk or cheer for a good cause|Register|5K|Sunday morning",
+      "Impact|What Your Gift Did|Thanks to you, this year we|See our report|2027||Meals/12,000 served;Kids/300 in school;Trees/2,000 planted;Volunteers/450 joined",
+      "Thank you|Thank You, Donors|We couldn't do it without you|Read the story|||"
+    ] },
+    { icon: 'camera', theme: 'event', tags: 'photography photographer photoshoot portrait studio camera photo session', lines: [
+      "Book a shoot|Portrait Sessions Open|Families, couples and solo portraits|Book now|1 HOUR|Light Room Studio",
+      "Mini sessions|Autumn Mini Shoots|20 minutes, 10 edited photos|Grab a slot|$99|October weekends",
+      "Workshop|Learn Photography Basics|Light, framing and your camera settings|Join the class|4 WEEKS||Week 1/Light;Week 2/Composition;Week 3/Camera modes;Week 4/Editing",
+      "Contest|Photo Contest|Theme: everyday life in our city|Submit now|WIN $500|Entries close May 1",
+      "Packages|Wedding Photography|Every moment, beautifully kept|See packages|FROM $900|Book early"
+    ] },
+    { icon: 'car', theme: 'sale', tags: 'car sale car wash auto garage service vehicle dealer test drive', lines: [
+      "For sale|Car for Sale|One owner, low miles, full service history|Call now|$8,500|Well kept",
+      "Car wash|Shine Like New|Full wash and wax in 30 minutes|Drive in|$15|Sparkle Car Wash",
+      "Service|Car Service Special|Oil change, checks and a free wash|Book now|$49|This month",
+      "Test drive|Test Drive Weekend|Try the new models, coffee on us|Book a drive|SAT SUN|City Motors",
+      "Checklist|Road Trip Car Check|Before you hit the road|Save this|5 CHECKS||Tyres/Pressure and tread;Oil/Level;Lights/All working;Water/Coolant and wipers"
+    ] },
+    { icon: 'house', theme: 'realestate', tags: 'real estate house home property for sale rent apartment open house realtor flat', lines: [
+      "Just listed|Family Home for Sale|3 bed, 2 bath with a garden|Book a viewing|$420K|Maple Avenue",
+      "Open house|Open House Sunday|Walk through and meet the agent|Visit us|SUN 1PM|12 Oak Lane",
+      "For rent|Bright 2 Bedroom Flat|Close to schools and the station|Enquire now|$1,400/MO|Available now",
+      "Sold|Just Sold!|Another happy family moves in|List with us|SOLD|Pine Street",
+      "Buyer tips|First Home Checklist|Before you make an offer|Save this|5 STEPS||Budget/Know your limit;Loan/Get pre approved;Visit/See it twice;Check/Get an inspection"
+    ] },
+    { icon: 'paw', theme: 'pets', tags: 'pets dog cat puppy kitten pet care grooming adoption vet animal', lines: [
+      "Adopt|Adopt, Don't Shop|Meet our dogs and cats looking for homes|Meet them|SAT 10AM|Happy Paws Shelter",
+      "Grooming|Pet Grooming Day|Bath, trim and nails for dogs and cats|Book now|FROM $30|Furry Friends Spa",
+      "Lost pet|Have You Seen Max?|Brown dog, red collar, very friendly|Call us|MISSING|Last seen near the park",
+      "Care tips|Keep Your Pet Happy|Simple daily care|Save this|5 TIPS||Walk/Every day;Food/Right portions;Vet/Yearly check;Play/Toys and love",
+      "Pet party|Doggy Birthday Party|Treats, games and puppy friends|RSVP|SUN 3PM|Bark Park"
+    ] },
+    { icon: 'plane', theme: 'travel', tags: 'travel trip tour holiday vacation flight tourism getaway destination', lines: [
+      "Getaway|Weekend in the Mountains|Two nights, cozy cabins, all meals|Book now|$299|Per person",
+      "Tour package|Explore the Coast|Five days of beaches, food and boats|See the trip|5 DAYS||Day 1/Arrive and relax;Day 2/Island boat tour;Day 3/Old town walk;Day 4/Beach day",
+      "Flight deals|Fly for Less|Big savings on summer flights|Search fares|FROM $89|Book by Sunday",
+      "Travel tips|Pack Light Like a Pro|Fit a week in a carry on|Save this|5 TIPS||Roll/Roll your clothes;Layers/Mix and match;Shoes/Two pairs only;Kit/Travel size toiletries",
+      "Wanderlust|Collect Moments, Not Things|Where to next?|Plan a trip|||"
+    ] },
+    { icon: 'pizza', theme: 'food', tags: 'restaurant food menu pizza burger takeaway delivery dinner lunch eat', lines: [
+      "Now open|Fresh Pizza, Stone Baked|Hand stretched and topped your way|Order now|OPEN|Napoli Corner",
+      "Deal|Two Large Pizzas for $20|Every Tuesday, dine in or delivery|Order now|$20|Tuesdays",
+      "Menu|Tonight's Menu|Chef's picks for the weekend|Book a table|SPECIALS||Starter/Garlic bread;Main/Margherita;Side/Caesar salad;Dessert/Tiramisu",
+      "Free delivery|We Deliver to Your Door|Free delivery on orders over $25|Order online|FREE|Within 5 km",
+      "Grand opening|Grand Opening Night|Free tasting, live music and offers|Join us|FRI 7PM|Downtown"
+    ] },
+    { icon: 'music', theme: 'music', tags: 'concert gig live music band dj open mic karaoke show festival night', lines: [
+      "Live tonight|Live Music Night|Local bands and great food|Get tickets|FRI 8PM|The Blue Room",
+      "Open mic|Open Mic Night|Sing, play or read, everyone welcome|Sign up|WED 7PM|Corner Cafe",
+      "Lineup|Festival Lineup|Three stages, one weekend|Buy passes|JUL 12||Main/The Night Owls;Garden/Sunny Days;Tent/DJ Mira;Late/The Echoes",
+      "Karaoke|Karaoke Thursdays|Grab the mic, pick your song|Come along|THU 9PM|Lucky Bar",
+      "Lessons|Guitar Lessons for All|Beginners to advanced|Book a lesson|1 ON 1|Sound School"
+    ] },
+    { icon: 'calendar', theme: 'event', tags: 'workshop class meetup event seminar course training session learn', lines: [
+      "Workshop|Pottery Workshop|Make your own mug in two hours|Book a seat|SAT 2PM|Clay Studio",
+      "Meetup|Monthly Tech Meetup|Talks, pizza and new friends|RSVP|THU 6PM|Hub Coworking",
+      "Course|Public Speaking in 4 Weeks|Speak with confidence|Enroll now|4 WEEKS||Week 1/Structure;Week 2/Voice;Week 3/Stage presence;Week 4/Final talk",
+      "Save the date|Save the Date|Our annual community day is coming|Mark your calendar|SEP 9|Town Park",
+      "Seminar|Money Basics Seminar|Budgeting and saving made simple|Register free|FREE|Library Hall"
+    ] },
+    { icon: 'apple', theme: 'nature', tags: 'farmers market organic fresh produce fruit vegetables local market grocery', lines: [
+      "Every Saturday|Farmers Market|Fresh fruit, veg, honey and bread|Come along|SAT 8AM|Town Square",
+      "Organic|Farm Fresh Boxes|Seasonal produce delivered weekly|Subscribe|$25/WEEK|Free delivery",
+      "In season|What's Fresh This Week|Picked this morning|See the list|FRESH||Fruit/Apples and pears;Veg/Squash and kale;Dairy/Fresh cheese;Bakery/Rye bread",
+      "Grocery sale|Weekend Grocery Deals|Fresh savings on your basket|Shop now|20% OFF|Sat and Sun",
+      "Eat well|Eat the Rainbow|Colourful food, happy body|Save this|||"
+    ] },
+    { icon: 'bag', theme: 'sale', tags: 'shop sale store new arrivals shopping boutique small business discount', lines: [
+      "New arrivals|Fresh Picks Just Landed|New styles for the season|Shop now|NEW|In store and online",
+      "Flash sale|24 Hour Flash Sale|Everything must go|Shop now|50% OFF|Today only",
+      "Shop small|Support Small Business|Handmade by local makers|Visit us|LOCAL|Saturday market",
+      "Grand opening|Our Store Is Open!|Come say hello, free gift for the first 50|Visit us|OPEN|High Street",
+      "Bestsellers|Customer Favourites|What everyone is buying|Shop the list|TOP 4||Tote/Canvas bag;Mug/Hand painted;Candle/Soy wax;Card/Letterpress"
+    ] },
+    { icon: 'plant', theme: 'nature', tags: 'garden gardening plants plant shop nursery green eco environment earth day', lines: [
+      "Plant sale|Indoor Plant Sale|Monstera, pothos and more|Shop now|FROM $5|This weekend",
+      "Earth Day|Plant a Tree Day|Join us to plant 500 trees|Volunteer|APR 22|Riverside",
+      "Care guide|Keep Your Plants Alive|Simple care that works|Save this|5 TIPS||Light/Bright, indirect;Water/When soil is dry;Pot/Good drainage;Feed/Once a month",
+      "Workshop|Kitchen Garden Workshop|Grow herbs and greens at home|Book a seat|SUN 10AM|Green Thumb Nursery",
+      "Go green|Small Steps for the Planet|Reuse, reduce and recycle|Share this|||"
+    ] },
+    { icon: 'megaphone', theme: 'business', tags: 'announcement news update launch notice important coming soon promo marketing', lines: [
+      "Big news|We're Launching Something New|Be the first to know|Join the waitlist|SOON|Stay tuned",
+      "Announcement|We Moved!|Find us at our new address|Get directions|NEW HOME|14 Bridge Road",
+      "Notice|Holiday Closure|We'll be closed for the long weekend|See hours|CLOSED|Back on Tuesday",
+      "Launch|Now Available|Our new app is here|Download now|NEW|iOS and Android",
+      "Updates|What's New This Month|A quick round up|Read more|MONTH||Feature/Dark mode;Fix/Faster loading;Event/Webinar on 12th;Team/New hires"
+    ] },
+    { icon: 'bulb', theme: 'business', tags: 'tips ideas marketing business tips startup growth advice productivity how to', lines: [
+      "Pro tip|Five Ways to Get More Customers|Simple ideas that work|Save this|5 TIPS||Reviews/Ask happy customers;Social/Post every week;Offers/First order deal;Referral/Reward sharing",
+      "Did you know?|Small Changes, Big Results|One habit can change your week|Learn more|||",
+      "Free guide|Start Your Business Guide|From idea to first sale|Download free|FREE|PDF guide",
+      "Productivity|Plan Your Week in 10 Minutes|A Sunday habit that saves hours|Save this|10 MIN||Review/Last week;List/Top 3 goals;Block/Time on calendar;Prep/Monday tasks",
+      "Myth vs fact|Marketing Myths|What really works for small shops|Read more|||"
+    ] },
+    { icon: 'palette', theme: 'kids', tags: 'art class painting drawing kids art craft creative studio exhibition', lines: [
+      "Art class|Kids Art Club|Painting, clay and crafts every Saturday|Enroll now|AGES 5+|Little Artists Studio",
+      "Exhibition|Student Art Show|Come see our young artists' work|Visit|DEC 3|School Gallery",
+      "Workshop|Watercolour for Beginners|All materials included|Book a seat|SUN 11AM|Art Loft",
+      "Supplies|Art Supplies Sale|Paints, brushes and sketchbooks|Shop now|25% OFF|This week",
+      "Ideas|Rainy Day Craft Ideas|Fun projects for kids at home|Save this|5 IDEAS||Paper/Origami animals;Paint/Rock painting;Clay/Mini pots;Cards/Handmade cards"
+    ] },
+    { icon: 'chef', theme: 'food', tags: 'cooking class recipe chef kitchen catering home cook food blogger meal prep', lines: [
+      "Cooking class|Learn to Cook Thai|Three dishes in one evening|Book a seat|FRI 6PM|Chef's Table",
+      "Recipe|Easy 15 Minute Pasta|Weeknight dinner, done fast|See the recipe|15 MIN||Boil/Pasta;Cook/Garlic and tomato;Toss/Add basil;Serve/With cheese",
+      "Catering|Catering for Every Event|Parties, offices and weddings|Get a quote|FROM $12|Per guest",
+      "Meal prep|Healthy Meal Prep Boxes|Five lunches ready for your week|Order now|$45|Weekly",
+      "Home chef|Sunday Family Lunch|Home cooked, served with love|Reserve|SUN 1PM|Grandma's Kitchen"
+    ] },
+    { icon: 'cake', theme: 'birthday', tags: 'birthday party bday happy birthday celebration kids party anniversary', lines: [
+      "Party time|Happy Birthday!|Wishing you the best year yet|Send wishes|||",
+      "You are invited|Leo Is Turning 7|Games, cake and a magic show|RSVP|SAT 3PM|Fun Zone",
+      "Surprise|Surprise Party for Sam|Shh, keep it secret!|RSVP|FRI 8PM|The Loft",
+      "Milestone|Happy 50th Birthday|Celebrating half a century of you|Join us|50|Garden Hall, 7 PM",
+      "Anniversary|Happy Anniversary|Ten years and still counting|Share the love|10 YEARS|"
+    ] }
+  ];
+  var X = 'everyday small business local';
+  D.addTopics('day', 'event', X, DAY, [
+    ['ig-post', 'Instagram posts', 'social square instagram', ['iconHero', 'iconScatter', 'badge', 'ribbon']],
+    ['story', 'Stories', 'social vertical reel story', ['iconHero', 'iconBand', 'iconScatter', 'stripe']],
+    ['poster', 'Posters', 'print poster event portrait', ['iconHero', 'iconScatter', 'sunburst', 'corners']],
+    ['flyer', 'Flyers', 'print flyer letter handout', ['iconBand', 'iconHero', 'checklist', 'brutal']],
+    ['fb-post', 'Facebook posts', 'social landscape facebook', ['iconBand', 'iconScatter', 'gradient']],
+    ['li-post', 'LinkedIn posts', 'linkedin social professional', ['iconHero', 'iconBand', 'iconScatter']],
+    ['ig-portrait', 'Portrait posts', 'social portrait 4:5 instagram', ['iconHero', 'iconScatter', 'echo']],
+    ['x-post', 'X posts', 'twitter social landscape', ['iconBand', 'gradient', 'iconScatter']]
   ], 3);
 })();
 /* @@CATEGORIES@@ */
