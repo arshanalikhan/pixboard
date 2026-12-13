@@ -995,3 +995,8 @@ body.tl-playing .floatbar { display: none !important; }
 .template-card .tc-del { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 7px; background: #fff; box-shadow: var(--shadow-sm); display: grid; place-items: center; opacity: 0; cursor: pointer; }
 .template-card .tc-del .ic { width: 15px; height: 15px; color: var(--danger); }
 .template-card:hover .tc-del, .template-card .tc-del:focus-visible { opacity: 1; }
+
+/* ---------- Text shapes (curve and warp) ---------- */
+.effect-tile .fx-shape { display: grid; place-items: center; color: var(--text); }
+.effect-tile .fx-shape svg { display: block; }
+.effect-tile .fx-shape.fx-curve { background: var(--panel-2); }

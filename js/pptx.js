@@ -214,7 +214,7 @@
   /* ---------- From the canvas ---------- */
   function isPlainText(o) {
     return o && (o.type === 'textbox' || o.type === 'i-text' || o.type === 'text') && o.visible !== false &&
-      !o.pbCurve && !o.pbEffect && !o.pbNote && !o.pbList && !o.clipPath && typeof o.fill === 'string' && o.fill &&
+      !o.pbCurve && !(PB.warpOn && PB.warpOn(o)) && !o.pbEffect && !o.pbNote && !o.pbList && !o.clipPath && typeof o.fill === 'string' && o.fill &&
       !o.shadow && !(o.stroke && o.strokeWidth) && !Math.abs(o.skewX || 0) && !Math.abs(o.skewY || 0) && !o.flipX && !o.flipY &&
       String(o.text || '').trim();
   }

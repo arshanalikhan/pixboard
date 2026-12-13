@@ -16,7 +16,7 @@ Lottie animated stickers,elements,could,yes,no,
 Fonts and font combinations,text,must,yes,yes,83 fonts and 16 combinations
 Text effects and curved text,text,must,yes,yes,
 3D text,text,could,yes,no,
-Warp and bend text,text,could,yes,no,arc only today
+Warp and bend text,text,could,yes,yes,curve plus wave, flag, rise, bulge and pinch with a strength slider
 Spell check,text,should,yes,partial,uses the browser spell checker
 Photo filters adjustments crop flip masks,photos,must,yes,yes,
 Background remover,photos,must,yes,yes,runs in the browser
