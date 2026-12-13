@@ -108,7 +108,12 @@
   }
   function R(o) { return Object.assign({ type: 'rect', left: 0, top: 0, width: 100, height: 100, fill: '#000', rx: 0, ry: 0, strokeWidth: 0 }, o); }
   function C(o) { return Object.assign({ type: 'circle', left: 0, top: 0, radius: 50, fill: '#000', strokeWidth: 0 }, o); }
-  function POLY(points, o) { return Object.assign({ type: 'polygon', points: points, left: 0, top: 0, fill: '#000', strokeWidth: 0 }, o); }
+  // Fabric places a polygon by the top-left corner of its points' bounding box, so start it there.
+  function POLY(points, o) {
+    var mx = Infinity, my = Infinity;
+    points.forEach(function (q) { mx = Math.min(mx, q.x); my = Math.min(my, q.y); });
+    return Object.assign({ type: 'polygon', points: points, left: mx, top: my, fill: '#000', strokeWidth: 0 }, o);
+  }
   function PATH(d, o) { return Object.assign({ type: 'path', path: d, fill: '#000', strokeWidth: 0 }, o); }
   // A photo frame: the app crops the image to cover the box after loading (pbFit).
   function IMG(src, x, y, w, h, clip, extra) {

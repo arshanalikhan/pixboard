@@ -960,6 +960,24 @@
     layouts: ['stripe', 'tiles', 'echo', 'arch', 'ribbon', 'sunburst', 'dots', 'glass', 'badge', 'gradient', 'brutal', 'rise', 'collage', 'magazine', 'initial', 'checklist'],
     copy: D.social.slice(0, 24) });
 })();
+(function () {
+  var D = window.PIX_TPL_DATA; if (!D) return;
+  D.cats.push({ id: 'story', name: 'Stories', type: 'story', tags: 'social vertical reel story',
+    layouts: ['stripe', 'arch', 'ribbon', 'sunburst', 'dots', 'glass', 'badge', 'gradient', 'brutal', 'rise', 'collage', 'magazine', 'initial'],
+    copy: D.social.slice(24, 42) });
+  D.cats.push({ id: 'ig-portrait', name: 'Portrait posts', type: 'ig-portrait', tags: 'social portrait 4:5 instagram',
+    layouts: ['stripe', 'tiles', 'echo', 'arch', 'sunburst', 'glass', 'badge', 'gradient', 'rise', 'magazine', 'initial', 'dots'],
+    copy: D.social.slice(42, 56) });
+  D.cats.push({ id: 'fb-post', name: 'Facebook posts', type: 'fb-post', tags: 'social landscape facebook',
+    layouts: ['stripe', 'arch', 'glass', 'badge', 'gradient', 'rise', 'collage', 'magazine', 'checklist', 'echo'],
+    copy: D.social.slice(56, 70) });
+  D.cats.push({ id: 'x-post', name: 'X posts', type: 'x-post', tags: 'twitter social landscape',
+    layouts: ['stripe', 'arch', 'ribbon', 'glass', 'badge', 'gradient', 'rise', 'magazine', 'echo'],
+    copy: D.social.slice(62, 72) });
+  D.cats.push({ id: 'pin', name: 'Pinterest pins', type: 'pin', tags: 'social vertical pinterest',
+    layouts: ['stripe', 'arch', 'sunburst', 'glass', 'badge', 'gradient', 'collage', 'magazine', 'timeline', 'initial'],
+    copy: D.social.slice(16, 28) });
+})();
 /* @@CATEGORIES@@ */
 
 /* ---------- Generate ---------- */
