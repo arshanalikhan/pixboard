@@ -1105,7 +1105,7 @@
     'nature|Research|Protecting Wetlands|Field study results from two seasons|||lake|Environmental science'
   ];
   D.cats.push({ id: 'presentation', name: 'Presentations', type: 'presentation', tags: 'slides deck presentation landscape 16:9', fillNum: false,
-    layouts: ['slide', 'stripe', 'magazine', 'gradient', 'arch', 'glass', 'rise', 'timeline', 'checklist', 'corners', 'collage', 'initial', 'tiles'],
+    layouts: ['slide', 'stripe', 'gradient', 'glass', 'rise', 'timeline', 'checklist', 'corners', 'collage', 'initial', 'dots'],
     copy: D.deck });
 })();
 (function () {
@@ -1160,7 +1160,7 @@
     'holiday|Garden party|Midsummer Picnic|Lemonade, lawn games and sunshine|Bring a blanket|JUN 21|nature|The Meadow'
   ];
   D.cats.push({ id: 'invite', name: 'Invitations', type: 'invite', tags: 'print invitation invite card wedding party', fillNum: false,
-    layouts: ['arch', 'corners', 'initial', 'rings', 'glass', 'stripe', 'gradient', 'dots', 'seal', 'magazine', 'ribbon'],
+    layouts: ['corners', 'initial', 'rings', 'glass', 'stripe', 'gradient', 'dots', 'seal', 'magazine', 'ribbon'],
     copy: D.invite });
 })();
 (function () {
@@ -1364,6 +1364,200 @@
   D.cats.push({ id: 'desktop-wallpaper', name: 'Desktop wallpapers', type: 'desktop-wallpaper', tags: 'wallpaper desktop background', fillNum: false,
     layouts: ['wallpaper', 'gradient', 'rings', 'dots', 'sunburst'], copy: D.walls });
 })();
+(function () {
+  var D = window.PIX_TPL_DATA; if (!D) return;
+  // More posters and flyers.
+  var more = [
+    'music|Battle of the bands|Loud and Local|Six bands, one trophy, all ages|Get tickets|MAR 8|music|The Warehouse',
+    'event|Trivia night|Think You Know It All?|Teams of four, prizes for the top three|Sign up at the bar|WED 7PM|people|The Fox and Hound',
+    'food|Chili cook-off|Bring the Heat|Taste twenty recipes and vote for the best|Entry $5|$5|food|Fire Station 9',
+    'kids|Family fun day|Bounce, Paint and Play|Face painting, games and a petting zoo|Free entry|SUN 11AM|flowers|Maple Park',
+    'education|Book club|Read With Us|This month: a mystery set by the sea|All welcome|LAST THU|books|Corner Bookshop',
+    'nonprofit|Food drive|Fill the Shelves|Drop off canned goods all week|Donate today|1,000 CANS|people|City Hall Lobby',
+    'fitness|Bootcamp|Sweat in the Sun|Outdoor training for every level|First class free|6 AM|road|Beach Park',
+    'wellness|Health fair|Feel Good Saturday|Free checks, talks and healthy snacks|Walk in|FREE|plant|Community Center',
+    'tech|Workshop|Build Your First Website|Two hours, no experience needed|Bring a laptop|SAT 10AM|laptop|Public Library Lab',
+    'sale|Clearance|Everything Half Price|Final days before we move|Shop now|50%|fashion|Main Street Boutique',
+    'event|Car show|Classics on Main|Vintage cars, music and food trucks|Free to look|JUN 1|road|Main Street',
+    'music|Choir concert|Voices of Spring|An afternoon of songs old and new|Tickets $10|$10|music|St. Mary Hall',
+    'holiday|Halloween|Spooky Street Party|Costume contest, treats and a haunted maze|Come dressed up|OCT 31|forest|Elm Street',
+    'holiday|Fireworks|Light Up the Sky|Family picnic and fireworks at dusk|Free event|JUL 4|sky|River Park',
+    'nature|Bird walk|Early Birds Club|Guided walk for beginners, binoculars provided|Meet at the gate|7 AM|forest|Wetland Reserve',
+    'education|Spelling bee|Spell It Out|Grades 3 to 8, prizes for every winner|Register by Friday|APR 12|books|Lincoln School Gym',
+    'pets|Dog show|Best in Park|Fun categories for every pup|Enter your dog|SAT 1PM|nature|Willow Park',
+    'food|Bake sale|Sweet Treats for a Cause|Cakes, cookies and pies, all homemade|Every bite helps|SAT 9AM|food|School Entrance',
+    'business|Job fair|Find Your Next Job|Thirty local employers hiring now|Bring your resume|30 EMPLOYERS|people|Convention Hall',
+    'event|Poetry night|Open Words|Read your own or just listen|Free entry|FRI 7PM|books|The Ink Cafe',
+    'sale|Plant swap|Swap a Plant, Take a Plant|Bring cuttings, leave with something new|Free|SUN 10AM|plant|Greenhouse Garden',
+    'fitness|Charity walk|Walk for Hope|Five kilometers to raise money for research|Join a team|5K|road|Lakeshore Path',
+    'kids|Lego club|Build It Big|Weekly build challenges for ages 6 to 12|Free|TUE 4PM|books|Library Kids Room',
+    'music|DJ night|Midnight Groove|House and disco until late|Tickets $15|SAT 10PM|music|Club Neon',
+    'wellness|Meditation|Sit, Breathe, Rest|Free guided sessions every Monday|Drop in|MON 6PM|lake|The Quiet Room',
+    'education|Language exchange|Speak and Learn|Practice a new language over coffee|All levels|THU 6PM|coffee|Global Cafe',
+    'nonprofit|Town meeting|Have Your Say|Plans for the new park, open to all residents|Join us|MAY 20|architecture|Town Hall',
+    'event|Craft fair|Handmade Market|Fifty local makers under one roof|Free entry|DEC 2|flowers|Old Mill',
+    'travel|Travel talk|Around the World on a Budget|Tips from a year on the road|Free talk|7 PM|beach|Library Auditorium',
+    'food|Wine tasting|Taste of the Valley|Six local wineries, one evening|Tickets $25|$25|food|Vineyard Barn'
+  ];
+  D.poster2 = more;
+  D.cats.push({ id: 'poster-more', name: 'Posters', type: 'poster', tags: 'print poster event portrait',
+    layouts: ['stripe', 'arch', 'ribbon', 'sunburst', 'dots', 'glass', 'badge', 'gradient', 'brutal', 'rise', 'magazine', 'echo', 'tiles', 'rings', 'corners'],
+    copy: more, catId: 'poster' });
+  D.cats.push({ id: 'flyer-more', name: 'Flyers', type: 'flyer', tags: 'print flyer letter handout',
+    layouts: ['stripe', 'arch', 'glass', 'badge', 'gradient', 'rise', 'magazine', 'tiles', 'sunburst', 'collage', 'tags', 'dots', 'corners'],
+    copy: more.slice(15).concat(more.slice(0, 15)), catId: 'flyer' });
+
+  // More professional posts.
+  var pro = [
+    'business|Promotion|New Chapter|Excited to start as head of product|Say hello|NEW ROLE|workspace',
+    'business|Event recap|Thank You, Summit Crowd|Slides and recordings are now online|Watch now|500|people',
+    'tech|Open source|We Just Open Sourced It|Our design system is free for everyone|Star the repo|FREE|laptop',
+    'business|Partnership|Better Together|Proud to partner with a great team|Read more|NEW|city',
+    'education|Scholarship|Applications Are Open|Twenty awards for first year students|Apply now|20|books',
+    'business|Award|Best Place to Work|Voted by our team for the second year|See why|2027|people',
+    'tech|Funding|We Raised Our Seed Round|Thank you to everyone who believed early|Read the news|$4M|workspace',
+    'business|Tip|Say No More Often|Protect your time for the work that matters|Read the post|NO|desk||Know your goals/Write them down;Check the ask/Does it fit?;Offer another time/Not now is fine',
+    'business|Interview|Five Questions With Our CEO|On growth, culture and what comes next|Watch|5|people',
+    'tech|Status|All Systems Running|Monthly uptime report for our customers|See details|99.9%|laptop',
+    'business|Free guide|The Hiring Playbook|How small teams find great people|Download|FREE|desk||Write a clear role/Outcomes, not lists;Ask for work samples/Real tasks;Move fast/Reply within days',
+    'education|Alumni|Where Are They Now?|Stories from our class of 2017|Read stories|10 YEARS|books',
+    'nonprofit|Volunteer spotlight|Meet Priya|Three years of Saturday mornings at the shelter|Read her story|3 YEARS|people',
+    'business|Survey|Tell Us What You Think|Five minutes to help us improve|Take the survey|5 MIN|laptop',
+    'business|Announcement|We Are Moving|New office, same great team|See the space|NEW|architecture',
+    'tech|Beta|Try It Before Anyone Else|Join the beta for our mobile app|Sign up|BETA|laptop',
+    'business|Culture|Four Day Work Week|What we learned after one year|Read the report|4 DAYS|workspace',
+    'business|Webinar|Pitch Like a Pro|Practice tips from experienced investors|Register|FREE|people',
+    'education|Workshop|Public Speaking Basics|Feel calm and clear in front of a room|Book a seat|3 HRS|people',
+    'business|Year in review|What a Year|Our biggest wins and lessons from 2027|Read the recap|2027|city',
+    'wellness|Workplace|Mental Health Day|Every employee gets a day to rest|Learn more|1 DAY|lake',
+    'business|Thank you|To Our First 100 Clients|We could not have done it without you|Celebrate|100|people',
+    'tech|Guide|Keep Your Data Safe|Simple habits for small teams|Read the guide|5 TIPS|laptop||Use a password manager/One strong vault;Turn on 2FA/Everywhere;Back up weekly/Two copies;Update software/Do not wait',
+    'business|Opening|Now Hiring Interns|Summer roles in design and marketing|Apply now|SUMMER|workspace',
+    'business|Milestone|One Million Downloads|Thank you for every review and share|Download|1M|laptop',
+    'education|Course launch|Excel in One Weekend|Formulas, charts and pivot tables|Enroll|2 DAYS|desk',
+    'business|Advice|How to Ask for a Raise|Prepare, practice and pick the moment|Read tips|5 STEPS|desk||List your wins/With numbers;Check the market/Know the range;Pick the time/After a win;Ask clearly/Name a number;Follow up/In writing',
+    'nonprofit|Report|Our Climate Pledge|Net zero operations by 2030|See the plan|2030|nature',
+    'business|Behind the scenes|How We Plan Our Week|A peek at our Monday ritual|See the board|MON|desk',
+    'tech|Launch|API Version Two|Faster, simpler and fully documented|Read the docs|v2|laptop'
+  ];
+  D.cats.push({ id: 'li-post-more', name: 'LinkedIn posts', type: 'li-post', tags: 'social professional business linkedin square',
+    layouts: ['stripe', 'tiles', 'arch', 'glass', 'badge', 'gradient', 'rise', 'magazine', 'checklist', 'corners', 'initial', 'tags', 'dots'],
+    copy: pro, catId: 'li-post' });
+
+  // More video thumbnails.
+  var yt = [
+    'food|Taste test|Cheap vs Fancy Chocolate|Can you tell the difference?|Watch|$1 VS $20|food',
+    'travel|Road trip|Coast to Coast in 10 Days|Every stop, every cost|Watch|10 DAYS|road',
+    'tech|Unboxing|What Is Inside the Box?|First look at the new tablet|Watch|NEW|camera',
+    'fitness|Challenge|100 Pushups a Day|What happened after a month|Watch|100|people',
+    'education|History|The Lost City|A story buried for a thousand years|Watch|1000 YRS|architecture',
+    'kids|Science|Make a Volcano|Easy kitchen experiment|Watch|BOOM|fruit',
+    'business|Side hustle|I Tried Selling Online|My first month of real numbers|Watch|$500|laptop',
+    'music|Reaction|First Time Hearing This|Is it as good as they say?|Watch|WOW|music',
+    'wellness|Declutter|Clean With Me|One room, one hour|Watch|1 HOUR|plant',
+    'food|Street food|Best Noodles in the City|Five stalls, one winner|Watch|TOP 5|food',
+    'travel|Hotel review|Worst Rated Hotel|Is it really that bad?|Watch|1 STAR|city',
+    'tech|Tips|Ten Phone Tricks|You will use every day|Watch|10 TIPS|camera',
+    'nature|Survival|Build a Shelter|With only what the forest gives|Watch|NO TOOLS|forest',
+    'fashion|Makeover|Ten Dollar Outfit|Styled three ways|Watch|$10|fashion',
+    'pets|Funny pets|Cats vs Cucumbers|The internet was right|Watch|LOL|nature',
+    'education|Study with me|Three Hour Focus|Lo-fi music and timers|Study now|3 HRS|desk',
+    'fitness|Diet|What I Eat in a Day|Simple meals for busy people|Watch|DAY 1|fruit',
+    'business|Interview|Ask a Millionaire|Ten questions, honest answers|Watch|10 Q|city',
+    'music|Tutorial|Beat in Five Minutes|Beginner friendly production|Watch|5 MIN|music',
+    'tech|Build|I Built a Robot|From scrap parts to rolling|Watch|DIY|desk',
+    'travel|Food tour|Eating Only Street Food|For a whole week|Watch|7 DAYS|food',
+    'kids|Story time|The Sleepy Dragon|A bedtime story read aloud|Listen|STORY|sky',
+    'wellness|Yoga|Morning Stretch|Ten minutes to wake up|Start now|10 MIN|nature',
+    'nature|Timelapse|A Year in One Minute|The same tree, every season|Watch|365|forest',
+    'education|Language|Learn 50 Words Fast|Spanish for travelers|Watch|50|books',
+    'food|Baking|Perfect Bread at Home|No mixer needed|Watch|EASY|food',
+    'tech|Gaming|Can We Beat It?|The hardest level ever made|Watch|LVL 99|camera',
+    'business|Money tips|Budget Like a Pro|The simple rule I use|Watch|50/30/20|desk',
+    'fashion|Get ready|Night Out Look|Hair, makeup and outfit|Watch|GRWM|woman',
+    'pets|Rescue|From Shelter to Home|A puppy story|Watch|HOME|nature'
+  ];
+  D.cats.push({ id: 'yt-thumb-more', name: 'Video thumbnails', type: 'yt-thumb', tags: 'youtube video thumbnail landscape',
+    layouts: ['thumb', 'stripe', 'brutal', 'badge', 'gradient', 'rise', 'collage', 'glass', 'magazine', 'echo'],
+    copy: yt, catId: 'yt-thumb' });
+})();
+(function () {
+  var D = window.PIX_TPL_DATA; if (!D) return;
+  var deck = [
+    'business|Monthly update|April at a Glance|Numbers, wins and next steps|||desk|Team meeting',
+    'tech|Architecture review|Moving to the Cloud|Plan, risks and timeline|||laptop|Engineering',
+    'education|Lesson 1|The Water Cycle|Evaporation, clouds and rain|||sky|Grade 5 science||Evaporate/Sun warms water;Condense/Clouds form;Fall/Rain and snow;Collect/Rivers and seas',
+    'business|Marketing plan|Launch Plan for Spring|Goals, channels and budget|||people|Marketing team',
+    'nonprofit|Grant proposal|Books for Every Child|A reading program for rural schools|||books|Funding request',
+    'business|Customer research|What Our Users Told Us|Twenty interviews, five big themes|||people|Research team',
+    'education|Thesis defense|Urban Heat Islands|Causes and cooling solutions|||city|Department of Geography',
+    'tech|Demo day|Meet Our New App|A quick walk through the features|||laptop|Product demo',
+    'business|Budget review|Spending Plan 2028|Where the money goes and why|||desk|Finance',
+    'wellness|Team training|Healthy Habits at Work|Small changes, big energy|||plant|People team||Move hourly/Short walks;Drink water/Keep a bottle;Eat lunch away/From the desk',
+    'event|Event plan|Company Retreat 2028|Venue, agenda and travel|||mountain|Planning committee',
+    'education|Class project|Life in the Ocean|Our group research on coral reefs|||sea|Team 3',
+    'business|Pitch|A Better Way to Rent|Simple, fair rentals for students|||architecture|Pre-seed',
+    'tech|Postmortem|What Went Wrong on Tuesday|Timeline, cause and fixes|||laptop|Incident review||Detect/Alerts fired late;Respond/Team on call;Fix/Rolled back;Prevent/New checks',
+    'food|Menu proposal|Our New Summer Menu|Fresh dishes and pricing|||food|Kitchen team',
+    'realestate|Market report|Housing Trends 2028|Prices, demand and outlook|||architecture|Quarterly brief',
+    'business|Training|Customer Service Basics|Listen, solve and follow up|||people|New hire training',
+    'education|Book talk|Why We Read|A short talk on stories and empathy|||books|Library series',
+    'nature|Field trip|Exploring the Forest|What we saw and learned|||forest|Class 4A',
+    'business|Board update|Six Month Progress|Goals met and goals ahead|||city|Board of directors',
+    'tech|Roadmap|AI in Our Product|Where it helps and where it does not|||laptop|Strategy session',
+    'education|Orientation|Welcome to University|Everything for your first week|||books|Student services',
+    'business|Workshop|Writing Clear Reports|Structure, style and examples|||desk|Writing lab',
+    'kids|Show and tell|My Favorite Animal|All about the red panda|||nature|By Emma, age 8'
+  ];
+  D.cats.push({ id: 'presentation-more', name: 'Presentations', type: 'presentation', tags: 'slides deck presentation landscape 16:9', fillNum: false,
+    layouts: ['slide', 'stripe', 'gradient', 'glass', 'rise', 'timeline', 'checklist', 'corners', 'collage', 'initial', 'dots'],
+    copy: deck, catId: 'presentation' });
+
+  var inv = [
+    'wedding|Join us for the wedding of|Elena and Marco|Dinner and dancing to follow|RSVP by August 1|09.14|flowers|Villa Serena, 5 PM',
+    'birthday|You are invited|Jake Turns Ten|Laser tag, pizza and cake|RSVP to Dad|10|people|Saturday, 3 PM',
+    'kids|Gender reveal|Boy or Girl?|Come find out with us|Wear pink or blue|REVEAL|flowers|Sunday, 2 PM',
+    'event|Book launch|Small Lights, the Party|Readings, wine and signed copies|Free entry|7 PM|books|Corner Bookshop',
+    'holiday|New Year party|Ring in the New Year|Bubbles, music and a midnight toast|Dress sparkly|DEC 31|sky|Rooftop, 9 PM',
+    'wedding|Rehearsal dinner|An Evening Before|Join us the night before the big day|Kindly reply|FRI 7PM|food|Harbor Grill',
+    'birthday|Tea party|Afternoon Tea for Grace|Celebrating 80 wonderful years|RSVP to June|80|flowers|The Rose Room, 3 PM',
+    'event|Open studio|Come See Our Work|Art, snacks and good company|All welcome|SAT 4PM|architecture|Studio 12',
+    'kids|Christening|Welcome Baby Theo|Join us for his christening|Lunch to follow|SUN 11AM|flowers|St. Anne Church',
+    'event|Game night|Board Games and Pizza|Bring your favorite game|Just show up|FRI 7PM|people|Our place',
+    'holiday|Cookie swap|Bake, Swap, Repeat|Bring a dozen, take a dozen home|RSVP by Dec 10|DEC 14|food|Maria\'s kitchen',
+    'wedding|Elopement party|We Got Married!|Celebrate with us, a little late|No gifts please|OCT 5|lake|Lakeside Lodge',
+    'birthday|Disco party|Groovy at Thirty|Wear your best seventies look|RSVP|30|music|The Velvet Room, 8 PM',
+    'event|Farewell party|So Long, Sam|Send off before the big move|Bring a card|THU 6PM|city|Park Tavern',
+    'kids|Camp out|Backyard Camp Night|Tents, stories and marshmallows|Bring a flashlight|SAT 6PM|forest|The Lee backyard',
+    'holiday|Spring brunch|Easter Brunch and Egg Hunt|Food, games and a basket for every child|RSVP|APR 5|flowers|Garden at noon',
+    'wedding|Bridal shower|Showering the Bride|Brunch in honor of Priya|RSVP to Anna|MAY 3|flowers|The Garden Cafe, 11 AM',
+    'birthday|Pool party|Splash into Summer|Swimming, games and ice cream|Bring a towel|JUL 12|beach|Community Pool, 2 PM',
+    'event|Retirement party|Cheers to Linda|Thirty years of great work|RSVP to HR|FRI 5PM|people|Main office lounge',
+    'kids|Slumber party|Pajamas and Movies|Popcorn, pillows and a late night|Bring a sleeping bag|SAT 7PM|people|The Park house',
+    'event|Housewarming|Our New Home|Come see the place and stay for dinner|Bring a plant|SUN 4PM|architecture|12 Elm Street',
+    'holiday|Harvest dinner|Gather at Our Table|A fall feast with friends|Bring a side dish|NOV 22|food|The Barn, 6 PM'
+  ];
+  D.cats.push({ id: 'invite-more', name: 'Invitations', type: 'invite', tags: 'print invitation invite card wedding party', fillNum: false,
+    layouts: ['corners', 'initial', 'rings', 'glass', 'stripe', 'gradient', 'dots', 'seal', 'magazine', 'ribbon'],
+    copy: inv, catId: 'invite' });
+
+  var pc = [
+    'travel|Greetings from|The Island|Sun, sand and slow mornings|||beach', 'nature|Hello from|The Forest Cabin|No signal, all peace|||forest',
+    'travel|Postcard|Old Town Streets|Coffee on every corner|||city', 'holiday|Happy holidays|Snowy Wishes|Warmth to you and yours|||forest',
+    'event|Save the date|Reunion 2028|Class of 2018 gets together|||people', 'business|Thank you|For Shopping Local|Your support means the world|||coffee',
+    'travel|Greetings from|The Vineyards|Tasting our way through the valley|||nature', 'kids|Hello|From Grandma\'s House|We baked cookies today|||flowers',
+    'travel|Postcard|Northern Lights|The sky danced all night|||sky', 'nature|Greetings from|The Mountains|Above the clouds today|||mountain',
+    'wedding|Just married|Thank You for the Love|We will treasure your gift|||flowers', 'realestate|Moving announcement|We Have a New Address|Our door is always open|||architecture',
+    'travel|Greetings from|The Desert Road|Red rocks and open skies|||road', 'nature|Hello from|The Lake House|Swimming before breakfast|||lake',
+    'travel|Postcard|Market Day|Fresh fruit and loud music|||fruit', 'food|Greetings from|The Bakery Tour|Six towns, twelve pastries|||food',
+    'holiday|Season\'s greetings|Peace and Cocoa|Wishing you a slow, cozy winter|||coffee', 'event|Thank you|For Coming to Our Party|It was better because you were there|||people',
+    'travel|Hello from|The Coast Path|Every bend a new view|||sea', 'kids|Hi from|Summer Camp|Canoes, crafts and new friends|||forest',
+    'travel|Postcard|Rooftops at Dusk|The city glows at night|||city', 'nature|Greetings from|The Tulip Fields|Rows of color for miles|||flowers',
+    'business|Welcome|To the Neighborhood|Stop by for a free coffee|||coffee', 'event|You are invited|Our Garden Open Day|Plants, tea and tours|||plant'
+  ];
+  D.cats.push({ id: 'postcard-more', name: 'Postcards', type: 'postcard', tags: 'print postcard landscape mail', fillNum: false,
+    layouts: ['stripe', 'arch', 'rise', 'collage', 'magazine', 'slide', 'minimal', 'initial'], copy: pc, catId: 'postcard' });
+})();
 /* @@CATEGORIES@@ */
 
 /* ---------- Generate ---------- */
@@ -1418,17 +1612,19 @@
         seen[id] = true;
         var name = (c.title || c.sub || cat.name).replace(/\n/g, ' ');
         list.push({
-          id: id, name: name, category: cat.id, theme: c.theme, w: t.w, h: t.h, typeName: t.name, typeId: t.id, lib: true,
+          id: id, name: name, category: cat.catId || cat.id, theme: c.theme, w: t.w, h: t.h, typeName: t.name, typeId: t.id, lib: true,
           tags: [cat.name, cat.tags || '', th.name, t.name, t.group, lname, c.kicker || '', c.sub || '', c.cta || ''].join(' ').toLowerCase(),
           fonts: [font.h, font.b],
           build: (function (fn, pal, font, c) { return function (W, H) { return fn(W, H, pal, font, c); }; })(L[lname], pal, font, c)
         });
-        byCat[cat.id] = (byCat[cat.id] || 0) + 1;
+        byCat[cat.catId || cat.id] = (byCat[cat.catId || cat.id] || 0) + 1;
       }
     }
   });
 
-  var cats = D.cats.map(function (c) { return { id: c.id, name: c.name }; });
+  // Extra blocks can add to an existing category (catId), so list each category once.
+  var cats = [], catSeen = {};
+  D.cats.forEach(function (c) { var id = c.catId || c.id; if (!catSeen[id]) { catSeen[id] = true; cats.push({ id: id, name: c.name }); } });
   var themes = Object.keys(THEMES).map(function (k) { return { id: k, name: THEMES[k].name }; });
   window.PIX_TEMPLATE_LIBRARY = { list: list, cats: cats, themes: themes, counts: byCat };
 })();
