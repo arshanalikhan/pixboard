@@ -32,6 +32,27 @@
     });
   };
 
+  /* ---------- Prompt dialog (asks for one line of text) ---------- */
+  PB.prompt = function (message, value, okLabel) {
+    return new Promise(function (resolve) {
+      var d = document.createElement('dialog');
+      d.className = 'dialog confirm';
+      d.innerHTML = '<form method="dialog"><p class="confirm-msg"></p><input class="prompt-input" type="text" maxlength="80">' +
+        '<div class="dialog-actions"><button type="button" class="btn" data-v="0">Cancel</button><button type="submit" class="btn primary" data-v="1"></button></div></form>';
+      d.querySelector('.confirm-msg').textContent = message;
+      var input = d.querySelector('input'); input.value = value || '';
+      d.querySelector('[data-v="1"]').textContent = okLabel || 'OK';
+      document.body.appendChild(d);
+      var answered = false;
+      function done(v) { if (answered) return; answered = true; resolve(v); if (d.open) d.close(); setTimeout(function () { d.remove(); }, 50); }
+      d.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); var v = input.value.trim(); done(v || null); });
+      d.querySelector('[data-v="0"]').addEventListener('click', function () { done(null); });
+      d.addEventListener('click', function (e) { if (e.target === d) done(null); });
+      d.addEventListener('close', function () { done(null); });
+      d.showModal(); input.focus(); input.select();
+    });
+  };
+
   /* ---------- Top bar ---------- */
   $('#btnUndo').addEventListener('click', function () { PB.undo(); });
   $('#btnRedo').addEventListener('click', function () { PB.redo(); });
@@ -76,6 +97,7 @@
     var c = b.getAttribute('data-cmd');
     if (c === 'new') { if (PB.openCreate) PB.openCreate(); }
     else if (c === 'copy') PB.makeCopy();
+    else if (c === 'saveTemplate') PB.saveAsTemplate();
     else if (c === 'upload') { PB.openPanel('uploads'); $('#uploadInput').click(); }
     else if (c === 'rulers') PB.toggleRulers();
     else if (c === 'guides') openGuides();

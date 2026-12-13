@@ -32,8 +32,11 @@
         <h2 id="recentTitle">Recent designs</h2>
         <div class="seg" id="recentFilter"><button class="on" data-f="all">All</button><button data-f="starred">Starred</button><button data-f="trash">Trash</button></div>
         <div class="spacer"></div>
+        <button class="btn ghost small" id="folderRename" hidden><span data-icon="pencil"></span>Rename folder</button>
+        <button class="btn ghost small" id="folderDelete" hidden><span data-icon="folder-x"></span>Delete folder</button>
         <button class="btn ghost small" id="emptyTrash" hidden><span data-icon="trash-2"></span>Empty trash</button>
       </div>
+      <div class="chip-row folder-row" id="folderRow" aria-label="Folders"></div>
       <p class="muted small" id="trashNote" hidden>Designs in the trash are deleted for good after 30 days. Restore one to keep editing it.</p>
       <div class="design-grid" id="designGrid"></div>
     </section>
@@ -56,6 +59,7 @@
         <div class="menu-head"><strong id="fileMenuName">Untitled design</strong><span class="muted" id="fileMenuSize"></span></div>
         <button data-cmd="new"><span data-icon="plus"></span>Create new design</button>
         <button data-cmd="copy"><span data-icon="copy-plus"></span>Make a copy</button>
+        <button data-cmd="saveTemplate"><span data-icon="bookmark-plus"></span>Save as template</button>
         <button data-cmd="upload"><span data-icon="upload"></span>Upload files</button>
         <hr>
         <button data-cmd="rulers"><span data-icon="ruler"></span>Show rulers and guides<kbd>Shift+R</kbd></button>
@@ -410,6 +414,7 @@
       <option value="pdf">PDF Standard</option>
       <option value="pdfprint">PDF Print (with bleed and crop marks)</option>
       <option value="svg">SVG (vector)</option>
+      <option value="pptx">PowerPoint (.pptx)</option>
       <option value="video">Video (animated)</option>
       <option value="gif">GIF (animated)</option>
       <option value="json">Pixboard project file</option>
@@ -423,7 +428,9 @@
     <label class="field">Quality <span class="val" id="exportQualityVal">90</span><input type="range" id="exportQuality" min="30" max="100" step="5" value="90"></label>
   </div>
   <label class="check ex-opt" data-ex="png"><input type="checkbox" id="exportTransparent"> Transparent background</label>
-  <label class="field ex-opt" data-ex="png jpeg pdf pdfprint svg video gif">Pages
+  <label class="check ex-opt" data-ex="pptx"><input type="checkbox" id="exportPptxText" checked> Keep text editable in PowerPoint</label>
+  <p class="muted small ex-opt" data-ex="pptx">Plain text boxes stay editable. Photos, shapes and styled or curved text come in as one picture per slide. Speaker notes come along.</p>
+  <label class="field ex-opt" data-ex="png jpeg pdf pdfprint svg pptx video gif">Pages
     <select id="exportPages" class="select"><option value="current">Current page</option><option value="all">All pages</option><option value="custom">Custom range</option></select>
   </label>
   <input class="ex-range" id="exportRange" placeholder="For example 1-3, 5" hidden>
@@ -438,7 +445,7 @@
     <label class="field">Seconds per page <span class="val" id="exportDurVal">5s</span><input type="range" id="exportDur" min="1" max="15" step="0.5" value="5"></label>
     <p class="muted small">For pages without their own length. Animations, transitions and videos are included, and videos also get your audio. Video downloads as MP4 when your browser supports it, otherwise WebM.</p>
   </div>
-  <div class="ex-opt wm" data-ex="png jpeg pdf pdfprint svg video gif">
+  <div class="ex-opt wm" data-ex="png jpeg pdf pdfprint svg pptx video gif">
     <label class="check"><input type="checkbox" id="wmOn"> Add a watermark</label>
     <div id="wmOpts" hidden>
       <label class="field">Text<input class="input" id="wmText" maxlength="60" placeholder="For example your name or brand"></label>
@@ -526,6 +533,7 @@
 <script src="js/timeline.js"></script>
 <script src="js/animate-panel.js"></script>
 <script src="js/export.js"></script>
+<script src="js/pptx.js"></script>
 <script src="js/features.js"></script>
 <script src="js/home.js"></script>
 </body>

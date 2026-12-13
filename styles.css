@@ -976,3 +976,22 @@ body.presenting .toast { bottom: 90px; }
 .tl-head::before { content: ""; position: absolute; top: 0; left: -5px; width: 12px; height: 12px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #e0355d; }
 .play-overlay { position: absolute; left: 0; top: 0; z-index: 6; cursor: pointer; }
 body.tl-playing .floatbar { display: none !important; }
+
+/* ---------- Folders on home ---------- */
+.folder-row { margin-top: -4px; margin-bottom: 14px; }
+.folder-row[hidden] { display: none; }
+.folder-chip { display: inline-flex; align-items: center; gap: 6px; }
+.folder-chip .ic { width: 15px; height: 15px; }
+.folder-chip .fc-count { font-weight: 500; opacity: .65; }
+.folder-chip.add { border-style: dashed; color: var(--muted); }
+.folder-chip.drop { box-shadow: 0 0 0 2px var(--accent); background: var(--panel-2); }
+.menu-list .menu-label { font-size: 11.5px; font-weight: 700; color: var(--muted); padding: 6px 10px 4px; text-transform: uppercase; letter-spacing: .04em; }
+.prompt-input { width: 100%; margin: 4px 0 14px; padding: 9px 11px; border: 1px solid var(--line-2); border-radius: 8px; font: inherit; }
+.prompt-input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+
+/* ---------- Your templates ---------- */
+.template-card { position: relative; }
+.template-card .tc-mine { position: absolute; top: 6px; left: 6px; background: var(--text); color: #fff; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; pointer-events: none; }
+.template-card .tc-del { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 7px; background: #fff; box-shadow: var(--shadow-sm); display: grid; place-items: center; opacity: 0; cursor: pointer; }
+.template-card .tc-del .ic { width: 15px; height: 15px; color: var(--danger); }
+.template-card:hover .tc-del, .template-card .tc-del:focus-visible { opacity: 1; }
