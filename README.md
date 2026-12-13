@@ -22,9 +22,14 @@ Live: https://arshanalikhan.github.io/pixboard/
 - Photo effects: duotone, auto focus, blur, pixelate, grain, screen, glitch and poster, which can be combined
 - Photo shadows: glow, drop, outline, curved, page lift, angled and backdrop, each with its own controls
 - Background remover that runs in your browser, with erase and restore brushes to touch up the edges
+- Magic eraser: brush over an object or blemish and it is filled in from the rest of the photo
+- Expand a photo to all sides, the page shape or a set ratio (square, 4:5, 9:16, 16:9, 3:2); hidden parts of a cropped photo come back first and new edges are filled with matching texture
+- Upscale a photo to twice its resolution with a super-resolution model that runs in your browser
+- Grab text: turns the text in a photo into editable text boxes in a matching size and color, and removes it from the photo
 - Draw: pen, marker, highlighter and eraser
 - Brand kit: logos, brand colors and brand fonts, saved in your browser
-- Videos: upload, play on the page, trim to the part you want, volume and mute, loop until the page ends, crop, shapes and borders
+- Videos: upload, play on the page, trim to the part you want, split a clip in two (press S where you want to cut), speed from 0.25x to 4x with the sound keeping its pitch, volume and mute, loop until the page ends, crop, flip, shapes and borders
+- Video filters, effects and adjustments, drawn on every frame while playing, presenting and in downloads
 - Audio: background music and sound on the timeline, with trimming, volume, fade in and fade out
 - Timeline: pages as clips you drag to change their length, a playhead, audio tracks, and element timing rows to set when each element appears and leaves
 - Animations: 35 animations (basic, exaggerated, text, photo movement and emphasis loops) that play on enter, on exit or both, text that animates by line, word or letter, motion paths you draw with the mouse, intensity and duration controls, and Magic animate for a page or the whole design
@@ -42,6 +47,7 @@ Live: https://arshanalikhan.github.io/pixboard/
 **Download and share**
 - PNG (optionally transparent, all pages as a ZIP), JPG, PDF, PDF Print with bleed and crop marks, SVG
 - MP4 video (WebM in browsers without MP4 encoding) with your music, the sound of your videos, animations and transitions; animated GIF
+- Watermark on downloads: your text tiled across the page, large in the center or in a corner, with adjustable opacity. Only the download gets it; the design stays as it is
 - Share link: the whole design travels inside the link, so anyone can view it as a presentation and make an editable copy. Nothing is uploaded anywhere.
 - Pixboard project files (`.pixboard.json`) to move designs between devices
 
@@ -74,6 +80,7 @@ js/media.js                Videos and audio: storage, playback, trimming, volume
 js/timeline.js             Timeline: page clips, playhead, audio tracks and element timing
 js/export.js               PNG, JPG, PDF, SVG, video, GIF and ZIP downloads
 js/photo.js                Photo engine: filters, adjustments, effects, selective edits, shadows, background remover and brushes
+js/photo-tools.js          Magic eraser, expand, upscale, grab text (with the fill engine they share) and download watermarks
 js/features.js             Top bar, File menu, zoom, rulers and guides, resize, find and replace, share links
 js/home.js                 Home dashboard, routing, creating and opening designs, shared view links
 js/store.js                Design storage in IndexedDB
@@ -87,7 +94,7 @@ vendor/                    Third-party libraries and icon and sticker sets
 ## Notes
 
 - Designs, uploads and your brand kit are stored in your own browser (IndexedDB). Save a project file to move them to another computer.
-- Fonts load from Google Fonts and stock photos from Openverse and Picsum. Video encoding (Mediabunny) and the subject model behind the background remover (about 100 MB, kept in your browser's cache afterwards) load from public CDNs the first time you use them.
+- Fonts load from Google Fonts and stock photos from Openverse and Picsum. Video encoding (Mediabunny), the subject model behind the background remover (about 100 MB), the upscaler model (8 MB) and the text reader (Tesseract, about 5 MB) load from public CDNs the first time you use them and stay in your browser's cache afterwards. The magic eraser and expand run fully offline.
 - `vendor/fabric.min.js` carries two small fixes to Fabric.js 5.3.0 (a crash when saving text without style data, and a text baseline warning in recent Chrome).
 
 ## License

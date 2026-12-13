@@ -180,16 +180,21 @@
 
   /* ---------- Videos on the page ---------- */
   var isVideo = M.isVideo = PB.isVideo = function (o) { return !!(o && o.type === 'image' && o.pbVideo); };
-  var clipLen = M.clipLen = function (pv) {
+  // Playback speed of a clip: 0.25x to 4x.
+  var speedOf = M.speed = function (pv) { var v = +(pv && pv.speed) || 1; return Math.max(0.25, Math.min(4, v)); };
+  // Seconds of the source video the clip uses.
+  var srcLen = M.srcLen = function (pv) {
     var end = pv.end != null ? pv.end : pv.dur;
     return Math.max(0.1, (end || 0) - (pv.start || 0));
   };
+  // Seconds the clip lasts on the page (its source part played at its speed).
+  var clipLen = M.clipLen = function (pv) { return Math.max(0.1, srcLen(pv) / speedOf(pv)); };
   // Source time to show `local` seconds after the clip started.
   var srcTime = M.srcTime = function (pv, local) {
-    var s = pv.start || 0, len = clipLen(pv);
+    var s = pv.start || 0, len = srcLen(pv), u = local * speedOf(pv);
     if (local <= 0) return s;
-    if (pv.loop) return s + (local % len);
-    return s + Math.min(local, Math.max(0, len - 0.02));
+    if (pv.loop) return s + (u % len);
+    return s + Math.min(u, Math.max(0, len - 0.02));
   };
   function posterSize(o) {
     var el = o._originalElement || o._element;
@@ -198,6 +203,11 @@
   // Draw a <video> (or a decoded frame) in place of the poster, scaled into the poster's pixel space.
   function showFrame(o, el, w, h) {
     var ps = posterSize(o);
+    // Filters and adjustments are drawn onto every frame.
+    if (PB.photo && PB.photo.renderFrame && PB.photo.uses(o)) {
+      var out = PB.photo.renderFrame(o, el, w || el.videoWidth || el.width, h || el.videoHeight || el.height);
+      if (out) { el = out; w = out.width; h = out.height; }
+    }
     o._element = el;
     o._filterScalingX = (w || el.videoWidth || el.width) / ps[0];
     o._filterScalingY = (h || el.videoHeight || el.height) / ps[1];
@@ -209,6 +219,7 @@
     o._filterScalingX = 1; o._filterScalingY = 1;
     delete o.objectCaching; o.dirty = true;
     if (o.group) { delete o.group.objectCaching; o.group.dirty = true; }
+    if (PB.photo && PB.photo.uses(o)) PB.photo.render(o);
   }
   M.showPoster = showPoster;
   // A page with videos lasts as long as its longest clip, until the person sets the page duration themselves.
@@ -287,6 +298,8 @@
   function setVolume(v, pv) {
     var vol = pv.volume == null ? 1 : pv.volume;
     v.volume = clamp01(vol); v.muted = !(vol > 0);
+    v.playbackRate = speedOf(pv);
+    if ('preservesPitch' in v) v.preservesPitch = true;
   }
   M.setVolume = function (o, vol) {
     if (!isVideo(o)) return;
@@ -305,6 +318,7 @@
           if (pv.loop) { e.v.currentTime = pv.start || 0; if (e.v.paused) e.v.play().catch(function () { /* ignore */ }); }
           else { stopEntry(e); return; }
         }
+        if (PB.photo && PB.photo.uses(e.o)) showFrame(e.o, e.v);
         e.o.dirty = true;
       });
       canvas.requestRenderAll();
@@ -341,6 +355,58 @@
       };
       img.onerror = function () { resolve(); };
       img.src = c.toDataURL('image/jpeg', 0.85);
+    });
+  };
+
+  /* ---------- Splitting a video ---------- */
+  // Where to cut, in seconds since the clip started: the playing video's position, or the timeline playhead.
+  M.splitPoint = function (o) {
+    var e = live.filter(function (x) { return x.o === o && x.v; })[0], pv = o.pbVideo;
+    if (e) return (e.v.currentTime - (pv.start || 0)) / speedOf(pv);
+    if (PB.timeline && PB.timeline.isShown()) return PB.timeline.playhead() - PB.pageStart(state.current) - ((o.pbTime && o.pbTime.start) || 0);
+    return null;
+  };
+  function splitAnim(a, keep) {
+    a = PB.normAnim ? PB.normAnim(a) : a;
+    if (!a) return null;
+    var mode = a.mode || 'enter';
+    if (mode === 'both') return Object.assign({}, a, { mode: keep });
+    if (mode === keep) return a;
+    return a.loop ? { type: 'none', loop: a.loop, loopDur: a.loopDur, loopInt: a.loopInt } : null;
+  }
+  // Cuts the clip in two: the first part ends at the cut, the second starts there and plays on.
+  M.split = function (o) {
+    if (!isVideo(o)) return Promise.resolve(null);
+    var pv = o.pbVideo;
+    if (pv.loop) { PB.toast('Turn off Loop to split this video.', 3500); return Promise.resolve(null); }
+    var local = M.splitPoint(o), len = clipLen(pv);
+    if (local == null || local < 0.1 || local > len - 0.1) {
+      PB.toast('Play the video and press S where you want to cut, or move the timeline playhead into the clip.', 5000);
+      return Promise.resolve(null);
+    }
+    M.stop(o);
+    var cut = Math.round(srcTime(pv, local) * 100) / 100, ts = o.pbTime || {}, at = Math.round(((ts.start || 0) + local) * 100) / 100;
+    return new Promise(function (resolve) {
+      o.clone(function (c) {
+        o.set('pbVideo', Object.assign({}, pv, { end: cut }));
+        o.set('pbTime', Object.assign({}, ts, { start: ts.start || 0, end: at }));
+        c.set('pbVideo', Object.assign({}, pv, { start: cut }));
+        var t2 = Object.assign({}, ts, { start: at }); if (ts.end == null) delete t2.end;
+        c.set('pbTime', t2);
+        o.anim = splitAnim(o.anim, 'enter'); c.anim = splitAnim(c.anim, 'exit');
+        c.pbUid = null;
+        canvas.insertAt(c, canvas.getObjects().indexOf(o) + 1);
+        canvas.discardActiveObject(); canvas.setActiveObject(c);
+        M.refitPage(); canvas.requestRenderAll(); PB.commit();
+        PB.toast('Split at ' + M.fmtTime(local) + '. The second part is selected.', 3000);
+        PB.emit('video', c);
+        // The second part shows the frame it starts with.
+        M.url(pv.id).then(function (url) { return url ? loadVideo(url) : null; }).then(function (v) {
+          if (!v) return;
+          return seekTo(v, cut).then(function () { return M.updatePoster(c, v); }).then(function () { release(v); PB.scheduleSave(); });
+        }).catch(function () { /* keep the first frame */ });
+        resolve(c);
+      }, PB.EXTRA.concat(['anim']));
     });
   };
 
@@ -656,7 +722,7 @@
           var pv = o.pbVideo, r = timeRange(o), t = r[0], t1 = Math.min(sg.dur, r[1]), len = clipLen(pv);
           while (t < t1 - 0.01) {
             var l = Math.min(len, t1 - t);
-            jobs.push({ id: pv.id, when: sg.at + t, offset: pv.start || 0, len: l, vol: pv.volume == null ? 1 : pv.volume });
+            jobs.push({ id: pv.id, when: sg.at + t, offset: pv.start || 0, len: l, vol: pv.volume == null ? 1 : pv.volume, speed: speedOf(pv) });
             if (!pv.loop) break;
             t += len;
           }
@@ -677,7 +743,9 @@
       var rate = 48000, ctx = new OfflineAudioContext(2, Math.max(1, Math.ceil(total * rate)), rate);
       ok.forEach(function (j) {
         var src = ctx.createBufferSource(), g = ctx.createGain();
-        src.buffer = map[j.id];
+        // A faster or slower clip: stretch its sound without changing the pitch.
+        if (j.speed && Math.abs(j.speed - 1) > 0.01) { src.buffer = stretch(ctx, map[j.id], j.offset, j.len * j.speed, j.speed); j.offset = 0; }
+        else src.buffer = map[j.id];
         if (j.tr) {
           gainPoints(j.tr, j.u0, j.u0 + j.len).forEach(function (p, k) {
             var at = j.when + (p[0] - j.u0);
@@ -690,6 +758,39 @@
       return ctx.startRendering();
     }).catch(function (e) { console.warn('Could not mix the audio', e); return null; });
   };
+  // Time stretch (WSOLA): plays `len` seconds of the buffer from `from` at `speed`, keeping the pitch.
+  function stretch(ctx, buf, from, len, speed) {
+    var rate = buf.sampleRate, ch = buf.numberOfChannels, a = Math.max(0, Math.floor(from * rate)), n = Math.min(buf.length - a, Math.floor(len * rate));
+    var outLen = Math.max(1, Math.floor(n / speed)), out = ctx.createBuffer(ch, outLen, rate);
+    var W = Math.round(rate * 0.04), H = W >> 1, tol = Math.round(rate * 0.01);
+    var win = new Float32Array(W); for (var i = 0; i < W; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / W);
+    // One mono mix to find where each window lines up best, then the same offsets for every channel.
+    var mono = new Float32Array(n);
+    for (var c = 0; c < ch; c++) { var d = buf.getChannelData(c); for (var k = 0; k < n; k++) mono[k] += d[a + k] / ch; }
+    var offs = [], prevEnd = 0;
+    for (var o = 0, m = 0; o + W < outLen; o += H, m++) {
+      var ideal = Math.round(o * speed), best = ideal, bestScore = -Infinity;
+      if (m > 0) {
+        for (var dlt = -tol; dlt <= tol; dlt += 4) {
+          var p = ideal + dlt; if (p < 0 || p + W >= n) continue;
+          var sc = 0; for (var q = 0; q < H; q += 2) sc += mono[p + q] * mono[prevEnd + q];
+          if (sc > bestScore) { bestScore = sc; best = p; }
+        }
+      }
+      best = Math.max(0, Math.min(n - W - 1, best));
+      offs.push(best); prevEnd = Math.min(n - H - 1, best + H);
+    }
+    for (var c2 = 0; c2 < ch; c2++) {
+      var sd = buf.getChannelData(c2), od = out.getChannelData(c2), norm = new Float32Array(outLen);
+      offs.forEach(function (sp, idx) {
+        var o0 = idx * H;
+        for (var z = 0; z < W && o0 + z < outLen; z++) { od[o0 + z] += sd[a + sp + z] * win[z]; norm[o0 + z] += win[z]; }
+      });
+      for (var y = 0; y < outLen; y++) if (norm[y] > 1e-3) od[y] /= norm[y];
+    }
+    return out;
+  }
+  M.stretch = stretch;
   function gainPoints(tr, u0, u1) {
     var us = [u0, u1];
     if (tr.fadeIn > 0 && tr.fadeIn > u0 && tr.fadeIn < u1) us.push(tr.fadeIn);

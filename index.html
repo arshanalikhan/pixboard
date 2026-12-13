@@ -437,6 +437,19 @@
     <label class="field">Seconds per page <span class="val" id="exportDurVal">5s</span><input type="range" id="exportDur" min="1" max="15" step="0.5" value="5"></label>
     <p class="muted small">For pages without their own length. Animations, transitions and videos are included, and videos also get your audio. Video downloads as MP4 when your browser supports it, otherwise WebM.</p>
   </div>
+  <div class="ex-opt wm" data-ex="png jpeg pdf pdfprint svg video gif">
+    <label class="check"><input type="checkbox" id="wmOn"> Add a watermark</label>
+    <div id="wmOpts" hidden>
+      <label class="field">Text<input class="input" id="wmText" maxlength="60" placeholder="For example your name or brand"></label>
+      <div class="wm-row">
+        <label class="field">Style
+          <select id="wmStyle" class="select"><option value="tiled">Tiled across the page</option><option value="center">Large in the center</option><option value="corner">Bottom right corner</option></select>
+        </label>
+        <label class="field">Opacity <span class="val" id="wmOpacityVal">35%</span><input type="range" id="wmOpacity" min="10" max="90" step="5" value="35"></label>
+      </div>
+      <p class="muted small">Only added to the download. Your design stays as it is.</p>
+    </div>
+  </div>
   <div class="progress" id="exportProgress" hidden><div></div></div>
   <button class="btn primary full" id="btnDoExport">Download</button>
 </dialog>
@@ -502,6 +515,7 @@
 <script src="js/templates.js"></script>
 <script src="js/core.js"></script>
 <script src="js/photo.js"></script>
+<script src="js/photo-tools.js"></script>
 <script src="js/media.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/panels.js"></script>

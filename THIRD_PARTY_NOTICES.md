@@ -19,6 +19,8 @@ Pixboard uses the following open source software and content. Each keeps its own
 | Mediabunny 1.66.0 | MP4 and WebM video encoding | MPL-2.0 |
 | ONNX Runtime Web 1.31.1 (Microsoft) | Runs the subject model in the browser | MIT |
 | BiRefNet Lite (Peng Zheng et al.), 512 px ONNX export by Studio Ludens | Background remover, foreground and background edits, Auto focus | MIT |
+| Swin2SR lightweight x2 (Conde et al.), ONNX export by Xenova | Upscale | Apache-2.0 |
+| Tesseract.js 7.0.0, Tesseract.js-core and the English language data | Grab text | Apache-2.0 |
 | Google Fonts (Inter and the editor font list) | Fonts | SIL Open Font License 1.1 or Apache-2.0, per font |
 
 ## Photos

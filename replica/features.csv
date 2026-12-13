@@ -1,0 +1,71 @@
+feature,area,priority,original,clone,notes
+Dashboard of designs with thumbnails search and stars,home,must,yes,yes,
+Folders to organize designs,home,should,yes,partial,store keeps a folder field but there is no folder UI
+Trash with restore,home,must,yes,yes,
+Start a design from preset sizes or custom size,home,must,yes,yes,27 sizes plus custom
+Template gallery with search and categories,templates,must,yes,yes,far smaller library (licensed volume cannot be matched)
+Save a design as your own template,templates,should,yes,no,
+Bulk create designs from a CSV,templates,could,yes,no,fill text and photo slots from spreadsheet rows
+Pages: add duplicate reorder delete grid view notes,editor,must,yes,yes,
+Shapes lines arrows icons stickers frames grids,elements,must,yes,yes,
+Charts tables QR codes,elements,must,yes,yes,
+Sticky notes,elements,could,yes,yes,
+Speech bubbles,elements,could,yes,no,
+Textures and patterns backgrounds,elements,could,yes,partial,background patterns only
+Lottie animated stickers,elements,could,yes,no,
+Fonts and font combinations,text,must,yes,yes,83 fonts and 16 combinations
+Text effects and curved text,text,must,yes,yes,
+3D text,text,could,yes,no,
+Warp and bend text,text,could,yes,no,arc only today
+Spell check,text,should,yes,partial,uses the browser spell checker
+Photo filters adjustments crop flip masks,photos,must,yes,yes,
+Background remover,photos,must,yes,yes,runs in the browser
+Photo effects and shadows,photos,should,yes,yes,
+Magic eraser (remove an object),photos,should,yes,yes,patch-based fill in the browser; no AI model
+Expand image beyond its edges,photos,could,yes,partial,fills with texture from the photo; cannot invent new objects like generative AI
+Upscale image,photos,could,yes,yes,Swin2SR 2x in the browser
+Grab text from an image,photos,could,yes,yes,Tesseract OCR; misses light text on busy backgrounds
+Free stock photos,photos,must,yes,yes,Openverse and Picsum
+Watermark a design,photos,could,yes,yes,on downloads
+Video on the page with trim crop volume loop,video,must,yes,yes,
+Split a clip at the playhead,video,must,yes,yes,S key or Split button
+Video speed and slow motion,video,should,yes,yes,0.25x to 4x; sound keeps its pitch in downloads
+Rotate and mirror video,video,should,yes,yes,
+Video filters and adjustments,video,should,yes,yes,same engine as photos; no subject-based edits
+Stock videos,video,should,yes,no,needs a free licensed source
+Audio tracks with trim volume fades,audio,must,yes,yes,
+Sound effects library,audio,could,yes,no,needs a free licensed source
+Beat sync,audio,could,yes,no,
+Voice recorder and voiceover,audio,should,yes,partial,present and record exists; no standalone voiceover track
+Auto captions and subtitles,video,should,yes,no,speech recognition in the browser
+Timeline with page clips playhead and element timing,timeline,must,yes,yes,
+Animations on enter exit and emphasis,animation,must,yes,yes,35 animations
+Motion paths,animation,should,yes,yes,
+Page transitions,animation,must,yes,yes,12 transitions
+Present full screen presenter view autoplay,present,must,yes,yes,
+Present and record,present,should,yes,yes,
+Live audience questions while presenting,present,could,yes,no,needs a server
+Download PNG JPG PDF SVG,download,must,yes,yes,
+PDF print with bleed and crop marks,download,should,yes,yes,
+CMYK print export,download,could,yes,no,
+MP4 and GIF download,download,must,yes,yes,
+PowerPoint download,download,should,yes,no,PPTX writer
+Import PDF and PowerPoint as editable designs,import,should,yes,no,
+Share link view only,share,must,yes,yes,design travels inside the link
+Real-time co-editing and comments,collaboration,should,yes,no,needs a server; out of scope for a serverless app unless a backend is added
+Resize a design for other formats,editor,must,yes,yes,
+Brand kit logos colors fonts,brand,must,yes,yes,
+Rulers guides margins bleed,editor,should,yes,yes,
+Find and replace,editor,should,yes,yes,
+Translate a design,ai,could,yes,no,needs a translation service
+AI writing assistant,ai,could,yes,no,needs an LLM API key from the user
+AI image generation,ai,could,yes,no,needs a paid model API
+Magic animate,ai,should,yes,yes,rule based
+Whiteboards with infinite canvas,formats,could,yes,no,
+Docs format,formats,could,yes,no,
+Websites from a design,formats,could,yes,no,
+Social content planner and scheduling,publishing,could,yes,skip,needs accounts on social networks and a server
+Print ordering and delivery,print,could,yes,skip,a print and shipping business is not software
+Licensed stock library of 141 million items,content,could,yes,skip,licensed content
+Apps marketplace and partner integrations,integrations,could,yes,skip,their partner network is not part of the product
+Teams billing and admin controls,team,could,yes,skip,no accounts in a serverless app

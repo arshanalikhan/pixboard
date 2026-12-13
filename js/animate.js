@@ -588,6 +588,7 @@
     var W = PB.W(), H = PB.H(), meta = state.pageMeta[i] || {};
     var json = JSON.parse(i === state.current ? PB.snapshot() : state.pages[i]);
     if (!json.background) json.background = '#ffffff';
+    if (PB.addWatermark) PB.addWatermark(json);
     return new Promise(function (resolve) {
       var el = document.createElement('canvas');
       var sc = new fabric.StaticCanvas(el, { width: Math.max(1, Math.round(W * scale)), height: Math.max(1, Math.round(H * scale)), enableRetinaScaling: false, renderOnAddRemove: false });

@@ -437,6 +437,28 @@
     var M = PB.media, pv = v.pbVideo || {}, playing = M.isPlaying(v), vol = pv.volume == null ? 1 : pv.volume;
     ctx.appendChild(btn(playing ? 'pause' : 'play', playing ? 'Pause' : 'Play this video', function () { M.toggle(v); }, { label: playing ? 'Pause' : 'Play', cls: 'labeled' }));
     ctx.appendChild(btn('scissors', 'Trim: choose the part of the video to keep', function () { M.startTrim(v); }, { label: 'Trim ' + M.fmtTime(M.clipLen(pv)), cls: 'labeled' }));
+    ctx.appendChild(btn('split', 'Split the clip where it is playing, or at the timeline playhead (S)', function () { M.split(v); }, { label: 'Split', cls: 'labeled' }));
+    var sp = M.speed(pv);
+    ctx.appendChild(btn('gauge', 'Playback speed', function (e, b) {
+      PB.popover(b, function (p) {
+        p.appendChild(h('h3', { text: 'Speed' }));
+        var g = h('div', { class: 'speed-grid' });
+        [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4].forEach(function (x) {
+          var c = h('button', { class: 'ratio-btn' + (Math.abs(sp - x) < 0.001 ? ' on' : ''), text: x + 'x' });
+          c.addEventListener('click', function () {
+            var was = M.isPlaying(v);
+            if (was) M.stop(v);
+            v.pbVideo = Object.assign({}, v.pbVideo, { speed: x });
+            M.refitPage(); PB.commit(); PB.closePopover(); updateCtx();
+            if (was) M.play(v);
+            PB.toast(x === 1 ? 'Normal speed.' : 'Plays at ' + x + 'x: the clip now lasts ' + M.fmtTime(M.clipLen(v.pbVideo)) + '.', 2500);
+          });
+          g.appendChild(c);
+        });
+        p.appendChild(g);
+        p.appendChild(h('p', { class: 'muted small', text: 'The sound keeps its pitch. Below 1x is slow motion.' }));
+      });
+    }, { label: sp === 1 ? '1x' : sp + 'x', cls: 'labeled', on: sp !== 1 }));
     ctx.appendChild(btn(vol > 0 ? 'volume-2' : 'volume-x', 'Volume', function (e, b) {
       PB.popover(b, function (p) {
         p.appendChild(slider('Volume', 0, 100, 1, Math.round(vol * 100), function (x) { M.setVolume(v, x / 100); }, function () { PB.commit(); updateCtx(); }));
@@ -450,6 +472,7 @@
       PB.toast(v.pbVideo.loop ? 'The video loops until the page ends.' : 'The video plays once.', 2000);
     }, { label: 'Loop', cls: 'labeled', on: !!pv.loop }));
     ctx.appendChild(sep());
+    ctx.appendChild(btn('sliders-horizontal', 'Filters, effects and adjustments', function () { PB.openPhoto('main'); }, { label: 'Edit', cls: 'labeled', on: P.uses(v) }));
     ctx.appendChild(btn('crop', 'Crop (double-click)', function () { PB.startCrop(v); }, { label: 'Crop', cls: 'labeled' }));
     ctx.appendChild(flipBtn());
     ctx.appendChild(shapeBtn(v));
@@ -514,8 +537,8 @@
   // While erasing, restoring or brushing an area to adjust.
   function brushControls() {
     var b = P.brushState(); if (!b) return;
-    var alpha = b.kind === 'alpha';
-    ctx.appendChild(h('span', { class: 'cb-title' }, alpha ? 'Erase and restore' : 'Brush the area to adjust'));
+    var alpha = b.kind === 'alpha', heal = b.kind === 'heal';
+    ctx.appendChild(h('span', { class: 'cb-title' }, alpha ? 'Erase and restore' : heal ? 'Brush over what to remove' : 'Brush the area to adjust'));
     (alpha ? [['erase', 'Erase', 'eraser'], ['restore', 'Restore', 'brush']] : [['paint', 'Brush', 'brush'], ['erase', 'Erase', 'eraser']]).forEach(function (m) {
       ctx.appendChild(btn(m[2], m[1], function () { P.setBrush('mode', m[0]); updateCtx(); }, { label: m[1], cls: 'labeled', on: b.mode === m[0] }));
     });
@@ -526,9 +549,10 @@
     si.addEventListener('input', function () { P.setBrush('size', +si.value); so.textContent = si.value; });
     ctx.appendChild(sz);
     ctx.appendChild(btn('rotate-ccw', alpha ? 'Start over' : 'Clear the brushed area', function () { P.resetBrush(); }, { label: 'Reset', cls: 'labeled' }));
+    if (heal) ctx.appendChild(h('span', { class: 'muted small cb-hint' }, 'Cover the whole object, with a little margin.'));
     ctx.appendChild(h('span', { class: 'spacer' }));
     ctx.appendChild(btn('x', 'Cancel (Esc)', function () { P.endBrush(false); }, { label: 'Cancel', cls: 'labeled' }));
-    ctx.appendChild(btn('check', 'Done (Enter)', function () { P.endBrush(true); }, { label: 'Done', cls: 'labeled primary' }));
+    ctx.appendChild(btn('check', heal ? 'Remove the brushed area (Enter)' : 'Done (Enter)', function () { P.endBrush(true); }, { label: heal ? 'Erase' : 'Done', cls: 'labeled primary' }));
   }
 
   function pageControls() {
@@ -887,7 +911,7 @@
   /* ---------- Edit image panel: tools, filters, effects, shadows and adjustments ---------- */
   PB.rebuildFilters = function (img) { P.refresh(img); };
   var photoView = 'main', photoFor = null, fxSel = null, ceSel = null, region = 'all', regionBusy = null;
-  var VIEWS = { main: 'Edit image', filters: 'Filters', effects: 'Effects', shadows: 'Shadows', adjust: 'Adjust' };
+  var VIEWS = { main: 'Edit image', filters: 'Filters', effects: 'Effects', shadows: 'Shadows', adjust: 'Adjust', expand: 'Expand' };
   var ADJ_GROUPS = [
     ['White balance', [['temperature', 'Temperature'], ['tint', 'Tint']]],
     ['Light', [['brightness', 'Brightness'], ['contrast', 'Contrast'], ['highlights', 'Highlights'], ['shadows', 'Shadows'], ['whites', 'Whites'], ['blacks', 'Blacks']]],
@@ -901,7 +925,7 @@
     var b = P.brushState(); if (b) return b.img;
     var c = PB.cropImage && PB.cropImage(); if (c) return c;
     var objs = PB.deepObjects();
-    return objs.length === 1 && isImage(objs[0]) && !PB.isVideo(objs[0]) ? objs[0] : null;
+    return objs.length === 1 && isImage(objs[0]) ? objs[0] : null;
   }
   PB.editImage = editImg;
   PB.openPhoto = function (view) {
@@ -1038,7 +1062,8 @@
     if (fxSel && !fxOf(img, fxSel)) fxSel = null;
     if (!fxSel) { var on = P.EFFECTS.filter(function (e) { return fxIsOn(img, e.id); })[0]; if (on) fxSel = on.id; }
     var g = h('div', { class: 'photo-grid' });
-    P.EFFECTS.forEach(function (e) { g.appendChild(effectTile(img, e)); });
+    // Auto focus needs the subject of each frame, so videos do not get it.
+    P.EFFECTS.forEach(function (e) { if (!(PB.isVideo(img) && e.id === 'focus')) g.appendChild(effectTile(img, e)); });
     root.appendChild(g);
     root.appendChild(h('p', { class: 'muted small', text: 'Click an effect to add it, click it again to remove it. Effects can be combined.' }));
     if (fxSel) effectOptions(root, img, fxSel);
@@ -1126,7 +1151,9 @@
     root.appendChild(box);
   }
   function viewAdjust(root, img) {
+    if (PB.isVideo(img)) region = 'all';
     var seg = h('div', { class: 'seg tabs small region-seg' });
+    if (PB.isVideo(img)) seg.hidden = true;
     [['all', 'Whole image'], ['fg', 'Foreground'], ['bg', 'Background'], ['area', 'Brush']].forEach(function (r) {
       var b = h('button', { text: r[1], title: { all: 'Adjust the whole photo', fg: 'Adjust only the main subject', bg: 'Adjust everything behind the subject', area: 'Paint the area to adjust' }[r[0]] });
       if (region === r[0]) b.classList.add('on');
@@ -1179,13 +1206,25 @@
       b.lastChild.textContent = label; b.addEventListener('click', fn); tools.appendChild(b);
     }
     var cut = !!img.pbMask;
+    if (PB.isVideo(img)) {
+      // Videos: the edits that can be drawn on every frame.
+      tool('sliders-horizontal', 'Adjust', 'Light, color, texture and more', function () { setView('adjust'); });
+      tool('crop', 'Crop', 'Crop', function () { PB.startCrop(img); });
+    } else {
     tool('wand-sparkles', 'BG remover', cut ? 'Erase or restore parts of the cut-out' : 'Remove the background', function () { P.removeBackground(img); }, cut);
     tool('eraser', 'Erase', 'Erase parts of the photo with a brush', function () { P.startBrush(img, 'alpha', 'erase'); });
+    if (P.heal) {
+      tool('sparkles', 'Magic eraser', 'Brush over an object or blemish and it disappears', function () { P.startBrush(img, 'heal', 'paint'); });
+      tool('maximize', 'Expand', 'Make the photo bigger and fill the new edges', function () { setView('expand'); });
+      tool('scan-text', 'Grab text', 'Turn the text in this photo into text you can edit', function () { P.grabText(img); });
+      tool('zoom-in', 'Upscale', 'Double the resolution of this photo', function () { P.upscale(img); });
+    }
     tool('sliders-horizontal', 'Adjust', 'Light, color, texture and more', function () { setView('adjust'); });
     tool('crop', 'Crop', 'Crop and straighten', function () { PB.startCrop(img); });
     tool('image', 'Set as BG', 'Make this photo the page background', function () { PB.setImageAsBackground(img); });
     if (cut) tool('undo-2', 'Restore BG', 'Bring the removed background back', function () { P.restoreBackground(img); });
     if (img.pbOrigSrc && PB.restoreOriginal) tool('undo-2', 'Original', 'Restore the photo from before an older background removal', function () { PB.restoreOriginal(img); });
+    }
     root.appendChild(tools);
 
     sectionHead(root, 'Filters', function () { setView('filters'); });
@@ -1198,7 +1237,7 @@
 
     sectionHead(root, 'Effects', function () { setView('effects'); });
     var active = P.EFFECTS.filter(function (e) { return fxIsOn(img, e.id); }).map(function (e) { return e.id; });
-    var ef = active.concat(['duotone', 'focus', 'blur', 'screen'].filter(function (id) { return active.indexOf(id) < 0; })).slice(0, 4);
+    var ef = active.concat(['duotone', PB.isVideo(img) ? 'grain' : 'focus', 'blur', 'screen'].filter(function (id) { return active.indexOf(id) < 0; })).slice(0, 4);
     var er = h('div', { class: 'photo-grid row4' });
     ef.forEach(function (id) { er.appendChild(effectTile(img, effectDef(id))); });
     root.appendChild(er);
@@ -1235,7 +1274,7 @@
     if (!img) { root.appendChild(h('p', { class: 'muted', text: 'Select a photo to edit it.' })); return; }
     if (img.pbEmpty) { root.appendChild(h('p', { class: 'muted', text: 'Add a photo to this frame first: pick one in Photos or Uploads, or drop one onto it.' })); return; }
     P.migrate(img);
-    ({ main: viewMain, filters: viewFilters, effects: viewEffects, shadows: viewShadows, adjust: viewAdjust }[photoView] || viewMain)(root, img);
+    ({ main: viewMain, filters: viewFilters, effects: viewEffects, shadows: viewShadows, adjust: viewAdjust, expand: function (r, im) { P.expandView(r, im, h, function () { setView('main'); }); } }[photoView] || viewMain)(root, img);
     PB.fillIcons(root);
   }
   PB.renderAdjust = renderAdjust;
@@ -1579,6 +1618,7 @@
     }
     else if (!mod && !e.altKey && e.shiftKey && k === 'r') { e.preventDefault(); PB.toggleRulers && PB.toggleRulers(); }
     else if (!mod && !e.altKey && !e.shiftKey && k === 't') { PB.addTextPreset('body'); }
+    else if (!mod && !e.altKey && !e.shiftKey && k === 's' && a && PB.isVideo(a)) { e.preventDefault(); PB.media.split(a); }
     else if (!mod && !e.altKey && !e.shiftKey && k === 'r') { PB.quickShape && PB.quickShape('rect'); }
     else if (!mod && !e.altKey && !e.shiftKey && k === 'c') { PB.quickShape && PB.quickShape('circle'); }
     else if (!mod && !e.altKey && !e.shiftKey && k === 'l') { PB.quickShape && PB.quickShape('line'); }

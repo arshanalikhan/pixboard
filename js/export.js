@@ -117,6 +117,7 @@
     PB.stopPreview && PB.stopPreview();
     state.pages[state.current] = PB.snapshot();
     btn.disabled = true; setProgress(0);
+    if (PB.watermark && PB.watermark.forExport) PB.watermark.active = PB.watermark.forExport(t);
     var job;
     try {
       job = t === 'json' ? Promise.resolve(PB.saveProjectFile()) :
@@ -133,7 +134,7 @@
           'Download failed' + (err && err.message ? ': ' + err.message : '.');
         PB.toast(msg, 6000);
       })
-      .then(function () { btn.disabled = false; btn.textContent = 'Download'; $('#exportProgress').hidden = true; });
+      .then(function () { btn.disabled = false; btn.textContent = 'Download'; $('#exportProgress').hidden = true; if (PB.watermark) PB.watermark.active = null; });
   });
 
   /* ---------- Images ---------- */

@@ -1202,6 +1202,7 @@
   PB.renderPage = function (i, fmt, opts) {
     opts = opts || {};
     var json = JSON.parse(i === state.current ? snapshot() : state.pages[i]);
+    if (PB.addWatermark) PB.addWatermark(json);
     if (opts.transparent) json.background = '';
     else if (!json.background) json.background = '#ffffff';
     return PB.withStatic(json, W(), H(), function (sc) {

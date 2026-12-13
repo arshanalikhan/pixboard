@@ -285,17 +285,28 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
-  function elSize(el) { return [el.naturalWidth || el.width, el.naturalHeight || el.height]; }
+  function elSize(el) { return [el.naturalWidth || el.videoWidth || el.width, el.naturalHeight || el.videoHeight || el.height]; }
   // Cached textures for source images and masks (a few at a time).
   function texFor(g, el, maxSide) {
     var gl = g.gl, ver = el._pbVer || 0;
-    for (var i = 0; i < g.tex.length; i++) {
-      var t = g.tex[i];
-      if (t.el === el && t.ver === ver && t.max === maxSide) { t.used = Date.now(); return t; }
-    }
     var sz = elSize(el), s = Math.min(1, maxSide / Math.max(sz[0], sz[1])), w = Math.max(1, Math.round(sz[0] * s)), h = Math.max(1, Math.round(sz[1] * s));
     var srcEl = el;
-    if (w !== sz[0] || h !== sz[1]) { var c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(el, 0, 0, w, h); srcEl = c; }
+    var scaled = function () { if (w !== sz[0] || h !== sz[1]) { var c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(el, 0, 0, w, h); srcEl = c; } };
+    for (var i = 0; i < g.tex.length; i++) {
+      var t = g.tex[i];
+      if (t.el !== el || t.max !== maxSide) continue;
+      if (t.ver === ver) { t.used = Date.now(); return t; }
+      // A new video frame: upload it into the same texture and drop the blurs made from the old one.
+      scaled();
+      gl.bindTexture(gl.TEXTURE_2D, t.tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, srcEl);
+      t.ver = ver; t.w = w; t.h = h; t.used = Date.now();
+      g.blurs = g.blurs.filter(function (b) { if (b.src === t.id) { freeTarget(gl, b.t); return false; } return true; });
+      return t;
+    }
+    scaled();
     var tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
@@ -594,6 +605,18 @@
     img.dirty = true;
     if (img.group) img.group.dirty = true;
   };
+  // One frame of a video with the video's filters and adjustments. Resolves to a canvas, or null.
+  P.renderFrame = function (img, el, w, h) {
+    if (!el || !w || !h) return null;
+    el._pbVer = (el._pbVer || 0) + 1;
+    var s = Math.min(1, previewCap(img) / Math.max(w, h)), ow = Math.max(1, Math.round(w * s)), oh = Math.max(1, Math.round(h * s));
+    var out = img._pbOutV;
+    if (!out || out.width !== ow || out.height !== oh) { out = document.createElement('canvas'); out.width = ow; out.height = oh; img._pbOutV = out; }
+    var prm = P.params(img), none = { alpha: null, subj: null, area: null }, ok = false;
+    try { ok = glRender(el, out, prm, none, null); } catch (e) { return null; }
+    if (!ok) { try { ok = cpuRender(el, out, prm, none, null); } catch (e2) { ok = false; } }
+    return ok ? out : null;
+  };
   // Drop every photo edit (used when a new photo replaces this one).
   P.clearEdits = function (img) {
     P.PROPS.forEach(function (k) { img[k] = null; });
@@ -803,8 +826,8 @@
   };
   P.MODEL = MODEL; P.ORT = ORT;
   function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
-  function fetchAll(urls, onProgress) {
-    var total = MODEL.size, got = 0, parts = [];
+  function fetchAll(urls, total, onProgress) {
+    var got = 0, parts = [];
     return urls.reduce(function (p, url) {
       return p.then(function () {
         return fetch(url, { mode: 'cors', credentials: 'omit' }).then(function (r) {
@@ -826,44 +849,56 @@
       return all.buffer;
     });
   }
-  function verify(buf) {
-    if (buf.byteLength !== MODEL.size) return Promise.reject(new Error('Unexpected model size'));
+  function verify(buf, model) {
+    if (buf.byteLength !== model.size) return Promise.reject(new Error('Unexpected model size'));
     if (!(window.crypto && crypto.subtle && crypto.subtle.digest)) return Promise.resolve(buf);
     return crypto.subtle.digest('SHA-256', buf).then(function (h) {
-      if (hex(h) !== MODEL.sha256) throw new Error('Model checksum mismatch');
+      if (hex(h) !== model.sha256) throw new Error('Model checksum mismatch');
       return buf;
     });
   }
-  function modelBytes(onProgress) {
+  // Downloads a pinned model once, checks its size and SHA-256, and keeps it in the browser cache.
+  function modelBytes(model, onProgress) {
     var cacheP = (window.caches && window.isSecureContext) ? caches.open('pixboard-models').catch(function () { return null; }) : Promise.resolve(null);
     return cacheP.then(function (cache) {
-      var hit = cache ? cache.match(MODEL.key).catch(function () { return null; }) : Promise.resolve(null);
+      var hit = cache ? cache.match(model.key).catch(function () { return null; }) : Promise.resolve(null);
       return hit.then(function (res) {
-        if (res) return res.arrayBuffer().then(function (b) { if (b.byteLength === MODEL.size) return b; throw new Error('bad cache'); }).catch(function () { return null; });
+        if (res) return res.arrayBuffer().then(function (b) { if (b.byteLength === model.size) return b; throw new Error('bad cache'); }).catch(function () { return null; });
         return null;
       }).then(function (b) {
         if (b) return b;
         var i = 0;
         function next(err) {
-          if (i >= MODEL.sources.length) return Promise.reject(err || new Error('download failed'));
-          var urls = MODEL.sources[i++];
-          return fetchAll(urls, onProgress).then(verify).catch(function (e) { console.warn('Model source failed', urls[0], e); return next(e); });
+          if (i >= model.sources.length) return Promise.reject(err || new Error('download failed'));
+          var urls = model.sources[i++];
+          return fetchAll(urls, model.size, onProgress).then(function (buf) { return verify(buf, model); }).catch(function (e) { console.warn('Model source failed', urls[0], e); return next(e); });
         }
         return next().then(function (buf) {
-          if (cache) cache.put(MODEL.key, new Response(buf, { headers: { 'Content-Type': 'application/octet-stream' } })).catch(function () {});
+          if (cache) cache.put(model.key, new Response(buf, { headers: { 'Content-Type': 'application/octet-stream' } })).catch(function () {});
           return buf;
         });
       });
     });
   }
+  P.modelBytes = modelBytes;
+  var ortP = null;
+  P.loadOrt = function () {
+    if (!ortP) {
+      ortP = import(ORT + 'ort.min.mjs').then(function (ort) {
+        ort.env.wasm.wasmPaths = ORT;
+        ort.env.logLevel = 'error';
+        ort.env.wasm.numThreads = window.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
+        return ort;
+      });
+      ortP.catch(function () { ortP = null; });
+    }
+    return ortP;
+  };
   var sessionP = null;
   function session(onProgress) {
     if (sessionP) return sessionP;
-    sessionP = import(ORT + 'ort.min.mjs').then(function (ort) {
-      ort.env.wasm.wasmPaths = ORT;
-      ort.env.logLevel = 'error';
-      ort.env.wasm.numThreads = window.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
-      return modelBytes(onProgress).then(function (buf) {
+    sessionP = P.loadOrt().then(function (ort) {
+      return modelBytes(MODEL, onProgress).then(function (buf) {
         var make = function (eps) { return ort.InferenceSession.create(buf, { executionProviders: eps, graphOptimizationLevel: 'all', logSeverityLevel: 3 }); };
         var p = navigator.gpu ? make(['webgpu']).catch(function (e) { console.warn('WebGPU unavailable for the subject model, using WASM', e); return make(['wasm']); }) : make(['wasm']);
         return p.then(function (s) { return { ort: ort, s: s }; });
@@ -1055,7 +1090,7 @@
   function liveMask(img, kind) {
     var nat = natural(img), s = Math.min(1, 2048 / Math.max(nat[0], nat[1])), w = Math.max(1, Math.round(nat[0] * s)), h = Math.max(1, Math.round(nat[1] * s));
     var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d');
-    var url = kind === 'alpha' ? maskUrls(img).alpha : img.pbArea;
+    var url = kind === 'alpha' ? maskUrls(img).alpha : kind === 'area' ? img.pbArea : null;
     var el = maskEl(url);
     x.fillStyle = kind === 'alpha' ? '#fff' : '#000'; x.fillRect(0, 0, w, h);
     if (el) x.drawImage(el, 0, 0, w, h);
@@ -1125,15 +1160,15 @@
     if (!isImage(img)) return;
     if (brush) P.endBrush(true);
     if (PB.cropping) PB.endCrop(true);
-    var mask = liveMask(img, kind);
+    var mask = liveMask(img, kind), key = kind === 'heal' ? 'area' : kind;
     img._pbLive = img._pbLive || {};
-    img._pbLive[kind] = mask;
+    img._pbLive[key] = mask;
     var saved = { pbMask: img.pbMask, pbArea: img.pbArea, selectable: img.selectable, evented: img.evented };
     if (kind === 'alpha' && !img.pbMask) img.pbMask = 'live';
     if (kind === 'area' && !img.pbArea) img.pbArea = 'live';
     img._pbView = kind === 'alpha' ? { ghost: (mode || 'erase') === 'restore' } : { area: true };
     var el = canvas.upperCanvasEl;
-    brush = { img: img, kind: kind, mode: mode || (kind === 'alpha' ? 'erase' : 'paint'), size: 48, hard: 0.55, mask: mask, saved: saved, el: el };
+    brush = { img: img, kind: kind, key: key, mode: mode || (kind === 'alpha' ? 'erase' : 'paint'), size: 48, hard: kind === 'heal' ? 0.8 : 0.55, mask: mask, saved: saved, el: el };
     canvas.discardActiveObject();
     canvas.selection = false;
     canvas.getObjects().forEach(function (o) { o._pbWasEvented = o.evented; o.evented = false; });
@@ -1154,10 +1189,12 @@
     if (!brush) return;
     var x = brush.mask.getContext('2d');
     x.fillStyle = brush.kind === 'alpha' ? '#fff' : '#000'; x.fillRect(0, 0, brush.mask.width, brush.mask.height);
+    brush.changed = brush.kind !== 'heal';
     if (brush.kind === 'alpha' && brush.img.pbSubject && brush.saved.pbMask) {
       var el = maskEl(brush.img.pbSubject); if (el) x.drawImage(el, 0, 0, brush.mask.width, brush.mask.height);
     }
-    brush.changed = true; redraw();
+    if (brush.kind !== 'heal') brush.changed = true;
+    redraw();
   };
   P.endBrush = function (apply) {
     if (!brush) return;
@@ -1173,20 +1210,25 @@
     document.body.classList.remove('is-brushing');
     var img = b.img;
     delete img._pbView;
-    if (apply && b.changed) {
+    var heal = b.kind === 'heal' && apply && b.changed ? b.mask : null;
+    if (b.kind === 'heal') {
+      img.pbMask = b.saved.pbMask; img.pbArea = b.saved.pbArea;
+    } else if (apply && b.changed) {
       var url = b.mask.toDataURL('image/png');
       maskCache[url] = { el: b.mask, ok: true, wait: [] };
       if (b.kind === 'alpha') img.pbMask = url; else img.pbArea = url;
     } else {
       img.pbMask = b.saved.pbMask; img.pbArea = b.saved.pbArea;
     }
-    if (img._pbLive) delete img._pbLive[b.kind];
+    if (img._pbLive) delete img._pbLive[b.key];
     P.render(img);
     if (canvas.getObjects().indexOf(img.group || img) > -1) canvas.setActiveObject(img.group || img);
     canvas.requestRenderAll();
-    if (apply && b.changed) PB.commit();
+    if (apply && b.changed && !heal) PB.commit();
     PB.emit('brush', null);
     PB.emit('photo', img);
+    // Magic eraser: the brushed area is filled once the brush closes.
+    if (heal && P.heal) P.heal(img, heal);
   };
   document.addEventListener('keydown', function (e) {
     if (!brush) return;
