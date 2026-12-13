@@ -174,7 +174,7 @@
       dlg.close();
       PB.gotoPage(at, true);
       PB.regenerateAllThumbs(); PB.scheduleSave();
-      PB.toast(out.length + ' pages added at the end.');
+      PB.toast(out.length + (out.length === 1 ? ' page' : ' pages') + ' added at the end.');
     }).catch(function (e) { console.error(e); PB.toast('Bulk create stopped: ' + (e && e.message ? e.message : 'something went wrong.')); go.disabled = false; go.textContent = 'Make pages'; });
   });
 })();

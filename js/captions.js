@@ -268,7 +268,7 @@
     if (!src) src = { track: { at: PB.pageStart(state.current) }, from: 0 }; // typed captions with nothing playing: time from this page
     var n = addCaptions(list.filter(function (c) { return c.text.trim(); }), src, $d('.cap-style').value);
     dlg.close();
-    PB.toast(n ? n + ' captions added. Each shows for its time when the design plays.' : 'No captions were added.');
+    PB.toast(n ? n + (n === 1 ? ' caption added. It shows' : ' captions added. Each shows') + ' for its time when the design plays.' : 'No captions were added.');
     if (n && PB.timeline) PB.timeline.show(true);
   });
 })();
