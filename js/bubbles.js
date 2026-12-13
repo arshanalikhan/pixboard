@@ -96,7 +96,7 @@
     var pad = t.padding || 0;
     return { w: t.width + pad * 2, h: t.height + pad * 2 };
   }
-  function strokeWidth(b, t) { return (b.width == null ? 30 : b.width) / 100 * t.fontSize * 0.12; }
+  function strokeWidth(b, t) { return (b.width == null ? 30 : b.width) / 100 * t.fontSize * 0.2; }
 
   /* ---------- Drawing ---------- */
   function trace(ctx, g) {

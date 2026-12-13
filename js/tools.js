@@ -151,11 +151,11 @@
   }
   function fitBox(aw, ah, maxW, maxH) { var s = Math.min(maxW / aw, maxH / ah); return { w: aw * s, h: ah * s }; }
   function shadow(x, blur, dy, a) { x.shadowColor = 'rgba(20,24,35,' + (a || 0.28) + ')'; x.shadowBlur = blur; x.shadowOffsetY = dy; }
+  function mockBg(kind) { return kind === 'poster' ? '#e6e0d6' : '#e6eaf0'; }
   PB.drawMockup = function (kind, img) {
     var W = 1600, H = 1200, c = document.createElement('canvas'); c.width = W; c.height = H;
-    var x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, kind === 'poster' ? '#e9e4dc' : '#eef1f5'); g.addColorStop(1, kind === 'poster' ? '#d9d2c6' : '#d8dde6');
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    var x = c.getContext('2d');
+    x.fillStyle = mockBg(kind); x.fillRect(0, 0, W, H); // flat, so the page around it can match
     var ar = img.width / img.height;
     if (kind === 'phone') {
       var ph = 1000, pw = ph * 0.49, px = (W - pw) / 2, py = (H - ph) / 2;
@@ -182,7 +182,6 @@
       drawCover(x, img, bx, by + 64, bw, bh - 64); x.restore();
     } else if (kind === 'poster') {
       var pb = fitBox(img.width, img.height, 720, 840), fx = (W - pb.w) / 2, fy = (H - pb.h) / 2 - 30, f = 34, m = 46;
-      x.fillStyle = 'rgba(0,0,0,0.05)'; x.fillRect(0, H - 150, W, 150);
       x.save(); shadow(x, 50, 26, 0.32); x.fillStyle = '#2a2622'; x.fillRect(fx - f - m, fy - f - m, pb.w + 2 * (f + m), pb.h + 2 * (f + m)); x.restore();
       x.fillStyle = '#fbfaf7'; x.fillRect(fx - m, fy - m, pb.w + 2 * m, pb.h + 2 * m);
       x.drawImage(img, fx, fy, pb.w, pb.h);
@@ -200,12 +199,12 @@
       return new Promise(function (resolve, reject) { var im = new Image(); im.onload = function () { resolve(im); }; im.onerror = reject; im.src = url; });
     });
   }
-  function addPageWithImage(c) {
+  function addPageWithImage(c, bg) {
     var img = new fabric.Image(c), s = Math.min(PB.W() / c.width, PB.H() / c.height);
     img.set({ scaleX: s, scaleY: s, name: 'Mockup' });
     img.setPositionByOrigin(new fabric.Point(PB.W() / 2, PB.H() / 2), 'center', 'center');
     var o = img.toObject(PB.EXTRA); o.src = c.toDataURL('image/jpeg', 0.92);
-    PB.addPage(JSON.stringify({ version: fabric.version, objects: [o], background: '#eef1f5' }), state.pages.length);
+    PB.addPage(JSON.stringify({ version: fabric.version, objects: [o], background: bg || '#ffffff' }), state.pages.length);
   }
 
   /* ---------- Translate (the browser's own on-device translator) ---------- */
@@ -504,7 +503,7 @@
             out.innerHTML = '';
             var prev = h('img', { class: 'mock-prev', alt: m[1] + ' mockup' }); prev.src = c.toDataURL('image/jpeg', 0.85); out.appendChild(prev);
             var acts = h('div', { class: 'tool-acts' });
-            var add = h('button', { class: 'btn small primary', text: 'Add as a new page' }); add.addEventListener('click', function () { addPageWithImage(c); PB.toast('Mockup added as the last page.'); });
+            var add = h('button', { class: 'btn small primary', text: 'Add as a new page' }); add.addEventListener('click', function () { addPageWithImage(c, mockBg(m[0])); PB.toast('Mockup added as the last page.'); });
             var dl = h('button', { class: 'btn small', text: 'Download PNG' }); dl.addEventListener('click', function () { c.toBlob(function (bl) { PB.download(bl, PB.safeName() + '-' + m[0] + '-mockup.png'); }); });
             acts.appendChild(add); acts.appendChild(dl); out.appendChild(acts);
           });
