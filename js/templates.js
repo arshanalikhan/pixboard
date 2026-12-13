@@ -251,10 +251,13 @@
   L.minimal = function (W, H, p, f, c) {
     var u = Math.min(W, H) / 1080, o = [];
     var tw = W * 0.8, ts = fit(c.title, tw, 200 * u, f, 3);
+    var cw = (f && (f.cond || f.script)) ? 0.42 : (f && f.serif) ? 0.52 : 0.58, tl = Math.min(3, Math.max(1, Math.ceil(String(c.title).length * cw * ts / tw)));
+    var room = c.sub ? H * 0.42 : H * 0.55;
+    if (ts * 1.05 * tl > room) { ts = room / (1.05 * tl); tl = Math.min(3, Math.max(1, Math.ceil(String(c.title).length * cw * ts / tw))); }
     o.push(R({ left: W * 0.08, top: H * 0.12, width: 90 * u, height: 10 * u, fill: p.accent }));
     if (c.kicker) o.push(T(c.kicker, { left: W * 0.08, top: H * 0.12 + 40 * u, width: tw, fontFamily: f.b, fontSize: 32 * u, fill: p.ink, opacity: 0.7 }));
     o.push(T(c.title, { left: W * 0.08, top: H * 0.3, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: 1.02 }));
-    if (c.sub) o.push(T(c.sub, { left: W * 0.08, top: H * 0.3 + ts * 3.4, width: W * 0.7, fontFamily: f.b, fontSize: 34 * u, fill: p.ink, opacity: 0.8, lineHeight: 1.35 }));
+    if (c.sub) o.push(T(c.sub, { left: W * 0.08, top: H * 0.3 + ts * 1.05 * tl + 60 * u, width: W * 0.7, fontFamily: f.b, fontSize: 34 * u, fill: p.ink, opacity: 0.8, lineHeight: 1.35 }));
     if (c.foot) o.push(T(c.foot, { left: W * 0.08, top: H - 110 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: p.accent }));
     return { background: p.bg, objects: o };
   };
