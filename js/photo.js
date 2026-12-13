@@ -899,9 +899,10 @@
     if (sessionP) return sessionP;
     sessionP = P.loadOrt().then(function (ort) {
       return modelBytes(MODEL, onProgress).then(function (buf) {
-        var make = function (eps) { return ort.InferenceSession.create(buf, { executionProviders: eps, graphOptimizationLevel: 'all', logSeverityLevel: 3 }); };
-        var p = navigator.gpu ? make(['webgpu']).catch(function (e) { console.warn('WebGPU unavailable for the subject model, using WASM', e); return make(['wasm']); }) : make(['wasm']);
-        return p.then(function (s) { return { ort: ort, s: s }; });
+        // WASM only: on WebGPU this half-precision model can run without an error yet return a mask that
+        // marks the whole photo as background, which removed everything.
+        return ort.InferenceSession.create(buf, { executionProviders: ['wasm'], graphOptimizationLevel: 'all', logSeverityLevel: 3 })
+          .then(function (s) { return { ort: ort, s: s }; });
       });
     });
     sessionP.catch(function () { sessionP = null; });
@@ -1023,11 +1024,31 @@
   var busy = 0;
   function setBusy(on) { busy += on ? 1 : -1; document.body.classList.toggle('busy', busy > 0); }
   // Finds the main subject of a photo. Resolves to a mask canvas and stores it on the image.
+  // A mask with nothing above half strength found no subject (or came from the broken WebGPU run).
+  function maskMax(el) {
+    var c = el, d;
+    if (!el.getContext) { c = document.createElement('canvas'); c.width = el.naturalWidth || el.width; c.height = el.naturalHeight || el.height; c.getContext('2d').drawImage(el, 0, 0); }
+    d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    var mx = 0; for (var i = 0; i < d.length; i += 4) if (d[i] > mx) mx = d[i];
+    return mx;
+  }
+  function maskIsEmpty(url) {
+    return new Promise(function (resolve) {
+      var im = new Image();
+      im.onload = function () { try { resolve(maskMax(im) < 128); } catch (e) { resolve(false); } };
+      im.onerror = function () { resolve(false); };
+      im.src = url;
+    });
+  }
   P.findSubject = function (img, opts) {
     opts = opts || {};
     if (!isImage(img) || !img._originalElement) return Promise.reject(new Error('no image'));
     if (img.pbSubject && !opts.force) {
-      return new Promise(function (resolve) { var el = maskEl(img.pbSubject, function () { resolve(maskEl(img.pbSubject)); }); if (el) resolve(el); });
+      var url0 = img.pbSubject;
+      return maskIsEmpty(url0).then(function (empty) {
+        if (empty) return P.findSubject(img, Object.assign({}, opts, { force: true }));
+        return new Promise(function (resolve) { var el = maskEl(url0, function () { resolve(maskEl(url0)); }); if (el) resolve(el); });
+      });
     }
     // A second click while the first search runs waits for the same result.
     if (img._pbFinding && img._pbFinding.src === img._originalElement) return img._pbFinding.p;
@@ -1072,12 +1093,23 @@
     if (!isImage(img)) return Promise.resolve();
     if (img.pbEmpty) { PB.toast('Add a photo to this frame first.'); return Promise.resolve(); }
     if (img.pbOrigSrc) { PB.toast('The background is already removed. Use Restore original in Edit image to undo it.'); return Promise.resolve(); }
-    if (img.pbMask) { P.startBrush(img, 'alpha'); return Promise.resolve(); }
-    return P.findSubject(img).then(function () {
-      img.set('pbMask', 'subject');
-      P.render(img); canvas.requestRenderAll(); PB.commit();
-      PB.toast('Background removed. Use Erase or Restore in Edit image to touch up the edges.', 4500);
-      PB.emit('photo', img);
+    // A cut-out made with an empty mask shows nothing: find the subject again instead of opening the brush.
+    var broken = img.pbMask === 'subject' && img.pbSubject ? maskIsEmpty(img.pbSubject) : Promise.resolve(false);
+    return broken.then(function (redo) {
+      if (img.pbMask && !redo) { P.startBrush(img, 'alpha'); return; }
+      return P.findSubject(img, { force: redo }).then(function (mask) {
+        var none = false;
+        try { none = maskMax(mask) < 128; } catch (e) { none = false; }
+        if (none) {
+          if (img.pbMask) { img.set('pbMask', null); P.render(img); canvas.requestRenderAll(); PB.commit(); PB.emit('photo', img); }
+          PB.toast('Could not find a main subject in this photo, so nothing was removed.', 5000);
+          return;
+        }
+        img.set('pbMask', 'subject');
+        P.render(img); canvas.requestRenderAll(); PB.commit();
+        PB.toast(redo ? 'Background removed again, this time keeping the subject.' : 'Background removed. Use Erase or Restore in Edit image to touch up the edges.', 4500);
+        PB.emit('photo', img);
+      });
     }).catch(function (e) { console.warn(e); });
   };
   P.restoreBackground = function (img) {

@@ -481,7 +481,20 @@
     upP.catch(function () { upP = null; });
     return upP;
   }
-  function badOutput(d) { for (var i = 0; i < d.length; i += 97) if (!(d[i] > -0.5 && d[i] < 1.5)) return true; return false; }
+  // A correct 2x result stays close to a plain 2x enlargement of its input (it only sharpens), so a tile
+  // that differs a lot, or has values out of range, came from a GPU that ran the model wrongly.
+  function badOutput(r, f, pw, ph) {
+    var d = r.data, RW = r.dims[3], RH = r.dims[2], rp = RW * RH, plane = pw * ph, diff = 0, n = 0;
+    for (var y = 0; y < RH; y += 3) for (var x = 0; x < RW; x += 3) {
+      var o = y * RW + x, i = Math.min(ph - 1, y >> 1) * pw + Math.min(pw - 1, x >> 1);
+      for (var c = 0; c < 3; c++) {
+        var v = d[c * rp + o];
+        if (!(v > -0.5 && v < 1.5)) return true;
+        diff += Math.abs(v - f[c * plane + i]); n++;
+      }
+    }
+    return n > 0 && diff / n > 0.12;
+  }
   var TILE = 192, PAD = 8;
   P.upscale = function (img) {
     if (!guard(img)) return Promise.resolve();
@@ -513,7 +526,7 @@
             var feeds = {}; feeds[m.s.inputNames[0]] = new m.ort.Tensor('float32', f, [1, 3, ph, pw]);
             return m.s.run(feeds).then(function (res) {
               var out = res[m.s.outputNames[0]];
-              if (m.gpu && badOutput(out.data)) throw new Error('bad GPU output');
+              if (m.gpu && badOutput(out, f, pw, ph)) throw new Error('bad GPU output');
               return out;
             });
           };
