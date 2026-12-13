@@ -364,6 +364,7 @@
     if (PB.uploads.some(function (u) { return u.src === src; })) return;
     PB.uploads.push({ id: PB.uid(), src: src, name: name || 'Upload' }); saveUploads(); renderUploads();
   };
+  PB.addMediaUpload = function (rec) { addMediaUpload(rec); };
   function addMediaUpload(rec) {
     PB.uploads.push({ id: PB.uid(), kind: rec.kind, media: rec.id, name: rec.name, poster: rec.poster || null, duration: rec.duration || 0, w: rec.w || 0, h: rec.h || 0 });
     saveUploads();

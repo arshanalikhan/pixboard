@@ -28,6 +28,8 @@ Live: https://arshanalikhan.github.io/pixboard/
 - Expand a photo to all sides, the page shape or a set ratio (square, 4:5, 9:16, 16:9, 3:2); hidden parts of a cropped photo come back first and new edges are filled with matching texture
 - Upscale a photo to twice its resolution with a super-resolution model that runs in your browser
 - Grab text: turns the text in a photo into editable text boxes in a matching size and color, and removes it from the photo
+- Speech bubbles: 7 styles (round, oval, square, thought, shout, whisper, caption box) with text you type straight into the bubble, a tail you point in any of 6 directions and your own colors
+- 3D text: extruded letters with depth, direction and side color
 - Draw: pen, marker, highlighter and eraser
 - Brand kit: logos, brand colors and brand fonts, saved in your browser
 - Videos: upload, play on the page, trim to the part you want, split a clip in two (press S where you want to cut), speed from 0.25x to 4x with the sound keeping its pitch, volume and mute, loop until the page ends, crop, flip, shapes and borders
@@ -40,6 +42,17 @@ Live: https://arshanalikhan.github.io/pixboard/
 - Rulers, draggable guides, column and row guide presets, margins and print bleed
 - Resize a design (or a copy of it) to any size, with content scaled to fit
 - Find and replace text
+- Tools panel:
+  - Bulk create: paste spreadsheet rows or open a CSV, connect columns to the text and photos on a page, and get one page per row
+  - Import a PDF as a new design with its text editable, in place, over a picture of the rest of the page
+  - Captions: timed captions from the speech in a video or audio track, made in your browser by a Whisper model, or from an .srt or .vtt file; edit them and download an .srt
+  - Voiceover: record your voice while the design plays; it lands on the timeline as an audio track
+  - Beat sync: finds the beat of your music and moves page changes onto it
+  - Styles: change fonts and colors across a page or the whole design in one click, keeping light and dark where they were
+  - Color palettes: pull the main colors from a photo, and see complementary, analogous, triadic and other matching colors
+  - Mockups: your page on a phone, laptop, tablet, browser window, framed poster or printed card, added as a page or downloaded
+  - Translate the text of a page or the design, with the translator built into the browser (recent Chrome and Edge on computers)
+  - Version history: a version when you open a design and every 10 minutes after, plus versions you name; restore one or open it as a copy
 - Present full screen, with autoplay, or in presenter view: your notes, the next page and a timer in a second window (or beside the page when the browser blocks new windows)
 - Present and record: record yourself presenting with your camera in a corner bubble and your voice, then download the video or add it to your uploads
 - Magic shortcuts while presenting: B blur, C confetti, D drumroll, M mic drop, O bubbles, Q quiet, U curtain call, X clear, 1 to 9 for a timer in minutes (press ? while presenting to see them)
@@ -53,6 +66,8 @@ Live: https://arshanalikhan.github.io/pixboard/
 - Watermark on downloads: your text tiled across the page, large in the center or in a corner, with adjustable opacity. Only the download gets it; the design stays as it is
 - Share link: the whole design travels inside the link, so anyone can view it as a presentation and make an editable copy. Nothing is uploaded anywhere.
 - Pixboard project files (`.pixboard.json`) to move designs between devices
+- Web page: one HTML file with every page and its links, ready to host anywhere
+- Embed code for the share link, to put a design on a website
 
 ## Run it locally
 
@@ -85,6 +100,12 @@ js/export.js               PNG, JPG, PDF, SVG, video, GIF and ZIP downloads
 js/photo.js                Photo engine: filters, adjustments, effects, selective edits, shadows, background remover and brushes
 js/photo-tools.js          Magic eraser, expand, upscale, grab text (with the fill engine they share) and download watermarks
 js/features.js             Top bar, File menu, zoom, rulers and guides, resize, find and replace, share links
+js/bubbles.js              Speech bubbles
+js/bulk.js                 Bulk create from spreadsheet rows
+js/captions.js             Captions: speech to text in the browser, .srt and .vtt
+js/pdf-import.js           PDF import with editable text
+js/voiceover.js            Voiceover recording
+js/tools.js                Tools panel: styles, palettes, mockups, translate, beat sync, version history, web page download, embed code
 js/home.js                 Home dashboard, routing, creating and opening designs, shared view links
 js/store.js                Design storage in IndexedDB
 js/templates.js            Design sizes and the template library
@@ -97,7 +118,7 @@ vendor/                    Third-party libraries and icon and sticker sets
 ## Notes
 
 - Designs, uploads and your brand kit are stored in your own browser (IndexedDB). Save a project file to move them to another computer.
-- Fonts load from Google Fonts and stock photos from Openverse and Picsum. Video encoding (Mediabunny), the subject model behind the background remover (about 100 MB), the upscaler model (8 MB) and the text reader (Tesseract, about 5 MB) load from public CDNs the first time you use them and stay in your browser's cache afterwards. The magic eraser and expand run fully offline.
+- Fonts load from Google Fonts and stock photos from Openverse and Picsum. Video encoding (Mediabunny), the subject model behind the background remover (about 100 MB), the upscaler model (8 MB) the text reader (Tesseract, about 5 MB), the caption model (Whisper, about 40 MB, or 150 MB for the more accurate one) and the PDF reader (pdf.js) load from public CDNs the first time you use them and stay in your browser's cache afterwards. The magic eraser and expand run fully offline.
 - `vendor/fabric.min.js` carries two small fixes to Fabric.js 5.3.0 (a crash when saving text without style data, and a text baseline warning in recent Chrome).
 
 ## License

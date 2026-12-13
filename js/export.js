@@ -120,7 +120,8 @@
     if (PB.watermark && PB.watermark.forExport) PB.watermark.active = PB.watermark.forExport(t);
     var job;
     try {
-      job = t === 'json' ? Promise.resolve(PB.saveProjectFile()) :
+      job = PB.exporters && PB.exporters[t] ? PB.exporters[t](pages, setProgress) :
+        t === 'json' ? Promise.resolve(PB.saveProjectFile()) :
         (t === 'png' || t === 'jpeg') ? exportImages(pages, t) :
         t === 'svg' ? exportSVG(pages) :
         t === 'pptx' ? PB.exportPPTX(pages, setProgress, $('#exportPptxText').checked) :

@@ -24,6 +24,7 @@
     return { i: 0, t: 0, start: 0 };
   }
   TL.playhead = function () { return head; };
+  TL.seek = function (T) { seek(T); };
   TL.selected = function () { return selTrack ? M.trackById(selTrack) : null; };
   TL.isShown = function () { return shown; };
 
@@ -274,6 +275,8 @@
       PB.toast('The audio now ends with the design. Drag its ends in the timeline to trim it further.', 3500);
     }, { label: 'Fit to design', cls: 'labeled' }));
     ctx.appendChild(h('span', { class: 'trim-len' }, M.fmtTime(tr.len)));
+    if (PB.openCaptions) ctx.appendChild(btn('captions', 'Captions: write the speech in this audio as timed text', function () { PB.openCaptions({ track: tr }); }, { label: 'Captions', cls: 'labeled' }));
+    if (PB.beatSync) ctx.appendChild(btn('drum', 'Beat sync: change pages on the beat of this audio', function () { PB.beatSync(tr); }, { label: 'Beat sync', cls: 'labeled' }));
     ctx.appendChild(sep());
     ctx.appendChild(btn('trash-2', 'Delete this audio (Delete)', function () { deleteTrack(tr.id); }, { label: 'Delete', cls: 'labeled' }));
     ctx.appendChild(h('span', { class: 'spacer' }));
