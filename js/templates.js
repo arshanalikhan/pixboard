@@ -645,3 +645,42 @@
   window.PIX_TPL_KIT = { TYPES: TYPES, type: type, P: P, F: F, PH: PH, photo: photo, T: T, R: R, C: C, POLY: POLY, PATH: PATH, IMG: IMG,
     lin: lin, fit: fit, L: L };
 })();
+
+/* Template search: every word of the query has to match the template's name, tags or size name.
+ * A word also matches its singular ("sports" finds "sport") and a few common other words for the
+ * same thing ("soccer" finds football templates, "gym" finds fitness ones).
+ */
+(function () {
+  'use strict';
+  var ALIAS = {
+    soccer: 'football', futbol: 'football', footy: 'football', football: 'soccer rugby', sport: 'sports fitness', sports: 'sport fitness',
+    gym: 'fitness workout', workout: 'fitness gym', fitness: 'gym workout', exercise: 'fitness workout gym', training: 'workout coaching',
+    pingpong: 'table tennis ping pong', tt: 'table tennis', game: 'match sports gaming', games: 'match sports gaming', match: 'versus game',
+    gaming: 'esports game', gamer: 'esports gaming', esport: 'esports', marathon: 'running run', jog: 'running', jogging: 'running',
+    bike: 'cycling', bicycle: 'cycling', biking: 'cycling', swim: 'swimming', karate: 'martial', judo: 'martial', taekwondo: 'martial',
+    xmas: 'christmas', bday: 'birthday', bdays: 'birthday', deepavali: 'diwali', ramzan: 'ramadan', eid: 'ramadan', holi: 'colors',
+    party: 'birthday event celebration', celebration: 'party festival', festival: 'festivals holiday', festivals: 'festival holiday', holiday: 'festival season',
+    school: 'education class', class: 'education lesson', teacher: 'education school', study: 'education', college: 'education university',
+    restaurant: 'food menu cafe', cafe: 'coffee food', drinks: 'food drink', meal: 'food',
+    job: 'hiring career resume', jobs: 'hiring career', hiring: 'job career', vacancy: 'hiring job',
+    sale: 'offer discount deal', offer: 'sale discount deal', discount: 'sale offer', deal: 'sale offer',
+    doctor: 'clinic medical health', hospital: 'clinic medical', health: 'wellness medical', dentist: 'clinic dental',
+    wedding: 'marriage invite', marriage: 'wedding', thanks: 'thank', thankyou: 'thank',
+    meeting: 'business', company: 'business corporate', startup: 'business tech', podcast: 'podcast album', music: 'concert song band',
+    concert: 'music live', dj: 'music party', travel: 'trip holiday tour', trip: 'travel', tour: 'travel trip', vacation: 'travel holiday'
+  };
+  function variants(w) {
+    var v = [w];
+    if (ALIAS[w]) v = v.concat(ALIAS[w].split(' ').filter(Boolean));
+    if (w.length > 4 && /ies$/.test(w)) v.push(w.slice(0, -3) + 'y');
+    else if (w.length > 4 && /(sh|ch|x|ss)es$/.test(w)) v.push(w.slice(0, -2));
+    if (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) v.push(w.slice(0, -1));
+    return v;
+  }
+  window.PIX_TPL_MATCH = function (text, q) {
+    var t = (text || '').toLowerCase();
+    return (q || '').toLowerCase().trim().split(/\s+/).filter(Boolean).every(function (w) {
+      return variants(w).some(function (x) { return t.indexOf(x) > -1; });
+    });
+  };
+})();
