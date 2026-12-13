@@ -1,9 +1,0 @@
-{
-  "name": "context-mode-replica",
-  "version": "0.1.0",
-  "description": "Keeps large tool output out of the context window: sandboxed code runs, FTS5 search, session state after compaction.",
-  "license": "Elastic-2.0",
-  "mcpServers": {
-    "context-mode-replica": { "command": "node", "args": ["--no-warnings", "${CLAUDE_PLUGIN_ROOT}/bin/context-mode-replica.mjs", "serve"] }
-  }
-}
