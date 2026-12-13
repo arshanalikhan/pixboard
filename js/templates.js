@@ -34,7 +34,16 @@
     { id: 'certificate', name: 'Certificate', w: 2000, h: 1414, group: 'Print' },
     { id: 'menu', name: 'Menu', w: 1240, h: 1754, group: 'Print' },
     { id: 'desktop-wallpaper', name: 'Desktop wallpaper', w: 1920, h: 1080, group: 'Personal' },
-    { id: 'phone-wallpaper', name: 'Phone wallpaper', w: 1080, h: 1920, group: 'Personal' }
+    { id: 'phone-wallpaper', name: 'Phone wallpaper', w: 1080, h: 1920, group: 'Personal' },
+    { id: 'li-post', name: 'LinkedIn post', w: 1200, h: 1200, group: 'Social media' },
+    { id: 'ad-rect', name: 'Web ad (rectangle)', w: 600, h: 500, group: 'Marketing' },
+    { id: 'leaderboard', name: 'Web banner (leaderboard)', w: 1456, h: 180, group: 'Marketing' },
+    { id: 'book-cover', name: 'Book cover', w: 1600, h: 2560, group: 'Print' },
+    { id: 'album-cover', name: 'Album cover', w: 1400, h: 1400, group: 'Personal' },
+    { id: 'ticket', name: 'Ticket', w: 2000, h: 700, group: 'Print' },
+    { id: 'gift-card', name: 'Gift card', w: 1500, h: 900, group: 'Print' },
+    { id: 'bookmark', name: 'Bookmark', w: 600, h: 1800, group: 'Print' },
+    { id: 'label', name: 'Label or sticker', w: 1200, h: 1200, group: 'Print' }
   ];
   function type(id) { for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i]; return TYPES[0]; }
 
@@ -603,7 +612,7 @@
       if (lname === 'frame' && cat.id === 'invite' && i > 0) font = F[['classic', 'editorial'][i % 2]];
       var name = (copy.title || copy.sub || cat.name).replace(/\n/g, ' ');
       list.push({
-        id: cat.id + '-' + i, name: name, category: cat.id, w: t.w, h: t.h, typeName: t.name,
+        id: cat.id + '-' + i, name: name, category: cat.id, w: t.w, h: t.h, typeName: t.name, typeId: t.id,
         tags: [cat.name, cat.tags, lname, copy.kicker || '', copy.sub || ''].join(' ').toLowerCase(),
         fonts: [font.h, font.b],
         build: (function (fn, pal, font, copy) { return function (W, H) { return fn(W, H, pal, font, copy); }; })(L[lname], pal, font, copy)
@@ -613,7 +622,9 @@
 
   // The hand-made featured designs from version 1.
   (window.PIX_FEATURED || []).forEach(function (t, i) {
-    list.push({ id: 'featured-' + i, name: t.name, category: 'featured', w: t.w, h: t.h, typeName: t.w + ' x ' + t.h, tags: ('featured ' + t.name).toLowerCase(), build: t.build, fonts: [] });
+    var ft = TYPES.filter(function (x) { return x.w === t.w && x.h === t.h; })[0];
+    list.push({ id: 'featured-' + i, name: t.name, category: 'featured', w: t.w, h: t.h, typeName: ft ? ft.name : t.w + ' x ' + t.h, typeId: ft ? ft.id : '',
+      tags: ('featured ' + t.name + ' ' + (ft ? ft.name + ' ' + ft.group : '')).toLowerCase(), build: t.build, fonts: [] });
   });
 
   var categories = [{ id: 'featured', name: 'Featured' }].concat(CATS.map(function (c) { return { id: c.id, name: c.name }; }));
@@ -622,4 +633,7 @@
   window.PIX_TEMPLATES = list;
   window.PIX_TEMPLATE_CATS = categories;
   window.PIX_PHOTOS = PH;
+  // The building blocks, shared with the larger generated library in templates-library.js.
+  window.PIX_TPL_KIT = { TYPES: TYPES, type: type, P: P, F: F, PH: PH, photo: photo, T: T, R: R, C: C, POLY: POLY, PATH: PATH, IMG: IMG,
+    lin: lin, fit: fit, L: L };
 })();

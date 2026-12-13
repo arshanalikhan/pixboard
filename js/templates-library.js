@@ -1,0 +1,1030 @@
+/* Pixboard template library: thousands of extra templates.
+ * Loaded after the editor starts (see PB.loadTemplateLibrary in panels.js), so the first paint stays fast.
+ * Every template here is generated from four ingredients: a layout, a color palette, a font pairing and
+ * a piece of copy. Each (copy, layout) pair is used once per category, and the palette and fonts are
+ * picked per pair, so neighbouring templates never repeat the same look.
+ * All copy, layouts and palettes are original to Pixboard. Photos are the same Picsum (Unsplash license)
+ * photos the base templates use.
+ */
+(function () {
+  'use strict';
+  var K = window.PIX_TPL_KIT;
+  if (!K || window.PIX_TEMPLATE_LIBRARY) return;
+  var T = K.T, R = K.R, C = K.C, POLY = K.POLY, PATH = K.PATH, IMG = K.IMG, lin = K.lin, fit = K.fit, photo = K.photo, L0 = K.L;
+
+  /* ---------- Colors ---------- */
+  function rgb(c) {
+    if (!c) return [0, 0, 0];
+    if (c.charAt(0) === '#') {
+      var h = c.slice(1); if (h.length === 3) h = h.replace(/(.)/g, '$1$1');
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+    var m = c.match(/[\d.]+/g) || [0, 0, 0]; return [+m[0], +m[1], +m[2]];
+  }
+  function lum(c) { var v = rgb(c); return (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) / 255; }
+  // Readable text color on top of a fill.
+  function on(c) { return lum(c) > 0.6 ? '#1d2230' : '#ffffff'; }
+  function alpha(c, a) { var v = rgb(c); return 'rgba(' + v[0] + ',' + v[1] + ',' + v[2] + ',' + a + ')'; }
+
+  var P = Object.assign({}, K.P, {
+    terracotta: { bg: '#e07a5f', bg2: '#f2cc8f', ink: '#2f3047', accent: '#3d405b', accent2: '#81b29a' },
+    sage: { bg: '#e3eadf', bg2: '#cad8c3', ink: '#28362a', accent: '#4f7552', accent2: '#d98f5c' },
+    navygold: { bg: '#0f1c3f', bg2: '#1d3263', ink: '#f6f1e7', accent: '#e3b448', accent2: '#f6f1e7' },
+    peach: { bg: '#ffe5d4', bg2: '#ffcfb3', ink: '#4a2c2a', accent: '#f25c45', accent2: '#2a9d8f' },
+    electric: { bg: '#0d0221', bg2: '#2a1458', ink: '#ffffff', accent: '#ff2a6d', accent2: '#05d9e8' },
+    candy: { bg: '#ffd6ff', bg2: '#e7c6ff', ink: '#3c096c', accent: '#ff006e', accent2: '#3a86ff' },
+    olive: { bg: '#f1efe4', bg2: '#e2dfcc', ink: '#33361f', accent: '#5f6b3a', accent2: '#cb997e' },
+    teal: { bg: '#004e64', bg2: '#0088a8', ink: '#ffffff', accent: '#ffd23f', accent2: '#9fffcb' },
+    rosegold: { bg: '#2b1d1f', bg2: '#4a3033', ink: '#fbe9e4', accent: '#e8a598', accent2: '#fbe9e4' },
+    citrus: { bg: '#fefae0', bg2: '#faedcd', ink: '#283618', accent: '#f77f00', accent2: '#606c38' },
+    paper: { bg: '#fffdf7', bg2: '#f3efe4', ink: '#1a1a1a', accent: '#1a1a1a', accent2: '#ff4d2e' },
+    dusk: { bg: '#2e1a47', bg2: '#5b3a8c', ink: '#f3e8ff', accent: '#c77dff', accent2: '#ffd6a5' },
+    aqua: { bg: '#e0fbfc', bg2: '#c2f0f2', ink: '#253237', accent: '#ee6c4d', accent2: '#3d5a80' },
+    espresso: { bg: '#3e2723', bg2: '#5d4037', ink: '#efebe9', accent: '#d7a86e', accent2: '#bcaaa4' },
+    neon: { bg: '#111111', bg2: '#262626', ink: '#f5f5f5', accent: '#c6ff00', accent2: '#00e5ff' },
+    pastel: { bg: '#f8f1ff', bg2: '#e3f2fd', ink: '#37306b', accent: '#8f6bff', accent2: '#ff8fa3' },
+    crimson: { bg: '#fff8f0', bg2: '#f6e6d6', ink: '#2b2d42', accent: '#d90429', accent2: '#2b2d42' },
+    emerald: { bg: '#064e3b', bg2: '#047857', ink: '#ecfdf5', accent: '#fbbf24', accent2: '#a7f3d0' },
+    denim: { bg: '#e8eef6', bg2: '#d3deec', ink: '#1f2a44', accent: '#3b5ba5', accent2: '#e87a5d' },
+    marigold: { bg: '#f9a620', bg2: '#ffd449', ink: '#2c1e00', accent: '#2c1e00', accent2: '#ffffff' },
+    plum: { bg: '#4a1942', bg2: '#893168', ink: '#fdf0f5', accent: '#ffc2d4', accent2: '#f7b267' },
+    ice: { bg: '#f0f6fb', bg2: '#dbe9f4', ink: '#16324f', accent: '#16324f', accent2: '#2ec4b6' },
+    carbon: { bg: '#22223b', bg2: '#4a4e69', ink: '#f2e9e4', accent: '#c9ada7', accent2: '#9a8c98' },
+    fiesta: { bg: '#ff4d6d', bg2: '#ff8fa3', ink: '#ffffff', accent: '#590d22', accent2: '#ffd166' },
+    spruce: { bg: '#f4f1de', bg2: '#e9e5cb', ink: '#1d3557', accent: '#e63946', accent2: '#457b9d' },
+    cobalt: { bg: '#1e3fbf', bg2: '#2f5cf0', ink: '#ffffff', accent: '#ffcf3f', accent2: '#ff7eb6' },
+    sand: { bg: '#efe6d8', bg2: '#e2d3bd', ink: '#3b2f2a', accent: '#a0522d', accent2: '#556b2f' },
+    bubblegum: { bg: '#ff9ecd', bg2: '#ffc6e2', ink: '#2d0a31', accent: '#2d0a31', accent2: '#ffffff' },
+    midnight: { bg: '#0b132b', bg2: '#1c2541', ink: '#ffffff', accent: '#5bc0be', accent2: '#ffb4a2' },
+    clay: { bg: '#f6ede4', bg2: '#ecd9c6', ink: '#3a2618', accent: '#b5543a', accent2: '#2f5d62' }
+  });
+  Object.keys(P).forEach(function (k) {
+    var p = P[k];
+    if (!p.soft) p.soft = alpha(p.accent, 0.14);
+    p.dark = lum(p.bg) < 0.5;
+  });
+
+  /* ---------- Font pairings ---------- */
+  var F = Object.assign({}, K.F, {
+    poster: { h: 'Archivo Black', hw: 'normal', b: 'Archivo' },
+    spartan: { h: 'League Spartan', hw: '900', b: 'Lexend' },
+    fat: { h: 'Abril Fatface', hw: 'normal', b: 'Lato', serif: true },
+    bodoni: { h: 'Bodoni Moda', hw: 'bold', b: 'Raleway', serif: true },
+    fraunces: { h: 'Fraunces', hw: '900', b: 'Manrope', serif: true },
+    oswald: { h: 'Oswald', hw: '700', b: 'Lato', cond: true },
+    poppins: { h: 'Poppins', hw: '800', b: 'Poppins' },
+    sora: { h: 'Sora', hw: '800', b: 'Inter' },
+    pacifico: { h: 'Pacifico', hw: 'normal', b: 'Quicksand', serif: true },
+    dancing: { h: 'Dancing Script', hw: '700', b: 'Lora', script: true },
+    lobster: { h: 'Lobster', hw: 'normal', b: 'Open Sans', serif: true },
+    prata: { h: 'Prata', hw: 'normal', b: 'Mulish', serif: true },
+    bungee: { h: 'Bungee', hw: 'normal', b: 'Rubik' },
+    mono: { h: 'Space Mono', hw: 'bold', b: 'Space Mono' },
+    kanit: { h: 'Kanit', hw: '900', b: 'Kanit' },
+    merri: { h: 'Merriweather', hw: '900', b: 'Figtree', serif: true },
+    amatic: { h: 'Amatic SC', hw: '700', b: 'Josefin Sans', cond: true },
+    titan: { h: 'Titan One', hw: 'normal', b: 'Nunito' },
+    parisienne: { h: 'Parisienne', hw: 'normal', b: 'Cormorant Garamond', script: true },
+    bangers: { h: 'Bangers', hw: 'normal', b: 'Roboto', cond: true },
+    zilla: { h: 'Zilla Slab', hw: 'bold', b: 'Work Sans', serif: true },
+    kalam: { h: 'Kalam', hw: '700', b: 'Nunito' },
+    raleway: { h: 'Raleway', hw: '900', b: 'Raleway' },
+    lora: { h: 'Lora', hw: '700', b: 'Lato', serif: true },
+    rubik: { h: 'Rubik', hw: '900', b: 'Rubik' }
+  });
+
+  /* ---------- Shared bits ---------- */
+  function U(W, H) { return Math.min(W, H) / 1080; }
+  function isLand(W, H) { return W > H * 1.2; }
+  function isTall(W, H) { return H > W * 1.25; }
+  function lines(W, H) { return isTall(W, H) ? 3 : 2; }
+  function headLH(f) { return f.cond ? 0.92 : f.script ? 1.15 : 1.04; }
+  // Rough height of a block of text, for stacking.
+  function textH(str, size, width, f, lh) {
+    var k = f && f.cond ? 0.42 : f && f.script ? 0.42 : f && f.serif ? 0.52 : 0.58;
+    var n = 0;
+    String(str || '').split('\n').forEach(function (l) { n += Math.max(1, Math.ceil(l.length * k * size / Math.max(1, width))); });
+    return n * size * (lh || 1.16);
+  }
+  // Largest size (up to max) that fits the text in a box, trying up to maxLines lines.
+  function fitBox(str, w, h, max, f, maxLines) {
+    var best = 8;
+    for (var n = 1; n <= (maxLines || 3); n++) {
+      var s = fit(str, w, max, f, n), hh = textH(str, s, w, f, headLH(f));
+      if (hh > h) s = s * h / hh;
+      if (s > best) best = s;
+    }
+    return Math.max(8, Math.min(max, fit(str, w, best, f, maxLines || 3)));
+  }
+  function button(o, label, x, y, w, h, fill, f, u, opts) {
+    opts = opts || {};
+    var r = opts.square ? 8 * u : h / 2;
+    o.push(R({ left: x, top: y, width: w, height: h, rx: r, ry: r, fill: fill, stroke: opts.stroke || null, strokeWidth: opts.stroke ? 4 * u : 0 }));
+    var fs = Math.min(h * 0.38, fit(label, w * 0.86, h * 0.38, null, 1));
+    o.push(T(opts.upper === false ? label : label.toUpperCase(), { left: x, top: y + (h - fs * 1.16) / 2, width: w, fontFamily: f.b, fontWeight: 'bold', fontSize: fs,
+      fill: opts.ink || on(fill), textAlign: 'center', charSpacing: opts.upper === false ? 0 : 120 }));
+  }
+  function btnW(label, u, min) { return Math.max(min || 260 * u, (label.length * 22 + 110) * u); }
+  function starPts(n, inner, cx, cy, r, rot) {
+    var pts = [];
+    for (var i = 0; i < n * 2; i++) {
+      var a = (i * Math.PI) / n + (rot || 0) - Math.PI / 2, rr = i % 2 ? r * inner : r;
+      pts.push({ x: cx + Math.cos(a) * rr, y: cy + Math.sin(a) * rr });
+    }
+    return pts;
+  }
+  function checkMark(x, y, s, color, sw) {
+    return PATH('M 0 ' + (s * 0.55) + ' L ' + (s * 0.38) + ' ' + (s * 0.9) + ' L ' + s + ' ' + (s * 0.12), { left: x, top: y, fill: '', stroke: color, strokeWidth: sw, strokeLineCap: 'round', strokeLineJoin: 'round' });
+  }
+
+  /* ---------- New layouts ----------
+   * Same contract as the base layouts: (W, H, palette, fonts, copy) returns { background, objects }.
+   */
+  var L = {};
+
+  // A solid color block (left on wide pages, top otherwise) carries the headline.
+  L.stripe = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], land = isLand(W, H);
+    var bw = land ? W * 0.46 : W, bh = land ? H : H * 0.5;
+    o.push(R({ left: 0, top: 0, width: bw, height: bh, fill: p.accent }));
+    var ink = on(p.accent), pad = land ? W * 0.05 : W * 0.08, tw = bw - pad * 2;
+    var ts = fit(c.title, tw, 190 * u, f, land ? 3 : 2);
+    var th = textH(c.title, ts, tw, f, headLH(f));
+    var ty = land ? (H - th) / 2 : bh - th - 70 * u;
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: pad, top: ty - 70 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: ink, charSpacing: 300, opacity: 0.85 }));
+    o.push(T(c.title, { left: pad, top: ty, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: ink, lineHeight: headLH(f) }));
+    var x2 = land ? bw + W * 0.05 : pad, w2 = land ? W - bw - W * 0.1 : W - pad * 2, y2 = land ? H * 0.3 : bh + 70 * u;
+    if (c.sub) o.push(T(c.sub, { left: x2, top: y2, width: w2, fontFamily: f.b, fontSize: fit(c.sub, w2, 42 * u, null, 3), fill: p.ink, lineHeight: 1.35 }));
+    if (c.cta) button(o, c.cta, x2, land ? H * 0.62 : H - 190 * u, Math.min(w2, btnW(c.cta, u)), 92 * u, p.accent2, f, u);
+    if (c.foot) o.push(T(c.foot, { left: x2, top: H - 90 * u, width: w2, fontFamily: f.b, fontSize: 26 * u, fill: p.ink, opacity: 0.6, textAlign: land ? 'left' : 'right' }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Four color tiles with the headline in the first one.
+  L.tiles = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], g = 18 * u, cw = (W - g * 3) / 2, ch = (H - g * 3) / 2;
+    var fills = [p.accent, p.bg2, p.bg2, p.accent2];
+    for (var i = 0; i < 4; i++) o.push(R({ left: g + (i % 2) * (cw + g), top: g + Math.floor(i / 2) * (ch + g), width: cw, height: ch, rx: 28 * u, ry: 28 * u, fill: fills[i] }));
+    var pad = 44 * u, tw = cw - pad * 2, ts = fit(c.title, tw, 150 * u, f, 3);
+    o.push(T(c.title, { left: g + pad, top: g + ch - textH(c.title, ts, tw, f, headLH(f)) - pad, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: on(p.accent), lineHeight: headLH(f) }));
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: g + pad, top: g + pad, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 24 * u, fill: on(p.accent), charSpacing: 250, opacity: 0.85 }));
+    var r = Math.min(cw, ch) * 0.3;
+    o.push(C({ left: g * 2 + cw + cw / 2 - r, top: g + ch / 2 - r, radius: r, fill: p.accent, opacity: 0.9 }));
+    o.push(C({ left: g * 2 + cw + cw / 2 - r * 0.45, top: g + ch / 2 - r * 0.45, radius: r * 0.45, fill: p.bg2 }));
+    var big = c.num || (c.cta ? c.cta : '');
+    if (big) o.push(T(big, { left: g + pad, top: g * 2 + ch + ch / 2 - fit(big, tw, 120 * u, f, 1) * 0.6, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: fit(big, tw, 120 * u, f, 1), fill: p.ink, textAlign: 'center' }));
+    if (c.sub) o.push(T(c.sub, { left: g * 2 + cw + pad, top: g * 2 + ch + pad, width: tw, fontFamily: f.b, fontSize: fit(c.sub, tw, 40 * u, null, 4), fill: on(p.accent2), lineHeight: 1.3 }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Outlined words fill the page behind a solid headline card.
+  L.echo = function (W, H, p, f, c) {
+    var u = U(W, H), o = [];
+    var word = (c.num || c.title.split(/\s+/)[0] || 'NEW').toUpperCase().replace(/[^A-Z0-9%$&!]/g, '') || 'NEW';
+    var rowS = Math.min(200 * u, H / 5), rows = Math.ceil(H / (rowS * 1.05)) + 1;
+    var row = [word, word, word, word, word, word].join('  ');
+    for (var i = 0; i < rows; i++) {
+      if (i * rowS * 1.05 - rowS * 0.3 > H) break;
+      o.push(T(row, { left: -((i % 2) * rowS * 1.4) - rowS, top: i * rowS * 1.05 - rowS * 0.3, width: W + rowS * 5, fontFamily: f.h, fontWeight: f.hw, fontSize: rowS,
+        fill: 'rgba(0,0,0,0)', stroke: p.accent, strokeWidth: Math.max(1.5, 3 * u), opacity: 0.35, lineHeight: 1, splitByGrapheme: false }));
+    }
+    var cw = Math.min(W * 0.84, H * 1.6), tw = cw * 0.84, ts = fit(c.title, tw, 170 * u, f, 2);
+    var chh = textH(c.title, ts, tw, f, headLH(f)) + (c.sub ? 130 * u : 70 * u) + (c.kicker ? 60 * u : 0);
+    var cx = (W - cw) / 2, cy = (H - chh) / 2;
+    o.push(R({ left: cx, top: cy, width: cw, height: chh, rx: 20 * u, ry: 20 * u, fill: p.accent }));
+    var y = cy + 40 * u;
+    if (c.kicker) { o.push(T(c.kicker.toUpperCase(), { left: cx, top: y, width: cw, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: on(p.accent), textAlign: 'center', charSpacing: 300 })); y += 56 * u; }
+    o.push(T(c.title, { left: cx + (cw - tw) / 2, top: y, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: on(p.accent), textAlign: 'center', lineHeight: headLH(f) }));
+    if (c.sub) o.push(T(c.sub, { left: cx + (cw - tw) / 2, top: cy + chh - 90 * u, width: tw, fontFamily: f.b, fontSize: fit(c.sub, tw, 34 * u, null, 1), fill: on(p.accent), textAlign: 'center', opacity: 0.9 }));
+    return { background: p.bg, objects: o };
+  };
+
+  // A photo in an arch with a color arch behind it.
+  L.arch = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], land = isLand(W, H);
+    var aw = land ? W * 0.34 : W * 0.58, ah = land ? H * 0.8 : Math.min(H * 0.5, aw * 1.3);
+    var ax = land ? W * 0.6 : (W - aw) / 2, ay = land ? H * 0.1 : H * 0.08;
+    o.push(R({ left: ax + 26 * u, top: ay + 26 * u, width: aw, height: ah, fill: p.accent, rx: aw / 2, ry: aw / 2 }));
+    o.push(R({ left: ax + 26 * u, top: ay + 26 * u + aw / 2, width: aw, height: ah - aw / 2, fill: p.accent }));
+    o.push(IMG(photo(c.photo || 'flowers', aw, ah), ax, ay, aw, ah, 'arch'));
+    var tx = land ? W * 0.07 : W * 0.08, tw = land ? W * 0.46 : W * 0.84, ty = land ? H * 0.28 : ay + ah + 80 * u;
+    var ts = fit(c.title, tw, (land ? 140 : 120) * u, f, 2);
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: tx, top: ty - 56 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: p.accent, textAlign: land ? 'left' : 'center', charSpacing: 300 }));
+    o.push(T(c.title, { left: tx, top: ty, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: land ? 'left' : 'center', lineHeight: headLH(f) }));
+    var sy = ty + textH(c.title, ts, tw, f, headLH(f)) + 24 * u;
+    if (c.sub) o.push(T(c.sub, { left: tx, top: sy, width: tw, fontFamily: f.b, fontSize: fit(c.sub, tw, 34 * u, null, 2), fill: p.ink, opacity: 0.8, textAlign: land ? 'left' : 'center', lineHeight: 1.35 }));
+    if (c.cta && (land || H - sy > 260 * u)) {
+      var bw = btnW(c.cta, u);
+      button(o, c.cta, land ? tx : (W - bw) / 2, land ? H * 0.72 : H - 150 * u, bw, 84 * u, p.accent2 === p.ink ? p.accent : p.accent2, f, u);
+    }
+    return { background: p.bg, objects: o };
+  };
+
+  // A tilted ribbon across the middle holds the headline.
+  L.ribbon = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], a = -6, ar = a * Math.PI / 180;
+    var bw = W * 1.5, tw = W * 0.8, ts = fit(c.title, tw, 170 * u, f, 1), bh = ts * 1.9;
+    function place(w, h) { return { left: W / 2 - (w / 2) * Math.cos(ar) + (h / 2) * Math.sin(ar), top: H / 2 - (w / 2) * Math.sin(ar) - (h / 2) * Math.cos(ar) }; }
+    var b2 = place(bw, bh * 1.25);
+    o.push(R(Object.assign({ width: bw, height: bh * 1.25, fill: p.accent2, angle: a, opacity: 0.6 }, b2, { top: b2.top + 30 * u })));
+    o.push(R(Object.assign({ width: bw, height: bh, fill: p.accent, angle: a }, place(bw, bh))));
+    o.push(T(c.title, Object.assign({ width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: on(p.accent), textAlign: 'center', angle: a, lineHeight: 1 }, place(tw, ts * 1.1))));
+    var pad = W * 0.08, w2 = W * 0.84;
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: pad, top: H * 0.12, width: w2, fontFamily: f.b, fontWeight: 'bold', fontSize: 32 * u, fill: p.ink, textAlign: 'center', charSpacing: 300 }));
+    if (c.num) o.push(T(c.num, { left: pad, top: H * 0.12 + 60 * u, width: w2, fontFamily: f.h, fontWeight: f.hw, fontSize: fit(c.num, w2, Math.min(200 * u, H * 0.18), f, 1), fill: p.accent, textAlign: 'center' }));
+    if (c.sub) o.push(T(c.sub, { left: pad, top: H * 0.72, width: w2, fontFamily: f.b, fontSize: fit(c.sub, w2, 38 * u, null, 2), fill: p.ink, textAlign: 'center', lineHeight: 1.3 }));
+    if (c.cta && H > W * 0.8) { var bw2 = btnW(c.cta, u); button(o, c.cta, (W - bw2) / 2, H - 170 * u, bw2, 88 * u, p.ink, f, u); }
+    return { background: p.bg, objects: o };
+  };
+
+  // Retro rays from the middle with the headline on a disc.
+  L.sunburst = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], cx = W / 2, cy = H * 0.46, n = 18, R2 = Math.max(W, H) * 1.2;
+    for (var i = 0; i < n; i++) {
+      var a1 = (i * 2) * Math.PI / (n * 2), a2 = (i * 2 + 1) * Math.PI / (n * 2);
+      a1 *= 2; a2 *= 2;
+      o.push(POLY([{ x: cx, y: cy }, { x: cx + Math.cos(a1) * R2, y: cy + Math.sin(a1) * R2 }, { x: cx + Math.cos(a2) * R2, y: cy + Math.sin(a2) * R2 }], { fill: p.bg2, opacity: 0.9 }));
+    }
+    var r = Math.min(W, H) * 0.34;
+    o.push(C({ left: cx - r - 16 * u, top: cy - r - 16 * u, radius: r + 16 * u, fill: p.accent2 === p.ink ? p.bg : p.accent2 }));
+    o.push(C({ left: cx - r, top: cy - r, radius: r, fill: p.accent }));
+    var tw = r * 1.5, ts = fit(c.title, tw, 130 * u, f, 3), th = textH(c.title, ts, tw, f, headLH(f));
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: cx - tw / 2, top: cy - th / 2 - 52 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 24 * u, fill: on(p.accent), textAlign: 'center', charSpacing: 250 }));
+    o.push(T(c.title, { left: cx - tw / 2, top: cy - th / 2, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: on(p.accent), textAlign: 'center', lineHeight: headLH(f) }));
+    if (c.sub) {
+      var sw = Math.min(W * 0.84, 900 * u), ss = fit(c.sub, sw * 0.88, 34 * u, null, 1);
+      o.push(R({ left: (W - sw) / 2, top: H - 160 * u, width: sw, height: 84 * u, rx: 42 * u, ry: 42 * u, fill: p.ink }));
+      o.push(T(c.sub, { left: (W - sw) / 2, top: H - 160 * u + (84 * u - ss * 1.16) / 2, width: sw, fontFamily: f.b, fontWeight: 'bold', fontSize: ss, fill: on(p.ink), textAlign: 'center' }));
+    }
+    return { background: p.bg, objects: o };
+  };
+
+  // Dot grids in two corners and a left-aligned headline.
+  L.dots = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], s = 34 * u, d = 7 * u;
+    function grid(x0, y0, color) { for (var i = 0; i < 5; i++) for (var j = 0; j < 5; j++) o.push(C({ left: x0 + i * s, top: y0 + j * s, radius: d, fill: color })); }
+    grid(W - 5 * s - 40 * u, 40 * u, p.accent);
+    grid(40 * u, H - 5 * s - 20 * u, p.accent2 === p.ink ? p.accent : p.accent2);
+    var pad = W * 0.1, tw = W * 0.78, ts = fit(c.title, tw, 180 * u, f, lines(W, H)), th = textH(c.title, ts, tw, f, headLH(f));
+    var ty = H * 0.5 - th / 2 - 30 * u;
+    if (c.kicker) o.push(T(c.kicker, { left: pad, top: ty - 70 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 32 * u, fill: p.accent }));
+    o.push(T(c.title, { left: pad, top: ty, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: headLH(f) }));
+    o.push(R({ left: pad, top: ty + th + 26 * u, width: 140 * u, height: 12 * u, rx: 6 * u, ry: 6 * u, fill: p.accent }));
+    if (c.sub) o.push(T(c.sub, { left: pad, top: ty + th + 70 * u, width: tw * 0.9, fontFamily: f.b, fontSize: fit(c.sub, tw * 0.9, 36 * u, null, 2), fill: p.ink, opacity: 0.8, lineHeight: 1.35 }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Magazine cover style: masthead, rule, big serif headline, photo below or beside.
+  L.magazine = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], land = isLand(W, H), pad = W * 0.07;
+    var mast = (c.foot || c.kicker || 'Issue 01').toUpperCase();
+    o.push(T(mast, { left: pad, top: 50 * u, width: W - pad * 2, fontFamily: f.b, fontWeight: 'bold', fontSize: 24 * u, fill: p.ink, charSpacing: 400 }));
+    o.push(R({ left: pad, top: 96 * u, width: W - pad * 2, height: 3 * u, fill: p.ink }));
+    var tw = land ? W * 0.46 : W - pad * 2, ts = fit(c.title, tw, 170 * u, f, land ? 3 : 2);
+    o.push(T(c.title, { left: pad, top: 130 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: headLH(f) }));
+    var th = textH(c.title, ts, tw, f, headLH(f));
+    if (c.sub) o.push(T(c.sub, { left: pad, top: 130 * u + th + 24 * u, width: land ? tw : tw * 0.8, fontFamily: f.b, fontSize: fit(c.sub, tw, 32 * u, null, 2), fill: p.ink, opacity: 0.75, lineHeight: 1.35 }));
+    var py = land ? 130 * u : 130 * u + th + (c.sub ? 120 : 50) * u;
+    var px = land ? W * 0.58 : pad, pw = land ? W * 0.42 - pad : W - pad * 2, ph = land ? H - py - 60 * u : H - py - 70 * u;
+    if (ph > 80 * u) o.push(IMG(photo(c.photo || 'fashion', pw, ph), px, py, pw, ph, '', { pbRadius: 0 }));
+    if (c.num && ph > 200 * u) {
+      var bs = 150 * u;
+      o.push(C({ left: px + pw - bs * 0.8, top: py - bs * 0.3, radius: bs / 2, fill: p.accent }));
+      o.push(T(c.num, { left: px + pw - bs * 0.8, top: py - bs * 0.3 + bs / 2 - fit(c.num, bs * 0.8, 52 * u, f, 1) * 0.6, width: bs, fontFamily: f.h, fontWeight: f.hw, fontSize: fit(c.num, bs * 0.8, 52 * u, f, 1), fill: on(p.accent), textAlign: 'center' }));
+    }
+    return { background: p.bg, objects: o };
+  };
+
+  // A ticket with a perforated stub.
+  L.ticket = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], land = W >= H, m = Math.min(W, H) * 0.08;
+    var x = m, y = m, w = W - 2 * m, h = H - 2 * m;
+    o.push(R({ left: x, top: y, width: w, height: h, rx: 30 * u, ry: 30 * u, fill: p.bg2 === p.bg ? '#ffffff' : p.bg2, shadow: { color: 'rgba(0,0,0,0.18)', blur: 30 * u, offsetX: 0, offsetY: 12 * u } }));
+    var card = p.bg2 === p.bg ? '#ffffff' : p.bg2, ink = on(card);
+    var cut = land ? x + w * 0.72 : y + h * 0.72, n = 14, r = 9 * u;
+    for (var i = 0; i < n; i++) {
+      if (land) o.push(C({ left: cut - r, top: y + 30 * u + i * (h - 60 * u) / (n - 1) - r, radius: r, fill: p.bg }));
+      else o.push(C({ left: x + 30 * u + i * (w - 60 * u) / (n - 1) - r, top: cut - r, radius: r, fill: p.bg }));
+    }
+    var R0 = 36 * u;
+    if (land) { o.push(C({ left: cut - R0, top: y - R0, radius: R0, fill: p.bg })); o.push(C({ left: cut - R0, top: y + h - R0, radius: R0, fill: p.bg })); }
+    else { o.push(C({ left: x - R0, top: cut - R0, radius: R0, fill: p.bg })); o.push(C({ left: x + w - R0, top: cut - R0, radius: R0, fill: p.bg })); }
+    var pad = 60 * u, tx = x + pad, tw = (land ? cut - x : w) - pad * 2, ty = y + pad;
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: tx, top: ty, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: p.accent, charSpacing: 300 }));
+    var ts = fit(c.title, tw, 150 * u, f, 2);
+    o.push(T(c.title, { left: tx, top: ty + 56 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: ink, lineHeight: headLH(f) }));
+    var sy = ty + 56 * u + textH(c.title, ts, tw, f, headLH(f)) + 20 * u;
+    if (c.sub) o.push(T(c.sub, { left: tx, top: sy, width: tw, fontFamily: f.b, fontSize: fit(c.sub, tw, 34 * u, null, 3), fill: ink, opacity: 0.8, lineHeight: 1.35 }));
+    var stub = c.num || c.cta || 'ADMIT ONE';
+    var sx = land ? cut + 20 * u : x, sw = land ? x + w - cut - 40 * u : w, sy2 = land ? y : cut, sh = land ? h : y + h - cut;
+    var ss = fit(stub, (land ? sh : sw) * 0.7, 90 * u, f, 1);
+    o.push(T(stub.toUpperCase(), land ? { left: sx + sw / 2 + ss * 0.55, top: sy2 + sh / 2 - (sh * 0.8) / 2, width: sh * 0.8, angle: 90, fontFamily: f.h, fontWeight: f.hw, fontSize: ss, fill: p.accent, textAlign: 'center' }
+      : { left: sx, top: sy2 + sh / 2 - ss * 0.6, width: sw, fontFamily: f.h, fontWeight: f.hw, fontSize: ss, fill: p.accent, textAlign: 'center' }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Soft color glows behind a frosted card.
+  L.glass = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], s = Math.min(W, H);
+    o.push(C({ left: -s * 0.15, top: -s * 0.1, radius: s * 0.45, fill: p.accent, opacity: 0.75 }));
+    o.push(C({ left: W - s * 0.5, top: H - s * 0.55, radius: s * 0.5, fill: p.accent2, opacity: 0.7 }));
+    o.push(C({ left: W * 0.55, top: H * 0.05, radius: s * 0.16, fill: p.bg2, opacity: 0.9 }));
+    var cw = Math.min(W * 0.82, H * 1.7), tw = cw * 0.82, ts = fit(c.title, tw, 150 * u, f, lines(W, H));
+    var th = textH(c.title, ts, tw, f, headLH(f)), chh = th + (c.kicker ? 70 : 0) * u + (c.sub ? 110 : 0) * u + (c.cta ? 140 : 0) * u + 110 * u;
+    chh = Math.min(chh, H * 0.9);
+    var cx = (W - cw) / 2, cy = (H - chh) / 2, light = !p.dark;
+    o.push(R({ left: cx, top: cy, width: cw, height: chh, rx: 40 * u, ry: 40 * u, fill: light ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.14)', stroke: 'rgba(255,255,255,0.55)', strokeWidth: 2 * u }));
+    var ink = light ? p.ink : '#ffffff', y = cy + 55 * u, tx = cx + (cw - tw) / 2;
+    if (c.kicker) { o.push(T(c.kicker.toUpperCase(), { left: tx, top: y, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 24 * u, fill: ink, textAlign: 'center', charSpacing: 300, opacity: 0.8 })); y += 70 * u; }
+    o.push(T(c.title, { left: tx, top: y, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: ink, textAlign: 'center', lineHeight: headLH(f) }));
+    y += th + 30 * u;
+    if (c.sub) { o.push(T(c.sub, { left: tx, top: y, width: tw, fontFamily: f.b, fontSize: fit(c.sub, tw, 32 * u, null, 2), fill: ink, textAlign: 'center', opacity: 0.85 })); y += 90 * u; }
+    if (c.cta) { var bw = btnW(c.cta, u); button(o, c.cta, (W - bw) / 2, y + 10 * u, bw, 84 * u, ink, f, u); }
+    return { background: lin(W, H, [p.bg, p.bg2]), objects: o };
+  };
+
+  // A large quote mark, the quote and who said it.
+  L.quote = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], pad = W * 0.1, tw = W * 0.8;
+    var q = c.title, ts = fit(q, tw, 110 * u, f, isTall(W, H) ? 5 : 4), th = textH(q, ts, tw, f, 1.2);
+    var ty = (H - th) / 2 + 40 * u;
+    o.push(T('“', { left: pad - 20 * u, top: ty - 330 * u, width: 300 * u, fontFamily: 'Playfair Display', fontWeight: 'bold', fontSize: 420 * u, fill: p.accent, lineHeight: 1, opacity: 0.9 }));
+    o.push(T(q, { left: pad, top: ty, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: 1.2 }));
+    var by = Math.min(H - 140 * u, ty + th + 50 * u);
+    o.push(R({ left: pad, top: by + 18 * u, width: 60 * u, height: 4 * u, fill: p.accent }));
+    if (c.sub) o.push(T(c.sub, { left: pad + 80 * u, top: by, width: tw - 80 * u, fontFamily: f.b, fontWeight: 'bold', fontSize: 30 * u, fill: p.ink, opacity: 0.85 }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Headline with a checked list of points.
+  L.checklist = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], land = isLand(W, H), items = c.items || [];
+    var pad = W * 0.08, tw = land ? W * 0.38 : W * 0.84, ts = fit(c.title, tw, 140 * u, f, land ? 3 : 2);
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: pad, top: land ? H * 0.22 : H * 0.07, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: p.accent, charSpacing: 300 }));
+    var ty = land ? H * 0.22 + 56 * u : H * 0.07 + 56 * u;
+    o.push(T(c.title, { left: pad, top: ty, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: headLH(f) }));
+    var lx = land ? W * 0.52 : pad, lw = land ? W * 0.4 : W * 0.84;
+    var top = land ? H * 0.16 : ty + textH(c.title, ts, tw, f, headLH(f)) + 60 * u;
+    var n = Math.min(items.length, 5), rowH = Math.min(150 * u, (H * 0.92 - top) / Math.max(1, n));
+    for (var i = 0; i < n; i++) {
+      var it = items[i].split('|'), y = top + i * rowH, cs = Math.min(64 * u, rowH * 0.55);
+      o.push(C({ left: lx, top: y, radius: cs / 2, fill: p.accent }));
+      o.push(checkMark(lx + cs * 0.27, y + cs * 0.3, cs * 0.46, on(p.accent), 5 * u));
+      var fs = Math.min(40 * u, rowH * 0.3);
+      o.push(T(it[0], { left: lx + cs + 26 * u, top: y + (it[1] ? 0 : cs / 2 - fs * 0.6), width: lw - cs - 26 * u, fontFamily: f.b, fontWeight: 'bold', fontSize: fs, fill: p.ink }));
+      if (it[1]) o.push(T(it[1], { left: lx + cs + 26 * u, top: y + fs * 1.3, width: lw - cs - 26 * u, fontFamily: f.b, fontSize: fs * 0.72, fill: p.ink, opacity: 0.7 }));
+    }
+    return { background: p.bg, objects: o };
+  };
+
+  // Big circle rising from the bottom edge, photo or color.
+  L.rise = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], land = isLand(W, H);
+    var r = land ? H * 0.62 : W * 0.56, cx = land ? W * 0.72 : W / 2, cy = land ? H * 0.62 : H - r * 0.62;
+    o.push(C({ left: cx - r - 24 * u, top: cy - r - 24 * u, radius: r + 24 * u, fill: p.accent }));
+    if (c.photo) o.push(IMG(photo(c.photo, r * 2, r * 2), cx - r, cy - r, r * 2, r * 2, 'circle'));
+    else o.push(C({ left: cx - r, top: cy - r, radius: r, fill: p.accent2 }));
+    var tx = land ? W * 0.06 : W * 0.08, tw = land ? W * 0.42 : W * 0.84, ty = land ? H * 0.22 : H * 0.08;
+    var ts = fit(c.title, tw, 150 * u, f, 2);
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: tx, top: ty, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: p.accent, textAlign: land ? 'left' : 'center', charSpacing: 300 }));
+    o.push(T(c.title, { left: tx, top: ty + 54 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: land ? 'left' : 'center', lineHeight: headLH(f) }));
+    var sy = ty + 54 * u + textH(c.title, ts, tw, f, headLH(f)) + 20 * u;
+    if (c.sub && (land || sy < cy - r - 60 * u)) o.push(T(c.sub, { left: tx, top: sy, width: tw, fontFamily: f.b, fontSize: fit(c.sub, tw, 34 * u, null, 2), fill: p.ink, opacity: 0.8, textAlign: land ? 'left' : 'center' }));
+    return { background: p.bg, objects: o };
+  };
+
+  // A starburst badge with a number, for offers.
+  L.badge = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], land = isLand(W, H);
+    var r = Math.min(W, H) * (land ? 0.34 : 0.2), cx = land ? W * 0.76 : W - r - 60 * u, cy = land ? H * 0.5 : r + 60 * u;
+    o.push(POLY(starPts(16, 0.86, cx, cy, r, 0), { fill: p.accent }));
+    var num = c.num || 'NEW', ns = fitBox(num, r * 1.3, r * 1.1, r * 0.6, f, 2);
+    o.push(T(num, { left: cx - r * 0.7, top: cy - textH(num, ns, r * 1.4, f, 1) / 2, width: r * 1.4, fontFamily: f.h, fontWeight: f.hw, fontSize: ns, fill: on(p.accent), textAlign: 'center', lineHeight: 1 }));
+    var tx = W * 0.07, tw = land ? W * 0.5 : W * 0.86;
+    var ty = land ? H * 0.2 : cy + r + 40 * u;
+    var bottom = H - (c.cta ? 190 : 60) * u - (c.sub ? 110 : 0) * u;
+    var ts = fitBox(c.title, tw, bottom - ty, 200 * u, f, land ? 2 : 3), th = textH(c.title, ts, tw, f, headLH(f));
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: tx, top: land ? ty - 60 * u : 70 * u, width: land ? tw : W - 2 * r - 200 * u, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: p.accent, charSpacing: 300 }));
+    o.push(T(c.title, { left: tx, top: ty, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: headLH(f) }));
+    var sy = ty + th + 24 * u;
+    if (c.sub) o.push(T(c.sub, { left: tx, top: sy, width: tw * 0.9, fontFamily: f.b, fontSize: fit(c.sub, tw * 0.9, 36 * u, null, 2), fill: p.ink, opacity: 0.8 }));
+    if (c.cta) button(o, c.cta, tx, Math.min(H - 150 * u, sy + (c.sub ? 110 : 20) * u), btnW(c.cta, u), 88 * u, p.ink, f, u);
+    return { background: lin(W, H, [p.bg, p.bg2], true), objects: o };
+  };
+
+  // Three photos and a headline band.
+  L.collage = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], land = isLand(W, H), g = 14 * u, ph = c.photos || [c.photo || 'beach', 'sea', 'sky'];
+    var bandH = land ? H * 0.3 : H * 0.28, gh = H - bandH - g;
+    if (land) {
+      o.push(IMG(photo(ph[0], W * 0.55, gh), 0, 0, W * 0.55, gh));
+      o.push(IMG(photo(ph[1], W * 0.45 - g, (gh - g) / 2), W * 0.55 + g, 0, W * 0.45 - g, (gh - g) / 2));
+      o.push(IMG(photo(ph[2], W * 0.45 - g, (gh - g) / 2), W * 0.55 + g, (gh + g) / 2, W * 0.45 - g, (gh - g) / 2));
+    } else {
+      var top = gh * 0.6;
+      o.push(IMG(photo(ph[0], W, top), 0, 0, W, top));
+      o.push(IMG(photo(ph[1], (W - g) / 2, gh - top - g), 0, top + g, (W - g) / 2, gh - top - g));
+      o.push(IMG(photo(ph[2], (W - g) / 2, gh - top - g), (W + g) / 2, top + g, (W - g) / 2, gh - top - g));
+    }
+    var tw = W * 0.84, ts = fit(c.title, tw, Math.min(130 * u, bandH * 0.32), f, 1);
+    var by = H - bandH;
+    o.push(R({ left: 0, top: by, width: W, height: bandH, fill: p.bg }));
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: W * 0.08, top: by + bandH * 0.16, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: Math.min(26 * u, bandH * 0.08), fill: p.accent, textAlign: 'center', charSpacing: 300 }));
+    o.push(T(c.title, { left: W * 0.08, top: by + bandH * 0.32, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: 'center' }));
+    if (c.sub) o.push(T(c.sub, { left: W * 0.08, top: by + bandH * 0.32 + ts * 1.3, width: tw, fontFamily: f.b, fontSize: fit(c.sub, tw, Math.min(30 * u, bandH * 0.09), null, 1), fill: p.ink, textAlign: 'center', opacity: 0.8 }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Steps on a vertical line.
+  L.timeline = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], items = c.items || [], pad = W * 0.08, tw = W * 0.84;
+    var ts = fit(c.title, tw, 120 * u, f, 2);
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: pad, top: H * 0.05, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: p.accent, charSpacing: 300 }));
+    o.push(T(c.title, { left: pad, top: H * 0.05 + 50 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: headLH(f) }));
+    var top = H * 0.05 + 50 * u + textH(c.title, ts, tw, f, headLH(f)) + 60 * u, n = Math.min(items.length, 6);
+    var step = (H * 0.94 - top) / Math.max(1, n), lx = pad + 30 * u;
+    o.push(R({ left: lx - 3 * u, top: top + 20 * u, width: 6 * u, height: step * (n - 1) + 10 * u, fill: p.ink, opacity: 0.18 }));
+    for (var i = 0; i < n; i++) {
+      var it = items[i].split('|'), y = top + i * step, dr = 26 * u;
+      o.push(C({ left: lx - dr, top: y, radius: dr, fill: i % 2 ? p.accent2 : p.accent }));
+      o.push(T(String(i + 1), { left: lx - dr, top: y + dr - 16 * u, width: dr * 2, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: on(i % 2 ? p.accent2 : p.accent), textAlign: 'center' }));
+      var fs = Math.min(42 * u, step * 0.3);
+      o.push(T(it[0], { left: lx + 60 * u, top: y + 2 * u, width: tw - 90 * u, fontFamily: f.h, fontWeight: f.hw, fontSize: fs, fill: p.ink }));
+      if (it[1]) o.push(T(it[1], { left: lx + 60 * u, top: y + fs * 1.35, width: tw - 90 * u, fontFamily: f.b, fontSize: Math.min(28 * u, step * 0.2), fill: p.ink, opacity: 0.75, lineHeight: 1.3 }));
+    }
+    return { background: p.bg, objects: o };
+  };
+
+  // Thick outlines and hard offset shadows.
+  L.brutal = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], k = '#111111', sw = 6 * u, off = 18 * u;
+    var cw = W * 0.8, tw = cw * 0.84, ts = fit(c.title, tw, 170 * u, f, lines(W, H)), th = textH(c.title, ts, tw, f, headLH(f));
+    var chh = Math.min(H * 0.6, th + (c.kicker ? 80 : 0) * u + (c.sub ? 110 : 0) * u + 100 * u), cx = (W - cw) / 2, cy = H * 0.42 - chh / 2;
+    o.push(R({ left: cx + off, top: cy + off, width: cw, height: chh, fill: k }));
+    o.push(R({ left: cx, top: cy, width: cw, height: chh, fill: p.accent2 === '#ffffff' ? p.bg2 : p.accent2, stroke: k, strokeWidth: sw }));
+    var card = p.accent2 === '#ffffff' ? p.bg2 : p.accent2, ink = on(card), y = cy + 50 * u, tx = cx + (cw - tw) / 2;
+    if (c.kicker) { o.push(T(c.kicker.toUpperCase(), { left: tx, top: y, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: ink, charSpacing: 200 })); y += 70 * u; }
+    o.push(T(c.title, { left: tx, top: y, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: ink, lineHeight: headLH(f) }));
+    if (c.sub) o.push(T(c.sub, { left: tx, top: y + th + 20 * u, width: tw, fontFamily: f.b, fontSize: fit(c.sub, tw, 32 * u, null, 2), fill: ink }));
+    if (c.cta) {
+      var bw = btnW(c.cta, u), bx = (W - bw) / 2, by = Math.min(H - 150 * u, cy + chh + 80 * u);
+      o.push(R({ left: bx + off * 0.6, top: by + off * 0.6, width: bw, height: 90 * u, fill: k }));
+      button(o, c.cta, bx, by, bw, 90 * u, p.accent, f, u, { square: true, stroke: k });
+    }
+    return { background: p.bg, objects: o };
+  };
+
+  // Corner brackets for formal pieces.
+  L.corners = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], m = 60 * u, len = Math.min(W, H) * 0.16, t = 5 * u;
+    [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(function (q) {
+      o.push(R({ left: q[2] > 0 ? q[0] : q[0] - len, top: q[3] > 0 ? q[1] : q[1] - t, width: len, height: t, fill: p.accent }));
+      o.push(R({ left: q[2] > 0 ? q[0] : q[0] - t, top: q[3] > 0 ? q[1] : q[1] - len, width: t, height: len, fill: p.accent }));
+    });
+    var tw = W * 0.72, ts = fit(c.title, tw, 170 * u, f, 2), th = textH(c.title, ts, tw, f, headLH(f));
+    var ty = H / 2 - th / 2 - (c.sub ? 40 * u : 0);
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: W * 0.14, top: ty - 80 * u, width: tw, fontFamily: f.b, fontSize: 28 * u, fill: p.ink, textAlign: 'center', charSpacing: 400, opacity: 0.8 }));
+    o.push(T(c.title, { left: W * 0.14, top: ty, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.accent, textAlign: 'center', lineHeight: headLH(f) }));
+    if (c.sub) o.push(T(c.sub, { left: W * 0.16, top: ty + th + 40 * u, width: W * 0.68, fontFamily: f.b, fontSize: fit(c.sub, W * 0.68, 34 * u, null, 3), fill: p.ink, textAlign: 'center', lineHeight: 1.4 }));
+    if (c.foot) o.push(T(c.foot.toUpperCase(), { left: W * 0.14, top: H - m - 110 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 24 * u, fill: p.ink, textAlign: 'center', charSpacing: 300, opacity: 0.8 }));
+    return { background: lin(W, H, [p.bg, p.bg2], true), objects: o };
+  };
+
+  // A giant initial behind the headline.
+  L.initial = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], letter = (c.title.replace(/[^A-Za-z0-9]/g, '').charAt(0) || 'A').toUpperCase();
+    var ls = Math.min(W, H) * 1.05;
+    o.push(T(letter, { left: W * 0.5 - ls * 0.2, top: H * 0.5 - ls * 0.62, width: ls, fontFamily: f.h, fontWeight: f.hw, fontSize: ls, fill: p.accent, opacity: 0.22, lineHeight: 1 }));
+    var pad = W * 0.08, tw = W * 0.8, ts = fit(c.title, tw, 170 * u, f, lines(W, H)), th = textH(c.title, ts, tw, f, headLH(f));
+    var ty = H * 0.56 - th / 2;
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: pad, top: ty - 70 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: p.accent, charSpacing: 300 }));
+    o.push(T(c.title, { left: pad, top: ty, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: headLH(f) }));
+    if (c.sub) o.push(T(c.sub, { left: pad, top: ty + th + 30 * u, width: tw * 0.85, fontFamily: f.b, fontSize: fit(c.sub, tw * 0.85, 34 * u, null, 2), fill: p.ink, opacity: 0.8 }));
+    if (c.foot) o.push(T(c.foot, { left: pad, top: H - 100 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: p.accent }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Concentric rings with headline above and a line below; good for covers.
+  L.rings = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], land = isLand(W, H), cx = land ? W * 0.75 : W / 2, cy = land ? H / 2 : H * 0.55, R0 = Math.min(W, H) * (land ? 0.42 : 0.36);
+    var cols = [p.accent, p.bg2, p.accent2 === '#ffffff' ? p.bg : p.accent2, p.bg];
+    for (var i = 0; i < 6; i++) { var r = R0 * (1 - i * 0.16); o.push(C({ left: cx - r, top: cy - r, radius: r, fill: cols[i % cols.length] })); }
+    var tx = land ? W * 0.06 : W * 0.08, tw = land ? W * 0.44 : W * 0.84;
+    var ts = fit(c.title, tw, 170 * u, f, 2);
+    o.push(T(c.title, { left: tx, top: land ? H * 0.25 : H * 0.07, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: land ? 'left' : 'center', lineHeight: headLH(f) }));
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: tx, top: land ? H * 0.25 - 56 * u : H * 0.07 + textH(c.title, ts, tw, f, headLH(f)) + 20 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: p.accent, textAlign: land ? 'left' : 'center', charSpacing: 300 }));
+    if (c.sub) o.push(T(c.sub, { left: tx, top: land ? H * 0.7 : H - 120 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: fit(c.sub, tw, 34 * u, null, 1), fill: p.ink, textAlign: land ? 'left' : 'center', charSpacing: 100 }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Vivid diagonal gradient with an oversized headline.
+  L.gradient = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], pad = W * 0.07, tw = W * 0.86;
+    var c1 = p.accent, c2 = p.accent2 === '#ffffff' || p.accent2 === p.ink ? p.bg2 : p.accent2;
+    var ink = on(c1) === on(c2) ? on(c1) : '#ffffff';
+    var ts = fit(c.title, tw, 240 * u, f, lines(W, H)), th = textH(c.title, ts, tw, f, headLH(f));
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: pad, top: 70 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: ink, charSpacing: 300 }));
+    o.push(T(c.title, { left: pad, top: H - th - (c.sub ? 170 : 90) * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: ink, lineHeight: headLH(f) }));
+    if (c.sub) o.push(T(c.sub, { left: pad, top: H - 130 * u, width: tw * 0.7, fontFamily: f.b, fontSize: fit(c.sub, tw * 0.7, 32 * u, null, 1), fill: ink, opacity: 0.9 }));
+    if (c.foot || c.cta) o.push(T((c.foot || c.cta), { left: W - pad - tw * 0.4, top: 70 * u, width: tw * 0.4, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: ink, textAlign: 'right' }));
+    o.push(C({ left: W - pad - 120 * u, top: H * 0.36, radius: 60 * u, fill: 'rgba(0,0,0,0)', stroke: ink, strokeWidth: 3 * u, opacity: 0.7 }));
+    return { background: lin(W, H, [c1, c2]), objects: o };
+  };
+
+  // Tags under a headline.
+  L.tags = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], pad = W * 0.08, tw = W * 0.84, items = (c.items || []).map(function (x) { return x.split('|')[0]; }).slice(0, 6);
+    if (!items.length && c.sub) items = c.sub.split(/,\s*/).slice(0, 5);
+    var ts = fit(c.title, tw, 170 * u, f, lines(W, H)), th = textH(c.title, ts, tw, f, headLH(f));
+    var ty = H * 0.42 - th / 2;
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: pad, top: ty - 70 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: p.accent, charSpacing: 300 }));
+    o.push(T(c.title, { left: pad, top: ty, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: headLH(f) }));
+    var x = pad, y = ty + th + 50 * u, hgt = 76 * u;
+    items.forEach(function (t, i) {
+      var fs = 30 * u, w = Math.min(tw, (t.length * fs * 0.6) + 70 * u);
+      if (x + w > W - pad) { x = pad; y += hgt + 18 * u; }
+      if (y + hgt > H - 40 * u) return;
+      var fill = i % 2 ? p.accent2 : p.accent;
+      if (fill === p.bg) fill = p.ink;
+      o.push(R({ left: x, top: y, width: w, height: hgt, rx: hgt / 2, ry: hgt / 2, fill: fill }));
+      o.push(T(t, { left: x, top: y + (hgt - fs * 1.16) / 2, width: w, fontFamily: f.b, fontWeight: 'bold', fontSize: fs, fill: on(fill), textAlign: 'center' }));
+      x += w + 18 * u;
+    });
+    return { background: p.bg, objects: o };
+  };
+
+  // Menu or price list in two columns with prices.
+  L.menu2 = function (W, H, p, f, c) {
+    var u = W / 1240, o = [], items = c.items || [], pad = W * 0.08, tw = W * 0.84;
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: pad, top: H * 0.05, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 30 * u, fill: p.accent, textAlign: 'center', charSpacing: 400 }));
+    var ts = fit(c.title, tw, 150 * u, f, 1);
+    o.push(T(c.title, { left: pad, top: H * 0.05 + 56 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: 'center' }));
+    o.push(R({ left: W / 2 - 80 * u, top: H * 0.05 + 76 * u + ts * 1.2, width: 160 * u, height: 4 * u, fill: p.accent }));
+    var top = H * 0.05 + 140 * u + ts * 1.2, colW = (tw - 60 * u) / 2, half = Math.ceil(items.length / 2);
+    var rowH = Math.min(220 * u, (H * 0.88 - top) / Math.max(1, half));
+    items.forEach(function (it, i) {
+      var parts = it.split('|'), col = i < half ? 0 : 1, row = i % half, x = pad + col * (colW + 60 * u), y = top + row * rowH;
+      o.push(T(parts[0], { left: x, top: y, width: colW * 0.72, fontFamily: f.h, fontWeight: f.hw, fontSize: Math.min(44 * u, rowH * 0.22), fill: p.ink }));
+      if (parts[2]) o.push(T(parts[2], { left: x + colW * 0.72, top: y, width: colW * 0.28, fontFamily: f.b, fontWeight: 'bold', fontSize: Math.min(40 * u, rowH * 0.2), fill: p.accent, textAlign: 'right' }));
+      if (parts[1]) o.push(T(parts[1], { left: x, top: y + Math.min(62 * u, rowH * 0.3), width: colW, fontFamily: f.b, fontSize: Math.min(28 * u, rowH * 0.15), fill: p.ink, opacity: 0.7, lineHeight: 1.35 }));
+    });
+    if (c.foot) o.push(T(c.foot, { left: pad, top: H - 110 * u, width: tw, fontFamily: f.b, fontSize: 28 * u, fill: p.ink, textAlign: 'center', opacity: 0.75 }));
+    o.push(R({ left: 30 * u, top: 30 * u, width: W - 60 * u, height: H - 60 * u, fill: 'rgba(0,0,0,0)', stroke: p.accent, strokeWidth: 3 * u }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Resume with a name band across the top and two columns below, no photo.
+  L.resume2 = function (W, H, p, f, c) {
+    var u = W / 1240, o = [], pad = 90 * u;
+    o.push(R({ left: 0, top: 0, width: W, height: 330 * u, fill: p.accent }));
+    var ink = on(p.accent);
+    o.push(T(c.title, { left: pad, top: 90 * u, width: W - pad * 2, fontFamily: f.h, fontWeight: f.hw, fontSize: fit(c.title, W - pad * 2, 100 * u, f, 1), fill: ink }));
+    o.push(T((c.sub || 'Your role').toUpperCase(), { left: pad, top: 220 * u, width: W - pad * 2, fontFamily: f.b, fontSize: 28 * u, fill: ink, charSpacing: 400, opacity: 0.9 }));
+    var lx = pad, lw = W * 0.3, rx = pad + lw + 70 * u, rw = W - rx - pad, y = 410 * u;
+    var sec = function (x, w, yy, title) {
+      o.push(T(title, { left: x, top: yy, width: w, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: p.accent, charSpacing: 300 }));
+      o.push(R({ left: x, top: yy + 46 * u, width: 50 * u, height: 4 * u, fill: p.accent }));
+      return yy + 80 * u;
+    };
+    var yl = sec(lx, lw, y, 'CONTACT');
+    o.push(T('+1 555 0100\nhello@email.com\nyourwebsite.com\nCity, Country', { left: lx, top: yl, width: lw, fontFamily: f.b, fontSize: 24 * u, fill: p.ink, lineHeight: 1.7 }));
+    yl = sec(lx, lw, yl + 260 * u, 'SKILLS');
+    (c.items || ['Planning', 'Communication', 'Problem solving', 'Teamwork', 'Data analysis']).forEach(function (s, i) {
+      o.push(T(s.split('|')[0], { left: lx, top: yl + i * 54 * u, width: lw, fontFamily: f.b, fontSize: 24 * u, fill: p.ink }));
+    });
+    yl = sec(lx, lw, yl + 320 * u, 'LANGUAGES');
+    o.push(T('English\nSpanish', { left: lx, top: yl, width: lw, fontFamily: f.b, fontSize: 24 * u, fill: p.ink, lineHeight: 1.7 }));
+    var yr = sec(rx, rw, y, 'PROFILE');
+    o.push(T(c.body || 'Reliable and curious professional who enjoys solving problems with people. Known for clear communication and steady results.', { left: rx, top: yr, width: rw, fontFamily: f.b, fontSize: 24 * u, fill: p.ink, lineHeight: 1.55, opacity: 0.85 }));
+    yr = sec(rx, rw, yr + 190 * u, 'EXPERIENCE');
+    [['Current role', 'Company name  |  2022 to now', 'Describe what you did and the results you achieved.'], ['Previous role', 'Company name  |  2019 to 2022', 'Describe a project you are proud of.'], ['First role', 'Company name  |  2017 to 2019', 'Describe what you learned.']].forEach(function (j) {
+      o.push(T(j[0], { left: rx, top: yr, width: rw, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: p.ink }));
+      o.push(T(j[1], { left: rx, top: yr + 40 * u, width: rw, fontFamily: f.b, fontSize: 22 * u, fill: p.accent }));
+      o.push(T(j[2], { left: rx, top: yr + 76 * u, width: rw, fontFamily: f.b, fontSize: 22 * u, fill: p.ink, opacity: 0.8 }));
+      yr += 150 * u;
+    });
+    yr = sec(rx, rw, yr + 30 * u, 'EDUCATION');
+    o.push(T('Degree name', { left: rx, top: yr, width: rw, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: p.ink }));
+    o.push(T('University name  |  2013 to 2017', { left: rx, top: yr + 40 * u, width: rw, fontFamily: f.b, fontSize: 22 * u, fill: p.accent }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Certificate with a seal.
+  L.seal = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], m = 40 * u;
+    o.push(R({ left: m, top: m, width: W - 2 * m, height: H - 2 * m, fill: 'rgba(0,0,0,0)', stroke: p.accent, strokeWidth: 14 * u }));
+    o.push(R({ left: m + 30 * u, top: m + 30 * u, width: W - 2 * m - 60 * u, height: H - 2 * m - 60 * u, fill: 'rgba(0,0,0,0)', stroke: p.accent, strokeWidth: 2 * u }));
+    var tw = W * 0.7, x = (W - tw) / 2;
+    o.push(T((c.kicker || 'Certificate').toUpperCase(), { left: x, top: H * 0.16, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: fit(c.kicker || 'Certificate', tw, 70 * u, f, 1), fill: p.ink, textAlign: 'center', charSpacing: 200 }));
+    o.push(T('PRESENTED TO', { left: x, top: H * 0.32, width: tw, fontFamily: f.b, fontSize: 24 * u, fill: p.ink, textAlign: 'center', charSpacing: 500, opacity: 0.7 }));
+    var ns = fit(c.title, tw, 150 * u, F.elegant, 1);
+    o.push(T(c.title, { left: x, top: H * 0.38, width: tw, fontFamily: 'Great Vibes', fontSize: ns, fill: p.accent, textAlign: 'center' }));
+    o.push(R({ left: W / 2 - tw * 0.3, top: H * 0.38 + ns * 1.25, width: tw * 0.6, height: 2 * u, fill: p.ink, opacity: 0.4 }));
+    if (c.sub) o.push(T(c.sub, { left: x, top: H * 0.38 + ns * 1.25 + 40 * u, width: tw, fontFamily: f.b, fontSize: fit(c.sub, tw, 30 * u, null, 2), fill: p.ink, textAlign: 'center', lineHeight: 1.4 }));
+    var sr = 90 * u, sx = W / 2, sy = H - m - 190 * u;
+    o.push(POLY(starPts(20, 0.9, sx, sy, sr, 0), { fill: p.accent }));
+    o.push(C({ left: sx - sr * 0.7, top: sy - sr * 0.7, radius: sr * 0.7, fill: 'rgba(0,0,0,0)', stroke: on(p.accent), strokeWidth: 3 * u }));
+    o.push(T('★', { left: sx - sr * 0.5, top: sy - sr * 0.42, width: sr, fontFamily: 'Inter', fontSize: sr * 0.7, fill: on(p.accent), textAlign: 'center' }));
+    var sigW = W * 0.22;
+    [[W * 0.2, 'Signature'], [W * 0.8 - sigW, 'Date']].forEach(function (s) {
+      o.push(R({ left: s[0], top: sy + 10 * u, width: sigW, height: 2 * u, fill: p.ink, opacity: 0.6 }));
+      o.push(T((c.foot && s[1] === 'Signature' ? c.foot.split('|')[0].trim() : s[1]).toUpperCase(), { left: s[0], top: sy + 26 * u, width: sigW, fontFamily: f.b, fontSize: 20 * u, fill: p.ink, textAlign: 'center', charSpacing: 300 }));
+    });
+    return { background: p.bg, objects: o };
+  };
+
+  // Business card: centered name.
+  L.cardCenter = function (W, H, p, f, c) {
+    var u = H / 600, o = [];
+    o.push(R({ left: 0, top: H - 24 * u, width: W, height: 24 * u, fill: p.accent }));
+    var ts = fit(c.title, W * 0.8, 80 * u, f, 1);
+    o.push(T(c.title, { left: W * 0.1, top: H * 0.28, width: W * 0.8, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: 'center' }));
+    o.push(T((c.sub || 'Job title').toUpperCase(), { left: W * 0.1, top: H * 0.28 + ts * 1.3, width: W * 0.8, fontFamily: f.b, fontSize: 24 * u, fill: p.accent, textAlign: 'center', charSpacing: 400 }));
+    o.push(R({ left: W / 2 - 40 * u, top: H * 0.28 + ts * 1.3 + 56 * u, width: 80 * u, height: 3 * u, fill: p.ink, opacity: 0.3 }));
+    var b = (c.body || '+1 555 0100\nhello@brand.com\nbrand.com').split('\n').join('   |   ');
+    o.push(T(b, { left: W * 0.06, top: H * 0.72, width: W * 0.88, fontFamily: f.b, fontSize: fit(b, W * 0.88, 24 * u, null, 1), fill: p.ink, textAlign: 'center', opacity: 0.8 }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Business card: details left, large monogram disc right.
+  L.cardMono = function (W, H, p, f, c) {
+    var u = H / 600, o = [], r = H * 0.62;
+    o.push(C({ left: W - r * 1.1, top: H / 2 - r, radius: r, fill: p.accent }));
+    o.push(T((c.kicker || c.title.split(' ').map(function (w) { return w.charAt(0); }).join('')).slice(0, 2).toUpperCase(), { left: W - r * 1.1, top: H / 2 - 90 * u, width: r * 1.2, fontFamily: f.h, fontWeight: f.hw, fontSize: 150 * u, fill: on(p.accent), textAlign: 'center' }));
+    var tw = W * 0.52, x = W * 0.07;
+    o.push(T(c.title, { left: x, top: H * 0.16, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: fit(c.title, tw, 66 * u, f, 1), fill: p.ink }));
+    o.push(T(c.sub || 'Job title', { left: x, top: H * 0.16 + 84 * u, width: tw, fontFamily: f.b, fontSize: 28 * u, fill: p.accent2 === '#ffffff' ? p.ink : p.accent2 }));
+    o.push(T(c.body || '+1 555 0100\nhello@brand.com\nbrand.com', { left: x, top: H * 0.52, width: tw, fontFamily: f.b, fontSize: 26 * u, fill: p.ink, lineHeight: 1.55, opacity: 0.85 }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Logo: monogram tile with name beside or below.
+  L.monogram = function (W, H, p, f, c) {
+    var s = Math.min(W, H), u = s / 500, o = [], tile = 150 * u;
+    o.push(R({ left: W / 2 - tile / 2, top: H * 0.2, width: tile, height: tile, rx: 34 * u, ry: 34 * u, fill: p.accent, angle: 0 }));
+    var letter = (c.kicker && c.kicker.length <= 2 ? c.kicker : c.title.charAt(0)).toUpperCase();
+    o.push(T(letter, { left: W / 2 - tile / 2, top: H * 0.2 + tile * 0.12, width: tile, fontFamily: f.h, fontWeight: f.hw, fontSize: tile * 0.66, fill: on(p.accent), textAlign: 'center', lineHeight: 1 }));
+    var ts = fit(c.title, W * 0.8, 64 * u, f, 1);
+    o.push(T(c.title, { left: W * 0.1, top: H * 0.2 + tile + 30 * u, width: W * 0.8, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: 'center' }));
+    if (c.sub) o.push(T(c.sub.toUpperCase(), { left: W * 0.1, top: H * 0.2 + tile + 30 * u + ts * 1.3, width: W * 0.8, fontFamily: f.b, fontSize: 14 * u, fill: p.ink, textAlign: 'center', charSpacing: 400, opacity: 0.7 }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Logo: name between two rules with a small star.
+  L.lockup = function (W, H, p, f, c) {
+    var s = Math.min(W, H), u = s / 500, o = [], tw = W * 0.8, ts = fit(c.title, tw, 90 * u, f, 1);
+    var y = H / 2 - ts * 0.6;
+    o.push(R({ left: W * 0.1, top: y - 34 * u, width: tw, height: 3 * u, fill: p.accent }));
+    o.push(R({ left: W * 0.1, top: y + ts * 1.25 + 20 * u, width: tw, height: 3 * u, fill: p.accent }));
+    o.push(T(c.title, { left: W * 0.1, top: y, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: 'center' }));
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: W * 0.1, top: y - 84 * u, width: tw, fontFamily: f.b, fontSize: 15 * u, fill: p.ink, textAlign: 'center', charSpacing: 500, opacity: 0.75 }));
+    if (c.sub) o.push(T(c.sub.toUpperCase(), { left: W * 0.1, top: y + ts * 1.25 + 46 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 16 * u, fill: p.accent, textAlign: 'center', charSpacing: 500 }));
+    o.push(POLY(starPts(5, 0.45, W / 2, y - 34 * u, 14 * u, 0), { fill: p.accent }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Logo: shield badge.
+  L.shield = function (W, H, p, f, c) {
+    var s = Math.min(W, H), u = s / 500, o = [], w = 260 * u, h = 300 * u, x = W / 2 - w / 2, y = H / 2 - h / 2;
+    var d = 'M 0 0 L ' + w + ' 0 L ' + w + ' ' + (h * 0.55) + ' Q ' + w + ' ' + (h * 0.85) + ' ' + (w / 2) + ' ' + h + ' Q 0 ' + (h * 0.85) + ' 0 ' + (h * 0.55) + ' Z';
+    o.push(PATH(d, { left: x, top: y, fill: p.accent }));
+    o.push(PATH(d, { left: x + 14 * u, top: y + 14 * u, scaleX: (w - 28 * u) / w, scaleY: (h - 28 * u) / h, fill: 'rgba(0,0,0,0)', stroke: on(p.accent), strokeWidth: 3 * u }));
+    var tw = w * 0.8, ts = fit(c.title, tw, 56 * u, f, 1);
+    o.push(T(c.title.toUpperCase(), { left: W / 2 - tw / 2, top: y + h * 0.34, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: on(p.accent), textAlign: 'center' }));
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: W / 2 - tw / 2, top: y + h * 0.16, width: tw, fontFamily: f.b, fontSize: 14 * u, fill: on(p.accent), textAlign: 'center', charSpacing: 400 }));
+    if (c.sub) o.push(T(c.sub.toUpperCase(), { left: W / 2 - tw / 2, top: y + h * 0.34 + ts * 1.3, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 13 * u, fill: on(p.accent), textAlign: 'center', charSpacing: 300 }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Very wide pages: color block on the left, headline on the right, optional button.
+  L.wideBlock = function (W, H, p, f, c) {
+    var u = H / 400, o = [], bw = Math.min(W * 0.3, H * 1.6);
+    o.push(R({ left: 0, top: 0, width: bw, height: H, fill: p.accent }));
+    o.push(C({ left: bw - H * 0.3, top: H * 0.2, radius: H * 0.3, fill: p.bg, opacity: 0.15 }));
+    var tag = c.num || c.kicker || '';
+    if (tag) o.push(T(tag.toUpperCase(), { left: bw * 0.1, top: H / 2 - fit(tag, bw * 0.8, 120 * u, f, 2) * 0.6, width: bw * 0.8, fontFamily: f.h, fontWeight: f.hw, fontSize: fit(tag, bw * 0.8, 120 * u, f, 2), fill: on(p.accent), textAlign: 'center' }));
+    var x = bw + W * 0.04, btn = c.cta ? Math.min(W * 0.22, btnW(c.cta, u * 0.9)) : 0, tw = W - x - btn - W * 0.08;
+    var ts = fit(c.title, tw, 120 * u, f, 1);
+    o.push(T(c.title, { left: x, top: H / 2 - ts * (c.sub ? 0.95 : 0.6), width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink }));
+    if (c.sub) o.push(T(c.sub, { left: x, top: H / 2 + ts * 0.4, width: tw, fontFamily: f.b, fontSize: Math.min(36 * u, ts * 0.42), fill: p.ink, opacity: 0.8 }));
+    if (c.cta) button(o, c.cta, W - btn - W * 0.04, H / 2 - 50 * u, btn, 100 * u, p.accent2 === p.ink || p.accent2 === '#ffffff' ? p.accent : p.accent2, f, u);
+    return { background: p.bg, objects: o };
+  };
+
+  // Very wide pages: diagonal stripes at the right end.
+  L.wideStripes = function (W, H, p, f, c) {
+    var u = H / 400, o = [], sw = H * 0.35;
+    for (var i = 0; i < 5; i++) {
+      var x0 = W - H * 1.6 + i * sw * 1.4;
+      o.push(POLY([{ x: x0, y: H }, { x: x0 + sw, y: H }, { x: x0 + sw + H * 0.7, y: 0 }, { x: x0 + H * 0.7, y: 0 }], { fill: i % 2 ? p.accent2 : p.accent, opacity: 0.9 }));
+    }
+    var x = W * 0.05, tw = W - H * 1.7 - x;
+    if (tw < W * 0.4) tw = W * 0.5;
+    var ts = fit(c.title, tw, 130 * u, f, 1);
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: x, top: H / 2 - ts * 0.9 - 44 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: Math.min(30 * u, ts * 0.3), fill: p.accent, charSpacing: 300 }));
+    o.push(T(c.title, { left: x, top: H / 2 - ts * 0.75, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink }));
+    if (c.sub) o.push(T(c.sub, { left: x, top: H / 2 + ts * 0.5, width: tw, fontFamily: f.b, fontSize: Math.min(34 * u, ts * 0.4), fill: p.ink, opacity: 0.8 }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Very wide pages: centered headline between thin rules with a pill button.
+  L.wideCenter = function (W, H, p, f, c) {
+    var u = H / 400, o = [], tw = W * 0.6, ts = fit(c.title, tw, 120 * u, f, 1);
+    o.push(R({ left: 0, top: 0, width: W, height: H, fill: lin(W, H, [p.bg, p.bg2]) }));
+    o.push(C({ left: -H * 0.4, top: -H * 0.4, radius: H * 0.8, fill: p.accent, opacity: 0.25 }));
+    o.push(C({ left: W - H * 0.5, top: H * 0.4, radius: H * 0.6, fill: p.accent2 === '#ffffff' ? p.accent : p.accent2, opacity: 0.25 }));
+    o.push(T(c.title, { left: (W - tw) / 2, top: H / 2 - ts * (c.sub ? 0.95 : 0.6), width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: 'center' }));
+    if (c.sub) o.push(T(c.sub, { left: (W - tw) / 2, top: H / 2 + ts * 0.35, width: tw, fontFamily: f.b, fontSize: Math.min(34 * u, ts * 0.4), fill: p.ink, textAlign: 'center', opacity: 0.85 }));
+    if (c.cta && W > H * 3) button(o, c.cta, W - W * 0.17, H / 2 - 45 * u, W * 0.13, 90 * u, p.accent, f, u);
+    return { background: p.bg, objects: o };
+  };
+
+  // Album or square cover: big type on a block grid.
+  L.cover = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], n = 4, cs = W / n;
+    for (var i = 0; i < n; i++) for (var j = 0; j < Math.ceil(H / cs); j++) {
+      if ((i + j) % 3 === 0) o.push(R({ left: i * cs, top: j * cs, width: cs, height: cs, fill: p.bg2 }));
+      if ((i * 2 + j) % 5 === 1) o.push(C({ left: i * cs, top: j * cs, radius: cs / 2, fill: p.accent, opacity: 0.85 }));
+    }
+    var tw = W * 0.84, ts = fit(c.title, tw, 220 * u, f, 2), th = textH(c.title, ts, tw, f, headLH(f));
+    o.push(R({ left: 0, top: H - th - 190 * u, width: W, height: th + 190 * u, fill: p.bg }));
+    o.push(T(c.title, { left: W * 0.08, top: H - th - 140 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: headLH(f) }));
+    if (c.sub) o.push(T(c.sub.toUpperCase(), { left: W * 0.08, top: H - 100 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: fit(c.sub, tw, 30 * u, null, 1), fill: p.accent, charSpacing: 300 }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Book cover: title top, author bottom, a graphic band.
+  L.book = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], pad = W * 0.09, tw = W - pad * 2;
+    o.push(R({ left: 0, top: H * 0.5, width: W, height: H * 0.18, fill: p.accent }));
+    for (var i = 0; i < 5; i++) o.push(R({ left: 0, top: H * 0.5 + H * 0.18 + 18 * u + i * 26 * u, width: W, height: 8 * u, fill: p.accent, opacity: 0.8 - i * 0.15 }));
+    o.push(C({ left: W * 0.62, top: H * 0.5 - W * 0.16, radius: W * 0.16, fill: p.accent2 === '#ffffff' ? p.bg2 : p.accent2 }));
+    var ts = fit(c.title, tw, 200 * u, f, 3);
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: pad, top: H * 0.07, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 30 * u, fill: p.ink, charSpacing: 400, opacity: 0.75 }));
+    o.push(T(c.title, { left: pad, top: H * 0.07 + 70 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: headLH(f) }));
+    if (c.sub) o.push(T(c.sub, { left: pad, top: H * 0.8, width: tw, fontFamily: f.b, fontSize: fit(c.sub, tw, 36 * u, null, 2), fill: p.ink, opacity: 0.8 }));
+    o.push(T((c.foot || 'Author Name').toUpperCase(), { left: pad, top: H - 140 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: fit(c.foot || 'Author Name', tw, 48 * u, null, 1), fill: p.ink, charSpacing: 300 }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Bookmark: tall strip with a tassel hole and a short line.
+  L.strip = function (W, H, p, f, c) {
+    var u = W / 600, o = [];
+    o.push(C({ left: W / 2 - 26 * u, top: 60 * u, radius: 26 * u, fill: p.bg2 === p.bg ? '#ffffff' : p.bg2, stroke: p.accent, strokeWidth: 4 * u }));
+    for (var i = 0; i < 4; i++) o.push(C({ left: W / 2 - (120 - i * 20) * u, top: H * 0.62 + i * 60 * u, radius: (120 - i * 20) * u, fill: [p.accent, p.accent2 === '#ffffff' ? p.bg2 : p.accent2, p.bg2, p.accent][i], opacity: 0.85 }));
+    var tw = W * 0.8, ts = fit(c.title, tw, 90 * u, f, 4);
+    o.push(T(c.title, { left: W * 0.1, top: H * 0.16, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: 'center', lineHeight: headLH(f) }));
+    if (c.sub) o.push(T(c.sub, { left: W * 0.1, top: H * 0.16 + textH(c.title, ts, tw, f, headLH(f)) + 40 * u, width: tw, fontFamily: f.b, fontSize: 30 * u, fill: p.ink, textAlign: 'center', opacity: 0.8, lineHeight: 1.4 }));
+    if (c.foot) o.push(T(c.foot, { left: W * 0.1, top: H - 120 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 24 * u, fill: p.ink, textAlign: 'center', charSpacing: 200 }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Round label or sticker.
+  L.sticker = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], cx = W / 2, cy = H / 2, r = Math.min(W, H) * 0.44;
+    o.push(C({ left: cx - r, top: cy - r, radius: r, fill: p.accent }));
+    o.push(C({ left: cx - r * 0.88, top: cy - r * 0.88, radius: r * 0.88, fill: 'rgba(0,0,0,0)', stroke: on(p.accent), strokeWidth: 4 * u, strokeDashArray: [14 * u, 10 * u] }));
+    var tw = r * 1.4, ts = fit(c.title, tw, 140 * u, f, 2), th = textH(c.title, ts, tw, f, headLH(f));
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: cx - tw / 2, top: cy - th / 2 - 70 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 30 * u, fill: on(p.accent), textAlign: 'center', charSpacing: 400 }));
+    o.push(T(c.title, { left: cx - tw / 2, top: cy - th / 2, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: on(p.accent), textAlign: 'center', lineHeight: headLH(f) }));
+    if (c.sub) o.push(T(c.sub.toUpperCase(), { left: cx - tw / 2, top: cy + th / 2 + 30 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: fit(c.sub, tw, 28 * u, null, 1), fill: on(p.accent), textAlign: 'center', charSpacing: 300 }));
+    o.push(POLY(starPts(5, 0.45, cx - r * 0.55, cy, 16 * u, 0), { fill: on(p.accent) }));
+    o.push(POLY(starPts(5, 0.45, cx + r * 0.55, cy, 16 * u, 0), { fill: on(p.accent) }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Gift card: big value and a bow made of two circles.
+  L.gift = function (W, H, p, f, c) {
+    var u = H / 900, o = [];
+    o.push(R({ left: W * 0.66, top: 0, width: 50 * u, height: H, fill: p.accent2 === '#ffffff' ? p.bg2 : p.accent2 }));
+    o.push(R({ left: 0, top: H * 0.62, width: W, height: 50 * u, fill: p.accent2 === '#ffffff' ? p.bg2 : p.accent2 }));
+    var bx = W * 0.66 + 25 * u, by = H * 0.62 + 25 * u;
+    o.push(C({ left: bx - 120 * u, top: by - 70 * u, radius: 60 * u, fill: p.accent }));
+    o.push(C({ left: bx, top: by - 70 * u, radius: 60 * u, fill: p.accent }));
+    o.push(C({ left: bx - 30 * u, top: by - 30 * u, radius: 30 * u, fill: p.accent2 === '#ffffff' ? p.bg2 : p.accent2 }));
+    var tw = W * 0.56, x = W * 0.06;
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: x, top: H * 0.1, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 34 * u, fill: p.ink, charSpacing: 400 }));
+    var ts = fit(c.title, tw, 120 * u, f, 2);
+    o.push(T(c.title, { left: x, top: H * 0.1 + 70 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: headLH(f) }));
+    if (c.num) o.push(T(c.num, { left: x, top: H * 0.68, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: fit(c.num, tw, 170 * u, f, 1), fill: p.accent }));
+    if (c.sub) o.push(T(c.sub, { left: W * 0.72, top: H * 0.76, width: W * 0.24, fontFamily: f.b, fontSize: 26 * u, fill: p.ink, lineHeight: 1.4 }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Thumbnail: bold text with a stroke over half photo, plus a sticker shape.
+  L.thumb = function (W, H, p, f, c) {
+    var u = H / 720, o = [];
+    o.push(IMG(photo(c.photo || 'laptop', W * 0.55, H), W * 0.45, 0, W * 0.55, H));
+    o.push(POLY([{ x: 0, y: 0 }, { x: W * 0.58, y: 0 }, { x: W * 0.46, y: H }, { x: 0, y: H }], { fill: p.bg }));
+    var tw = W * 0.48, ts = fit(c.title.toUpperCase(), tw, 150 * u, f, 3);
+    o.push(T(c.title.toUpperCase(), { left: W * 0.04, top: H * 0.12, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: 0.95, stroke: p.dark ? '#000000' : null, strokeWidth: p.dark ? 2 * u : 0 }));
+    var tag = c.num || c.kicker;
+    if (tag) {
+      var tw2 = Math.min(W * 0.3, (tag.length * 30 + 80) * u);
+      o.push(R({ left: W * 0.04, top: H * 0.76, width: tw2, height: 90 * u, rx: 14 * u, ry: 14 * u, fill: p.accent, angle: -3 }));
+      o.push(T(tag.toUpperCase(), { left: W * 0.04, top: H * 0.76 + 18 * u, width: tw2, fontFamily: f.h, fontWeight: f.hw, fontSize: fit(tag, tw2 * 0.9, 56 * u, f, 1), fill: on(p.accent), textAlign: 'center', angle: -3 }));
+    }
+    o.push(POLY(starPts(5, 0.45, W * 0.9, H * 0.18, 60 * u, 0.2), { fill: p.accent2 === '#ffffff' ? p.accent : p.accent2 }));
+    return { background: p.bg, objects: o };
+  };
+
+  // Base layouts can be used by name too.
+  Object.keys(L0).forEach(function (k) { if (!L[k]) L[k] = L0[k]; });
+
+  window.PIX_TPL_KIT2 = { L: L, P: P, F: F, on: on, lum: lum };
+})();
+
+/* ---------- Library data and generation ---------- */
+(function () {
+  'use strict';
+  var K = window.PIX_TPL_KIT, K2 = window.PIX_TPL_KIT2;
+  if (!K || !K2 || window.PIX_TEMPLATE_LIBRARY) return;
+  var L = K2.L, P = K2.P, F = K2.F;
+
+  /* Themes: what a template is about. Each brings its own palettes, fonts, photos and fallbacks. */
+  var THEMES = {
+    sale: { name: 'Sale and offers', pals: ['tomato', 'marigold', 'electric', 'lemon', 'cobalt', 'fiesta', 'neon', 'sunset', 'crimson'], fonts: ['punchy', 'bold', 'poster', 'spartan', 'kanit', 'bangers', 'rubik'], photos: ['fashion', 'city', 'people'], num: '50%' },
+    food: { name: 'Food and drink', pals: ['espresso', 'citrus', 'terracotta', 'cream', 'clay', 'peach', 'olive', 'tomato'], fonts: ['fat', 'lobster', 'pacifico', 'slab', 'zilla', 'magazine', 'retro'], photos: ['food', 'coffee', 'fruit'], num: '2 FOR 1' },
+    travel: { name: 'Travel', pals: ['ocean', 'teal', 'sand', 'aqua', 'sky', 'sunset', 'forest', 'midnight'], fonts: ['oswald', 'modern', 'editorial', 'sora', 'retro', 'raleway'], photos: ['mountain', 'beach', 'lake', 'sea', 'road', 'forest'], num: '7 DAYS' },
+    fitness: { name: 'Fitness and sport', pals: ['neon', 'night', 'tomato', 'cobalt', 'electric', 'emerald', 'marigold'], fonts: ['bold', 'punchy', 'kanit', 'oswald', 'poster', 'spartan'], photos: ['road', 'people', 'nature'], num: '30 DAYS' },
+    business: { name: 'Business', pals: ['navygold', 'slate', 'denim', 'ice', 'mono', 'midnight', 'carbon', 'sky', 'paper'], fonts: ['corporate', 'clean', 'tech', 'sora', 'modern', 'raleway'], photos: ['workspace', 'laptop', 'city', 'desk'], num: '+48%' },
+    education: { name: 'Education', pals: ['sky', 'lemon', 'mint', 'denim', 'citrus', 'pastel', 'spruce'], fonts: ['friendly', 'clean', 'kalam', 'zilla', 'merri', 'titan'], photos: ['books', 'desk', 'laptop'], num: '101' },
+    event: { name: 'Events', pals: ['electric', 'dusk', 'berry', 'night', 'cobalt', 'plum', 'midnight', 'fiesta'], fonts: ['bold', 'poster', 'bungee', 'retro', 'oswald', 'modern'], photos: ['music', 'city', 'people', 'architecture'], num: 'SAT 8PM' },
+    wedding: { name: 'Weddings', pals: ['cream', 'blush', 'sage', 'rosegold', 'gold', 'olive', 'sand'], fonts: ['elegant', 'parisienne', 'dancing', 'classic', 'bodoni', 'prata'], photos: ['flowers', 'nature', 'lake'], num: '06.20' },
+    birthday: { name: 'Birthdays and parties', pals: ['candy', 'bubblegum', 'lemon', 'fiesta', 'pastel', 'berry', 'marigold'], fonts: ['titan', 'friendly', 'pacifico', 'bungee', 'hand', 'retro'], photos: ['flowers', 'people', 'fruit'], num: '30' },
+    holiday: { name: 'Holidays and seasons', pals: ['emerald', 'crimson', 'navygold', 'gold', 'tomato', 'ice', 'espresso', 'forest'], fonts: ['classic', 'dancing', 'lobster', 'fat', 'editorial', 'parisienne'], photos: ['forest', 'nature', 'sky'], num: '25%' },
+    quotes: { name: 'Quotes', pals: ['paper', 'cream', 'mono', 'sage', 'carbon', 'blush', 'midnight', 'olive', 'pastel'], fonts: ['editorial', 'magazine', 'fraunces', 'lora', 'prata', 'bodoni', 'hand'], photos: ['sky', 'lake', 'flowers', 'mountain'], num: '' },
+    fashion: { name: 'Fashion and beauty', pals: ['blush', 'rosegold', 'mono', 'paper', 'plum', 'peach', 'candy'], fonts: ['bodoni', 'fat', 'editorial', 'raleway', 'prata', 'magazine'], photos: ['fashion', 'woman', 'flowers'], num: 'NEW' },
+    tech: { name: 'Technology', pals: ['midnight', 'electric', 'cobalt', 'neon', 'slate', 'ice', 'dusk'], fonts: ['tech', 'mono', 'sora', 'clean', 'spartan', 'rubik'], photos: ['laptop', 'desk', 'workspace', 'camera'], num: 'v2.0' },
+    realestate: { name: 'Real estate', pals: ['navygold', 'sand', 'paper', 'denim', 'olive', 'carbon', 'clay'], fonts: ['corporate', 'editorial', 'classic', 'raleway', 'lora', 'clean'], photos: ['architecture', 'city', 'desk'], num: '3 BED' },
+    music: { name: 'Music', pals: ['electric', 'neon', 'dusk', 'night', 'plum', 'fiesta', 'midnight'], fonts: ['bungee', 'retro', 'bold', 'mono', 'poster', 'bangers'], photos: ['music', 'city', 'people'], num: 'LIVE' },
+    wellness: { name: 'Health and wellness', pals: ['sage', 'mint', 'aqua', 'pastel', 'olive', 'blush', 'sand'], fonts: ['clean', 'lora', 'raleway', 'editorial', 'friendly', 'fraunces'], photos: ['nature', 'plant', 'lake', 'flowers'], num: '10 MIN' },
+    nonprofit: { name: 'Community and causes', pals: ['forest', 'sage', 'spruce', 'denim', 'citrus', 'terracotta', 'teal'], fonts: ['friendly', 'zilla', 'modern', 'merri', 'clean'], photos: ['nature', 'people', 'plant'], num: '1,000' },
+    kids: { name: 'Kids and family', pals: ['lemon', 'candy', 'sky', 'citrus', 'bubblegum', 'mint', 'marigold'], fonts: ['titan', 'friendly', 'kalam', 'hand', 'amatic', 'pacifico'], photos: ['fruit', 'flowers', 'nature'], num: 'AGES 5+' },
+    nature: { name: 'Nature', pals: ['forest', 'sage', 'emerald', 'teal', 'olive', 'sky', 'sand'], fonts: ['editorial', 'oswald', 'lora', 'raleway', 'fraunces', 'amatic'], photos: ['forest', 'mountain', 'lake', 'nature', 'plant'], num: '' },
+    pets: { name: 'Pets', pals: ['peach', 'lemon', 'mint', 'aqua', 'clay', 'candy', 'citrus'], fonts: ['friendly', 'titan', 'hand', 'kalam', 'rubik', 'pacifico'], photos: ['nature', 'forest', 'people'], num: 'ADOPT' }
+  };
+
+  // Copy is written as: theme | kicker | title | sub | cta | num | photo | foot | items (items split by ';', item parts by '/')
+  function cp(s) {
+    var a = s.split('|').map(function (x) { return x.trim(); });
+    var c = { theme: a[0], kicker: a[1], title: a[2], sub: a[3], cta: a[4], num: a[5], photo: a[6], foot: a[7] };
+    if (a[8]) c.items = a[8].split(';').map(function (x) { return x.trim().replace(/\//g, '|'); });
+    Object.keys(c).forEach(function (k) { if (c[k] === '' || c[k] == null) delete c[k]; });
+    return c;
+  }
+  window.PIX_TPL_DATA = { THEMES: THEMES, cp: cp, cats: [] };
+})();
+
+/* ---------- Categories (added below in blocks) ---------- */
+(function () {
+  var D = window.PIX_TPL_DATA; if (!D) return;
+  // Shared copy for social posts; each social format takes its own slice.
+  D.social = [
+    'sale|Flash sale|Everything Must Go|Up to 70% off for 48 hours only|Shop the sale|70%|fashion',
+    'food|Now open|Brunch Club|Bottomless coffee every Sunday till noon|Book a table|SUNDAYS|coffee',
+    'travel|Wanderlust|Find Your Next Escape|Weekend trips from $199|Explore trips|$199|beach',
+    'fitness|New program|30 Day Strength Challenge|Fifteen minutes a day, no gym needed|Join free|30 DAYS|road',
+    'business|Tip of the week|Work Smarter, Not Longer|Three habits that save an hour a day|Read more|1 HR|workspace||Batch your email/Check it twice a day;Block focus time/Two hours, no meetings;Plan tomorrow today/Five minutes before you leave',
+    'quotes|Monday motivation|Small steps every day add up to big results|Anonymous',
+    'fashion|Just landed|The Autumn Edit|Warm tones, soft knits, easy layers|Shop now|NEW|fashion',
+    'event|This Saturday|Night Market|Street food, live music and local makers|Get directions|SAT 6PM|city',
+    'birthday|Party time|Happy Birthday, Sam!|Wishing you the best year yet|Send wishes|30|flowers',
+    'wellness|Self care|Slow Down Sunday|Five ways to rest and reset|Save this post|5 WAYS|plant||Unplug for an hour/Leave the phone in another room;Take a long walk/No goal, just wander;Cook something new/Try one simple recipe;Read for fun/Fiction counts;Sleep early/Lights out by ten',
+    'tech|Product update|Meet Dark Mode|Easier on the eyes, day or night|Update now|v2.0|laptop',
+    'realestate|Just listed|Sunny Loft Downtown|2 beds, 2 baths, rooftop terrace|Book a viewing|2 BED|architecture',
+    'nonprofit|Volunteer with us|Plant 1,000 Trees|Join our spring planting day in the park|Sign up|1,000|nature',
+    'kids|Summer camp|Little Explorers Camp|Outdoor fun for ages 5 to 10|Enroll now|AGES 5+|nature',
+    'music|Live tonight|The Midnight Set|Doors 9 PM, all ages welcome|Get tickets|LIVE|music',
+    'holiday|Season greetings|Warm Wishes This Winter|From our family to yours|Shop gifts|25%|forest',
+    'pets|Adopt, do not shop|Meet Biscuit|A sweet two year old looking for a home|Adopt today|ADOPT|nature',
+    'education|Free webinar|Learn to Code in 30 Days|Live lessons every Tuesday evening|Save your seat|30 DAYS|laptop',
+    'nature|Weekend hike|Into the Wild|Trail guide to the best views nearby|See the map||mountain',
+    'sale|Members only|Double Points Week|Earn twice the rewards on every order|Shop now|2X|people',
+    'food|Recipe|Five Minute Smoothie Bowl|Banana, berries, oats and honey|Get the recipe|5 MIN|fruit||Banana/One frozen;Berries/A handful;Oats/Two spoons;Honey/To taste',
+    'travel|Packing list|Weekend Bag Essentials|Everything you need, nothing you do not|Save the list||road||Passport and tickets/Keep them together;Charger/And a spare cable;Light jacket/Weather changes fast;Snacks/For the road',
+    'fitness|Coach tips|Run Your First 5K|A simple eight week plan for beginners|Start today|5K|road||Week 1 to 2/Walk and jog;Week 3 to 4/Jog longer;Week 5 to 6/Run 20 minutes;Week 7 to 8/Race day ready',
+    'quotes|Words to live by|Do what you can, with what you have, where you are|Theodore Roosevelt',
+    'business|We are hiring|Join a Team That Cares|Remote friendly roles in design and engineering|See open roles|8 ROLES|workspace',
+    'fashion|Style guide|Three Ways to Wear White|Clean, crisp and easy all summer|Shop the look|3 LOOKS|fashion||Linen shirt/Tuck it in;Wide trousers/Add a belt;Simple sneakers/Keep it light',
+    'event|Save the date|Design Week 2027|Talks, workshops and studio tours|Register free|MAY 4|architecture',
+    'birthday|You are invited|Pool Party Bash|Bring your swimsuit and your best moves|RSVP now|SAT 2PM|beach',
+    'wellness|Mindful moment|Breathe In, Breathe Out|A two minute reset for busy days|Try it now|2 MIN|lake',
+    'tech|Launch day|Say Hello to Pixel Pro|Our fastest app ever, now on every device|Download|NEW|laptop',
+    'realestate|Open house|Family Home with Garden|Sunday 1 to 4 PM, everyone welcome|Get directions|4 BED|architecture',
+    'nonprofit|Donate today|Every Meal Matters|Help us serve 500 families this month|Give now|500|people',
+    'kids|Story time|Saturday Reading Club|Free books and snacks for little readers|Join us|10 AM|books',
+    'music|New single|Out Now Everywhere|Stream the track that started it all|Listen now|NEW|music',
+    'holiday|Spring is here|Fresh Picks for Spring|Bright colors and new beginnings|Shop spring|20%|flowers',
+    'pets|Pet care|Happy Paws Grooming|Bath, trim and nails in one visit|Book now|$35|nature',
+    'education|Back to school|Ready, Set, Learn|Supplies, schedules and study tips|Get the guide|A+|books',
+    'nature|Earth day|Protect What You Love|Small changes that help the planet|Take the pledge||forest||Carry a bottle/Skip plastic;Walk or bike/Short trips count;Buy local/Less shipping;Plant something/Even one pot',
+    'sale|Last chance|Ends Tonight at Midnight|Final hours to save on all bestsellers|Shop now|40%|fashion',
+    'food|Happy hour|Two for One Tacos|Every weekday from 4 to 6 PM|See the menu|2 FOR 1|food',
+    'travel|Hidden gems|Seven Beaches You Have Not Heard Of|Quiet sand, clear water, fewer crowds|Read the guide|7|beach',
+    'fitness|Studio class|Sunrise Yoga on the Roof|Every Wednesday at 6:30 AM|Book a mat|6:30 AM|nature',
+    'business|Case study|How We Doubled Sales|What changed in six months, step by step|Read the story|2X|desk',
+    'quotes|Note to self|Be proud of how far you have come|Keep going',
+    'fashion|Beauty tip|Glow Like You Mean It|A simple three step evening routine|Watch now|3 STEPS|woman||Cleanse/Gentle and warm;Hydrate/Serum then cream;Rest/Eight hours helps',
+    'event|Workshop|Pottery for Beginners|All materials included, no experience needed|Book a spot|$45|architecture',
+    'birthday|Cheers to you|Sweet Sixteen|Dinner, dancing and lots of cake|RSVP|16|fruit',
+    'wellness|Healthy habits|Drink More Water|Eight glasses, one day at a time|Start today|8 CUPS|lake',
+    'tech|Did you know|Shortcuts That Save Time|Five keyboard tricks everyone should know|Learn more|5 TIPS|desk||Copy and paste/Ctrl C, Ctrl V;Undo/Ctrl Z;Find/Ctrl F;Switch apps/Alt Tab;Screenshot/Win Shift S',
+    'realestate|Market update|Prices This Quarter|What buyers and sellers should know|Read the report|+3%|city',
+    'nonprofit|Thank you|We Did It Together|Your support built a new library|See the impact|THANKS|books',
+    'kids|Craft idea|Make a Paper Kite|An easy weekend project for the family|See the steps||sky||Cut the paper/A big diamond;Add sticks/Make a cross;Tie the string/Long and strong;Decorate/Colors and tails',
+    'music|Festival lineup|Summer Sound Weekend|Three stages, forty artists, one field|Buy passes|JUL 14|music',
+    'holiday|Happy new year|Hello 2027|Here is to fresh starts and big dreams|Make a wish|2027|sky',
+    'pets|Pet tip|Keep Your Dog Cool|Five ways to beat the summer heat|Read tips|5 TIPS|nature',
+    'education|Study smart|The Pomodoro Method|Work 25 minutes, rest 5, repeat|Try it|25 MIN|desk',
+    'nature|Golden hour|Chasing Sunsets|The best spots to watch the sky glow|See the spots||sky',
+    'sale|Grand opening|Celebrate With Us|Free gift with every purchase today|Visit the store|FREE|city',
+    'food|From our kitchen|Homemade Pasta Night|Learn to roll, cut and cook it fresh|Join the class|$30|food',
+    'travel|City guide|48 Hours in the City|Where to eat, sleep and explore|Plan your trip|48 HRS|city',
+    'fitness|Personal best|New Year, New Goals|Book a free session with a trainer|Claim session|FREE|people',
+    'business|Webinar|Grow Your Small Business|Practical marketing for busy owners|Register|JUN 9|laptop',
+    'quotes|Daily reminder|Rest is part of the work|Take care of yourself',
+    'fashion|Collab drop|Limited Edition Sneakers|Only 300 pairs worldwide|Get notified|300|fashion',
+    'event|Comedy night|Laugh Out Loud|Five comedians, one unforgettable night|Get tickets|FRI 9PM|people',
+    'kids|Family fun|Pumpkin Patch Day|Hayrides, cider and pumpkins to pick|Plan a visit|OCT|nature',
+    'wellness|Meditation|Ten Minutes of Calm|A guided session for better sleep|Listen now|10 MIN|lake',
+    'tech|Security tip|Turn On Two Step Sign In|One small step keeps your account safe|Learn how|2FA|laptop',
+    'realestate|Sold|Another Happy Family|Congratulations on your new home|Contact us|SOLD|architecture',
+    'nonprofit|Blood drive|Give Blood, Save Lives|Community center, Friday 9 AM to 3 PM|Book a slot|3 LIVES|people',
+    'music|Open mic|Your Stage Tonight|Sign up at the bar from 7 PM|Learn more|7 PM|music'
+  ];
+})();
+(function () {
+  var D = window.PIX_TPL_DATA; if (!D) return;
+  D.cats.push({ id: 'ig-post', name: 'Instagram posts', type: 'ig-post', tags: 'social square instagram',
+    layouts: ['stripe', 'tiles', 'echo', 'arch', 'ribbon', 'sunburst', 'dots', 'glass', 'badge', 'gradient', 'brutal', 'rise', 'collage', 'magazine', 'initial', 'checklist'],
+    copy: D.social.slice(0, 24) });
+})();
+/* @@CATEGORIES@@ */
+
+/* ---------- Generate ---------- */
+(function () {
+  'use strict';
+  var K = window.PIX_TPL_KIT, K2 = window.PIX_TPL_KIT2, D = window.PIX_TPL_DATA;
+  if (!K || !K2 || !D || window.PIX_TEMPLATE_LIBRARY) return;
+  var L = K2.L, P = K2.P, F = K2.F, THEMES = D.THEMES;
+
+  // Layouts that need something a piece of copy may not have, and what to use instead.
+  var RESERVE = ['corners', 'initial', 'dots', 'minimal', 'frame', 'rings', 'boldCenter', 'glass', 'stripe', 'echo'];
+  function suits(lname, c) {
+    if (lname === 'quote') return c.theme === 'quotes';
+    if (lname === 'checklist' || lname === 'timeline' || lname === 'cards' || lname === 'list' || lname === 'menu2') return !!(c.items && c.items.length >= 3);
+    if (lname === 'badge' || lname === 'bigNumber') return !!c.num;
+    return true;
+  }
+  // Fonts that suit a layout regardless of theme (formal, compact or structured pieces).
+  var LAYOUT_FONTS = { resume: ['corporate', 'editorial', 'clean', 'sora', 'lora'], resume2: ['corporate', 'clean', 'raleway', 'zilla', 'tech', 'lora'],
+    card: ['corporate', 'editorial', 'tech', 'raleway'], cardCenter: ['bodoni', 'clean', 'editorial', 'sora', 'prata', 'corporate'], cardMono: ['corporate', 'modern', 'tech', 'fraunces', 'spartan'],
+    seal: ['classic', 'bodoni', 'editorial', 'prata', 'merri'], menu2: ['fat', 'editorial', 'magazine', 'lora', 'zilla', 'lobster'], list: ['editorial', 'magazine', 'friendly', 'lora'] };
+
+  var list = [], seen = {}, byCat = {};
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+  D.cats.forEach(function (cat) {
+    var t = K.type(cat.type), copies = cat.copy.map(function (x) { return typeof x === 'string' ? D.cp(x) : x; });
+    var nl = cat.layouts.length, nc = copies.length, used = {};
+    copies.forEach(function (c, ci) {
+      var th = THEMES[c.theme] || THEMES.business;
+      if (!c.photo) c.photo = th.photos[ci % th.photos.length];
+      if (!c.num && th.num && cat.fillNum !== false) c.num = th.num;
+      c.photos = [c.photo].concat(th.photos.filter(function (x) { return x !== c.photo; })).concat(['sky', 'nature']).slice(0, 3);
+      used[ci] = {};
+    });
+    // Round r gives every copy one layout, shifted by one each round, so neighbours always differ.
+    for (var r = 0; r < nl; r++) {
+      for (var ci = 0; ci < nc; ci++) {
+        var c = copies[ci], th = THEMES[c.theme] || THEMES.business;
+        var lname = cat.layouts[(r + ci) % nl];
+        if (!suits(lname, c) || used[ci][lname]) {
+          lname = null;
+          for (var k = 0; k < RESERVE.length; k++) if (!used[ci][RESERVE[k]] && suits(RESERVE[k], c) && cat.layouts.indexOf(RESERVE[k]) === -1) { lname = RESERVE[k]; break; }
+          if (!lname) continue;
+        }
+        used[ci][lname] = true;
+        var pals = cat.pals || th.pals, fonts = LAYOUT_FONTS[lname] || cat.fonts || th.fonts;
+        var pal = P[pals[(ci * 3 + r * 5 + (hash(cat.id) % 7)) % pals.length]] || P.mono;
+        var font = F[fonts[(ci * 2 + r * 3 + (hash(cat.id + lname) % 5)) % fonts.length]] || F.modern;
+        var id = 'lib-' + cat.id + '-' + ci + '-' + lname;
+        if (seen[id]) continue;
+        seen[id] = true;
+        var name = (c.title || c.sub || cat.name).replace(/\n/g, ' ');
+        list.push({
+          id: id, name: name, category: cat.id, theme: c.theme, w: t.w, h: t.h, typeName: t.name, typeId: t.id, lib: true,
+          tags: [cat.name, cat.tags || '', th.name, t.name, t.group, lname, c.kicker || '', c.sub || '', c.cta || ''].join(' ').toLowerCase(),
+          fonts: [font.h, font.b],
+          build: (function (fn, pal, font, c) { return function (W, H) { return fn(W, H, pal, font, c); }; })(L[lname], pal, font, c)
+        });
+        byCat[cat.id] = (byCat[cat.id] || 0) + 1;
+      }
+    }
+  });
+
+  var cats = D.cats.map(function (c) { return { id: c.id, name: c.name }; });
+  var themes = Object.keys(THEMES).map(function (k) { return { id: k, name: THEMES[k].name }; });
+  window.PIX_TEMPLATE_LIBRARY = { list: list, cats: cats, themes: themes, counts: byCat };
+})();
