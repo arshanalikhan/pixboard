@@ -68,7 +68,7 @@
   var F = Object.assign({}, K.F, {
     poster: { h: 'Archivo Black', hw: 'normal', b: 'Archivo' },
     spartan: { h: 'League Spartan', hw: '900', b: 'Lexend' },
-    fat: { h: 'Abril Fatface', hw: 'normal', b: 'Lato', serif: true },
+    fat: { h: 'Abril Fatface', hw: 'normal', b: 'Lato', wk: 0.64 },
     bodoni: { h: 'Bodoni Moda', hw: 'bold', b: 'Raleway', serif: true },
     fraunces: { h: 'Fraunces', hw: '900', b: 'Manrope', serif: true },
     oswald: { h: 'Oswald', hw: '700', b: 'Lato', cond: true },
@@ -78,12 +78,12 @@
     dancing: { h: 'Dancing Script', hw: '700', b: 'Lora', script: true },
     lobster: { h: 'Lobster', hw: 'normal', b: 'Open Sans', serif: true },
     prata: { h: 'Prata', hw: 'normal', b: 'Mulish', serif: true },
-    bungee: { h: 'Bungee', hw: 'normal', b: 'Rubik' },
+    bungee: { h: 'Bungee', hw: 'normal', b: 'Rubik', wk: 0.7 },
     mono: { h: 'Space Mono', hw: 'bold', b: 'Space Mono' },
     kanit: { h: 'Kanit', hw: '900', b: 'Kanit' },
     merri: { h: 'Merriweather', hw: '900', b: 'Figtree', serif: true },
     amatic: { h: 'Amatic SC', hw: '700', b: 'Josefin Sans', cond: true },
-    titan: { h: 'Titan One', hw: 'normal', b: 'Nunito' },
+    titan: { h: 'Titan One', hw: 'normal', b: 'Nunito', wk: 0.64 },
     parisienne: { h: 'Parisienne', hw: 'normal', b: 'Cormorant Garamond', script: true },
     bangers: { h: 'Bangers', hw: 'normal', b: 'Roboto', cond: true },
     zilla: { h: 'Zilla Slab', hw: 'bold', b: 'Work Sans', serif: true },
@@ -100,7 +100,7 @@
   function fitW(str, w, max, f, n) {
     n = n || 1;
     var s = K.fit(str, w, max, f, n);
-    var k = f && (f.cond || f.script) ? 0.42 : f && f.serif ? 0.52 : 0.58, word = 0;
+    var k = f && f.wk ? f.wk : f && (f.cond || f.script) ? 0.42 : f && f.serif ? 0.52 : 0.58, word = 0;
     String(str).split(/\s+/).forEach(function (x) { word = Math.max(word, x.length); });
     for (var i = 0; i < 16 && (textH(str, s, w, f, 1) > n * s * 1.001 || word * k * 1.05 * s > w); i++) s *= 0.93;
     return K.fit(str, w, s, f, n);
@@ -110,7 +110,7 @@
   function headLH(f) { return f.cond ? 0.92 : f.script ? 1.15 : 1.04; }
   // Rough height of a block of text, for stacking.
   function textH(str, size, width, f, lh) {
-    var k = f && f.cond ? 0.42 : f && f.script ? 0.42 : f && f.serif ? 0.52 : 0.58;
+    var k = f && f.wk ? f.wk : f && f.cond ? 0.42 : f && f.script ? 0.42 : f && f.serif ? 0.52 : 0.58;
     // Wrap word by word, so a long word that drops to the next line is counted.
     var n = 0, cw = k * 1.05 * size, per = Math.max(1, Math.floor(Math.max(1, width) / cw));
     String(str || '').split('\n').forEach(function (l) {
@@ -882,7 +882,608 @@
   // Base layouts can be used by name too.
   Object.keys(L0).forEach(function (k) { if (!L[k]) L[k] = L0[k]; });
 
-  window.PIX_TPL_KIT2 = { L: L, P: P, F: F, on: on, lum: lum };
+  window.PIX_TPL_KIT2 = { L: L, P: P, F: F, on: on, lum: lum, alpha: alpha, U: U, fit: fitW, fitBox: fitBox, textH: textH, headLH: headLH,
+    button: button, btnW: btnW, isLand: isLand, isTall: isTall, starPts: starPts };
+})();
+
+/* ---------- Topic icons and layouts ----------
+ * Simple drawn icons (balls, a trophy, a lamp, a cake and so on) built only from circles, rectangles,
+ * polygons and straight-line paths, so they scale cleanly and stay editable. Each icon is drawn in a
+ * 100 x 100 box centred on (0, 0) and placed with (cx, cy, size). Layouts that feature an icon follow.
+ */
+(function () {
+  'use strict';
+  var K = window.PIX_TPL_KIT, K2 = window.PIX_TPL_KIT2;
+  if (!K || !K2 || window.PIX_TEMPLATE_LIBRARY) return;
+  var T = K.T, R = K.R, C = K.C, POLY = K.POLY, PATH = K.PATH, lin = K.lin;
+  var L = K2.L, on = K2.on, lum = K2.lum, alpha = K2.alpha, U = K2.U, fit = K2.fit, fitBox = K2.fitBox, textH = K2.textH,
+    headLH = K2.headLH, button = K2.button, btnW = K2.btnW, isLand = K2.isLand, isTall = K2.isTall, starPts = K2.starPts;
+  var DK = '#1d2230', WH = '#ffffff', NONE = 'rgba(0,0,0,0)', GOLD = '#f4c430', GOLD2 = '#d4a017', RED = '#e63946', RED2 = '#c1121f',
+    BLUE = '#2f6fd6', SKY = '#4cc9f0', GREEN = '#40916c', GREEN2 = '#2d6a4f', GREY = '#adb5bd', WOOD = '#8d5a2b', ORANGE = '#f77f00';
+
+  /* ---------- Point helpers (unit box) ---------- */
+  function q(a, c, b, n) { var out = []; n = n || 10; for (var i = 0; i <= n; i++) { var t = i / n, m = 1 - t; out.push([m * m * a[0] + 2 * m * t * c[0] + t * t * b[0], m * m * a[1] + 2 * m * t * c[1] + t * t * b[1]]); } return out; }
+  function arc(x, y, r, a0, a1, n, ry) { var out = []; n = n || 16; for (var i = 0; i <= n; i++) { var a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; out.push([x + Math.cos(a) * r, y + Math.sin(a) * (ry || r)]); } return out; }
+  function reg(n, r, x, y, rot) { var out = []; for (var i = 0; i < n; i++) { var a = (rot || -90) * Math.PI / 180 + i * 2 * Math.PI / n; out.push([(x || 0) + Math.cos(a) * r, (y || 0) + Math.sin(a) * r]); } return out; }
+  function rot(pts, deg, ox, oy) { var a = deg * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a); ox = ox || 0; oy = oy || 0; return pts.map(function (p) { var x = p[0] - ox, y = p[1] - oy; return [ox + x * cs - y * sn, oy + x * sn + y * cs]; }); }
+  function move(pts, dx, dy) { return pts.map(function (p) { return [p[0] + dx, p[1] + dy]; }); }
+  function box(x, y, w, h) { return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; }
+  function lens(a, b, bulge, n) { // a leaf or flame shape between two points
+    var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var nx = -dy / len * bulge, ny = dx / len * bulge;
+    return q(a, [mx + nx, my + ny], b, n || 8).concat(q(b, [mx - nx, my - ny], a, n || 8).slice(1));
+  }
+
+  /* ---------- Drawing into a page ---------- */
+  function G(cx, cy, size, op) {
+    var s = size / 100, o = [];
+    function X(x) { return cx + x * s; }
+    function Y(y) { return cy + y * s; }
+    function ex(obj) { if (op != null && op !== 1) obj.opacity = op; o.push(obj); return obj; }
+    return {
+      o: o,
+      c: function (x, y, r, fill, stroke, sw) {
+        var w = stroke ? (sw || 3) * s : 0;
+        return ex(C({ left: X(x) - r * s - w / 2, top: Y(y) - r * s - w / 2, radius: r * s, fill: fill || NONE, stroke: stroke || null, strokeWidth: w }));
+      },
+      r: function (x, y, w, h, fill, rad, stroke, sw) {
+        var k = stroke ? (sw || 3) * s : 0;
+        return ex(R({ left: X(x) - k / 2, top: Y(y) - k / 2, width: w * s, height: h * s, rx: (rad || 0) * s, ry: (rad || 0) * s, fill: fill || NONE, stroke: stroke || null, strokeWidth: k }));
+      },
+      p: function (pts, fill, stroke, sw) {
+        var k = stroke ? (sw || 3) * s : 0, P2 = pts.map(function (p) { return { x: X(p[0]), y: Y(p[1]) }; });
+        var obj = POLY(P2, { fill: fill || NONE, stroke: stroke || null, strokeWidth: k, strokeLineJoin: 'round' });
+        if (k) { obj.left -= k / 2; obj.top -= k / 2; }
+        return ex(obj);
+      },
+      l: function (pts, stroke, sw, closed, fill) {
+        var k = (sw || 3) * s, mx = Infinity, my = Infinity, d = '';
+        pts.forEach(function (p, i) { var x = +X(p[0]).toFixed(1), y = +Y(p[1]).toFixed(1); mx = Math.min(mx, x); my = Math.min(my, y); d += (i ? ' L ' : 'M ') + x + ' ' + y; });
+        if (closed) d += ' Z';
+        return ex(PATH(d, { left: mx - k / 2, top: my - k / 2, fill: fill || '', stroke: stroke, strokeWidth: k, strokeLineCap: 'round', strokeLineJoin: 'round' }));
+      }
+    };
+  }
+
+  /* ---------- Icons ---------- */
+  var I = {};
+  I.football = function (g) {
+    g.c(0, 0, 46, WH, DK, 3);
+    var pent = reg(5, 15);
+    g.p(pent, DK);
+    pent.forEach(function (v) {
+      var a = Math.atan2(v[1], v[0]);
+      g.l([v, [Math.cos(a) * 30, Math.sin(a) * 30]], DK, 3);
+      g.p(reg(5, 9, Math.cos(a) * 37, Math.sin(a) * 37, a * 180 / Math.PI), DK);
+    });
+  };
+  I.basketball = function (g) {
+    g.c(0, 0, 46, '#f08a24', DK, 3);
+    g.l([[0, -46], [0, 46]], DK, 3); g.l([[-46, 0], [46, 0]], DK, 3);
+    g.l(q([-30, -35], [-6, 0], [-30, 35]), DK, 3); g.l(q([30, -35], [6, 0], [30, 35]), DK, 3);
+  };
+  I.tennis = function (g) {
+    g.c(0, 0, 46, '#cfe236');
+    g.l(q([-34, -31], [-8, 0], [-34, 31]), WH, 4); g.l(q([34, -31], [8, 0], [34, 31]), WH, 4);
+  };
+  I.cricket = function (g) {
+    var blade = rot([[-9, -20], [9, -20], [9, 34], [5, 40], [-5, 40], [-9, 34]], -35), handle = rot(box(-3.5, -46, 7, 27), -35);
+    g.p(move(handle, -12, -2), '#3a2a1a'); g.p(move(blade, -12, -2), '#e6c27a', '#b08d57', 2);
+    g.c(26, 26, 15, '#c8102e');
+    g.l(q([15, 16], [24, 22], [36, 34]), WH, 1.6); g.l(q([12, 20], [20, 27], [31, 38]), WH, 1.6);
+  };
+  I.badminton = function (g) {
+    g.p([[-28, -42], [28, -42], [10, 18], [-10, 18]], WH, DK, 2.5);
+    [-18, -6, 6, 18].forEach(function (x) { g.l([[x * 0.4, 18], [x, -42]], GREY, 2); });
+    g.l([[-21, -18], [21, -18]], GREY, 2);
+    g.r(-12, 8, 24, 7, RED, 2);
+    g.c(0, 28, 13, '#f4f1ea', DK, 2.5);
+  };
+  I.volleyball = function (g) {
+    g.c(0, 0, 46, WH, DK, 3);
+    g.l(q([0, 0], [-4, -28], [-26, -38]), BLUE, 4); g.l(q([0, 0], [28, 4], [40, -22]), GOLD, 4); g.l(q([0, 0], [-22, 20], [-12, 44]), BLUE, 4);
+    g.l(q([-14, -6], [-24, -24], [-40, -22]), DK, 2.5); g.l(q([10, 10], [30, 18], [44, 6]), DK, 2.5); g.l(q([-6, 12], [2, 30], [12, 44]), DK, 2.5);
+  };
+  I.baseball = function (g) {
+    g.c(0, 0, 46, WH, DK, 3);
+    [-1, 1].forEach(function (k) {
+      var pts = q([30 * k, -34], [10 * k, 0], [30 * k, 34], 8);
+      g.l(pts, RED, 3);
+      pts.slice(1, -1).forEach(function (p) { g.l([[p[0] - 5, p[1] - 2], [p[0] + 5, p[1] + 2]], RED, 2); });
+    });
+  };
+  I.hockey = function (g) {
+    [-1, 1].forEach(function (k) {
+      var stick = [[-3, -46], [3, -46], [3, 22], [24, 28], [24, 36], [-3, 36]].map(function (p) { return [p[0] * k, p[1]]; });
+      g.p(rot(stick, -34 * k, 0, 0), WOOD, '#5c3a1c', 2);
+    });
+    g.r(-15, 34, 30, 11, DK, 5);
+  };
+  I.rugby = function (g) {
+    var ball = rot(q([-46, 0], [0, -40], [46, 0], 12).concat(q([46, 0], [0, 40], [-46, 0], 12).slice(1)), -30);
+    g.p(ball, '#8b4513', '#5c2d0c', 2);
+    g.l(rot([[-14, 0], [14, 0]], -30), WH, 3);
+    [-9, -3, 3, 9].forEach(function (x) { g.l(rot([[x, -5], [x, 5]], -30), WH, 2.5); });
+    g.l(rot([[-32, -9], [-30, 9]], -30), WH, 2.5); g.l(rot([[32, -9], [30, 9]], -30), WH, 2.5);
+  };
+  I.pingpong = function (g) {
+    g.p([[8, 18], [18, 8], [42, 34], [34, 42]], WOOD);
+    g.c(-8, -8, 31, RED, '#9d0208', 2);
+    g.c(30, -30, 9, WH, DK, 2);
+  };
+  I.swimming = function (g) {
+    [-4, 14, 32].forEach(function (y, i) {
+      var pts = []; for (var x = -44; x <= 44; x += 4) pts.push([x, y + Math.sin((x + i * 8) / 7) * 5]);
+      g.l(pts, i === 1 ? SKY : BLUE, 6);
+    });
+    g.c(-18, -30, 9, '#ffb703');
+    g.l([[-30, -16], [-8, -40], [16, -28]], '#ffb703', 6);
+  };
+  I.running = function (g) {
+    g.r(-7, -46, 14, 9, DK, 2); g.r(-3, -40, 6, 8, DK);
+    g.c(0, 6, 38, WH, DK, 5);
+    for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6, r0 = i % 3 ? 30 : 26; g.l([[Math.cos(a) * r0, 6 + Math.sin(a) * r0], [Math.cos(a) * 33, 6 + Math.sin(a) * 33]], DK, i % 3 ? 2 : 3.5); }
+    g.l([[0, 6], [15, -12]], RED, 4.5); g.c(0, 6, 4, DK);
+  };
+  I.cycling = function (g) {
+    g.c(-26, 16, 19, NONE, DK, 5); g.c(26, 16, 19, NONE, DK, 5);
+    g.l([[-26, 16], [-6, -12], [18, -12], [26, 16]], RED, 5);
+    g.l([[-6, -12], [2, 16], [-26, 16]], RED, 5); g.l([[2, 16], [18, -12]], RED, 5);
+    g.l([[-12, -22], [0, -22]], DK, 5); g.l([[-6, -12], [-6, -22]], RED, 4); g.l([[18, -12], [14, -26], [24, -26]], DK, 4);
+  };
+  I.gym = function (g) {
+    g.r(-30, -4, 60, 8, '#6c757d', 2);
+    [-1, 1].forEach(function (k) {
+      g.r(k < 0 ? -46 : 36, -22, 10, 44, DK, 3); g.r(k < 0 ? -36 : 28, -15, 8, 30, '#343a40', 2);
+    });
+  };
+  I.yoga = function (g) {
+    var tips = [[[0, 28], [-42, 6]], [[0, 28], [42, 6]], [[0, 28], [-26, -16]], [[0, 28], [26, -16]], [[0, 28], [0, -36]]];
+    tips.forEach(function (t, i) { g.p(lens(t[0], t[1], i < 2 ? 9 : 12), i < 2 ? '#e0aaff' : i < 4 ? '#c77dff' : '#9d4edd'); });
+    g.l([[-38, 34], [38, 34]], '#7b2cbf', 3.5);
+  };
+  I.boxing = function (g) {
+    g.r(-20, 14, 40, 28, WH, 6, DK, 2.5); g.l([[-20, 24], [20, 24]], RED, 3);
+    g.c(2, -10, 30, RED); g.c(-22, 2, 13, RED2); g.l(q([-6, -32], [10, -28], [22, -16]), '#ff6b6b', 4);
+  };
+  I.martial = function (g) {
+    g.r(-46, -9, 92, 18, DK, 3);
+    g.p([[-6, 8], [4, 8], [-12, 44], [-24, 40]], DK); g.p([[0, 8], [10, 8], [24, 42], [12, 46]], DK);
+    g.r(-12, -13, 24, 26, '#343a40', 5);
+    g.l([[-20, 36], [-12, 38]], GOLD, 3); g.l([[16, 38], [23, 36]], GOLD, 3);
+  };
+  I.golf = function (g) {
+    g.r(-46, 30, 92, 14, '#52b788', 7); g.r(-14, 32, 28, 8, DK, 4);
+    g.l([[0, 36], [0, -44]], DK, 3.5); g.p([[1, -44], [36, -32], [1, -20]], RED);
+    g.c(26, 26, 7, WH, DK, 2);
+  };
+  I.chess = function (g) {
+    g.c(0, -26, 13, DK); g.r(-15, -12, 30, 7, DK, 3);
+    g.p([[-9, -6], [9, -6], [17, 26], [-17, 26]], DK);
+    g.r(-24, 24, 48, 9, DK, 3); g.r(-28, 33, 56, 9, DK, 3);
+  };
+  I.gaming = function (g) {
+    g.c(-28, 10, 17, '#3a3f58'); g.c(28, 10, 17, '#3a3f58');
+    g.r(-40, -20, 80, 40, '#3a3f58', 20);
+    g.r(-32, -8, 6, 20, WH, 1); g.r(-39, -1, 20, 6, WH, 1);
+    g.c(24, -8, 4.5, '#ff4d6d'); g.c(33, 1, 4.5, SKY); g.c(15, 1, 4.5, '#ffd60a'); g.c(24, 10, 4.5, '#06d6a0');
+  };
+  I.trophy = function (g) {
+    g.c(-26, -24, 11, NONE, GOLD2, 5); g.c(26, -24, 11, NONE, GOLD2, 5);
+    g.p([[-24, -42], [24, -42], [20, -12], [8, 4], [-8, 4], [-20, -12]], GOLD);
+    g.r(-4, 3, 8, 16, GOLD2); g.r(-18, 18, 36, 9, GOLD2, 3); g.r(-24, 27, 48, 13, WOOD, 3);
+    g.p(starPts(5, 0.45, 0, -22, 9, 0).map(function (p) { return [p.x, p.y]; }), '#fff3b0');
+  };
+  I.medal = function (g) {
+    g.p([[-22, -46], [-8, -46], [6, -8], [-8, -8]], BLUE); g.p([[22, -46], [8, -46], [-6, -8], [8, -8]], RED);
+    g.c(0, 16, 27, GOLD, GOLD2, 4);
+    g.p(starPts(5, 0.45, 0, 16, 14, 0).map(function (p) { return [p.x, p.y]; }), '#fff3b0');
+  };
+  I.whistle = function (g) {
+    g.c(-8, 10, 24, GREY, '#6c757d', 2); g.r(4, -12, 40, 15, GREY, 4, '#6c757d', 2);
+    g.c(-8, 10, 8, '#6c757d'); g.c(-28, -24, 9, NONE, DK, 3); g.l([[-20, -18], [-14, -10]], DK, 3);
+  };
+  I.skate = function (g) {
+    g.p([[-38, -6], [-24, -12], [24, -12], [38, -6], [24, 0], [-24, 0]], DK);
+    g.r(-30, -40, 50, 28, '#e63946', 10); g.r(-34, -14, 58, 6, WH, 3);
+    g.c(-20, 12, 8, GOLD); g.c(20, 12, 8, GOLD);
+  };
+  I.wave = function (g) {
+    g.p(q([-46, 30], [-40, -40], [20, -30], 12).concat(q([20, -30], [0, -10], [8, 10], 8).slice(1)).concat([[46, 30]]), BLUE);
+    g.p([[-46, 30], [46, 30], [46, 44], [-46, 44]], '#1d4ed8');
+    g.l(q([-30, 14], [-26, -20], [6, -22]), WH, 3);
+  };
+  I.target = function (g) {
+    g.c(0, 0, 44, WH, DK, 2); g.c(0, 0, 33, RED); g.c(0, 0, 22, WH); g.c(0, 0, 11, RED);
+    g.l([[0, 0], [38, -38]], DK, 3.5); g.p([[38, -38], [46, -42], [42, -46], [44, -36]], DK);
+  };
+
+  // Festivals and seasons
+  I.diya = function (g) {
+    g.p(lens([0, 6], [0, -44], 13, 8), '#ffb703'); g.p(lens([0, 2], [0, -30], 7, 6), '#fff3b0');
+    g.p([[-40, 4], [40, 4]].concat(arc(0, 4, 40, 0, 180, 18, 26).slice(1, -1)), '#c1440e');
+    g.r(-42, 0, 84, 7, '#e85d04', 3);
+    [-22, -8, 8, 22].forEach(function (x) { g.c(x, 16, 3.5, '#ffd166'); });
+  };
+  I.moon = function (g) {
+    var oc = [0, 0, 38], ic = [17, -8, 32], phi = Math.atan2(ic[1], ic[0]) * 180 / Math.PI + 180, pts = [];
+    for (var a = phi - 175; a <= phi + 175; a += 7) { var x = Math.cos(a * Math.PI / 180) * oc[2], y = Math.sin(a * Math.PI / 180) * oc[2]; if (Math.hypot(x - ic[0], y - ic[1]) >= ic[2]) pts.push([x, y]); }
+    for (var b = phi + 175; b >= phi - 175; b -= 7) { var x2 = ic[0] + Math.cos(b * Math.PI / 180) * ic[2], y2 = ic[1] + Math.sin(b * Math.PI / 180) * ic[2]; if (Math.hypot(x2, y2) <= oc[2]) pts.push([x2, y2]); }
+    g.p(pts, GOLD);
+    g.p(starPts(5, 0.45, 26, -4, 11, 0).map(function (p) { return [p.x, p.y]; }), GOLD);
+  };
+  I.lantern = function (g) {
+    g.l([[0, -46], [0, -36]], GOLD2, 3); g.r(-14, -38, 28, 8, GOLD, 3);
+    g.r(-32, -30, 64, 58, '#d62828', 28);
+    [-14, 0, 14].forEach(function (x) { g.l([[x, -27], [x, 25]], '#ff6b6b', 2); });
+    g.r(-14, 26, 28, 8, GOLD, 3); g.l([[0, 34], [0, 48]], GOLD, 3); g.l([[-5, 40], [0, 48], [5, 40]], GOLD, 2);
+  };
+  I.tree = function (g) {
+    g.r(-7, 30, 14, 14, WOOD, 2);
+    g.p([[0, -8], [-40, 32], [40, 32]], GREEN2); g.p([[0, -28], [-32, 8], [32, 8]], GREEN); g.p([[0, -44], [-24, -14], [24, -14]], '#52b788');
+    g.p(starPts(5, 0.45, 0, -44, 10, 0).map(function (p) { return [p.x, p.y]; }), GOLD);
+    [[-14, 2, RED], [12, -10, GOLD], [-20, 24, SKY], [18, 20, RED], [0, 12, GOLD]].forEach(function (b) { g.c(b[0], b[1], 4, b[2]); });
+  };
+  I.pumpkin = function (g) {
+    g.r(-44, -22, 44, 58, '#e85d04', 22); g.r(0, -22, 44, 58, '#e85d04', 22); g.r(-24, -26, 48, 64, ORANGE, 24);
+    g.r(-4, -40, 8, 16, '#5a3e1b', 3); g.p(lens([4, -34], [22, -42], 5), GREEN);
+    g.p([[-18, -6], [-8, -6], [-13, -16]], DK); g.p([[8, -6], [18, -6], [13, -16]], DK);
+    g.p([[-22, 8], [-12, 14], [-6, 8], [0, 14], [6, 8], [12, 14], [22, 8], [14, 22], [-14, 22]], DK);
+  };
+  I.heart = function (g) {
+    var pts = []; for (var t = 0; t < Math.PI * 2; t += Math.PI / 24) pts.push([16 * Math.pow(Math.sin(t), 3) * 2.7, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 2.7 - 4]);
+    g.p(pts, RED);
+    g.l(q([-26, -26], [-30, -10], [-20, 0]), '#ff8fa3', 4);
+  };
+  I.gift = function (g) {
+    g.r(-36, -6, 72, 46, RED, 3); g.r(-40, -20, 80, 16, '#d62828', 3);
+    g.r(-6, -20, 12, 60, GOLD); g.c(-12, -30, 9, NONE, GOLD, 5); g.c(12, -30, 9, NONE, GOLD, 5);
+  };
+  I.fireworks = function (g) {
+    var cols = ['#ffd60a', '#ff4d6d', SKY];
+    for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6; g.l([[Math.cos(a) * 10, Math.sin(a) * 10], [Math.cos(a) * 36, Math.sin(a) * 36]], cols[i % 3], 4); g.c(Math.cos(a) * 43, Math.sin(a) * 43, 3.5, cols[i % 3]); }
+    g.c(0, 0, 6, WH);
+  };
+  I.egg = function (g) {
+    var pts = []; for (var t = 0; t < Math.PI * 2; t += Math.PI / 20) { var y = Math.sin(t); pts.push([Math.cos(t) * 31, y * (y < 0 ? 44 : 36) + 4]); }
+    g.p(pts, '#ffafcc');
+    var z = []; for (var x = -30; x <= 30; x += 7.5) z.push([x, x / 7.5 % 2 ? 0 : 8]);
+    g.l(z, WH, 4); g.c(-10, -18, 4, '#a2d2ff'); g.c(10, -22, 4, '#a2d2ff'); g.c(0, 26, 4, '#cdb4db'); g.c(-16, 22, 3, '#cdb4db'); g.c(16, 22, 3, '#cdb4db');
+  };
+  I.colors = function (g) {
+    [[-16, -12, 22, '#ff006e'], [16, -18, 19, '#ffbe0b'], [6, 14, 23, '#3a86ff'], [-22, 22, 13, '#8338ec'], [28, 18, 12, '#06d6a0']].forEach(function (b) { g.c(b[0], b[1], b[2], b[3]); });
+    [[-40, -34, '#ff006e'], [36, -40, '#3a86ff'], [-42, 6, '#ffbe0b'], [40, -2, '#8338ec'], [-6, 42, '#06d6a0'], [20, 40, '#ff006e']].forEach(function (b) { g.c(b[0], b[1], 4, b[2]); });
+  };
+  I.leaf = function (g) {
+    var pts = []; for (var i = 0; i <= 60; i++) { var t = i / 60 * Math.PI * 2 - Math.PI / 2, r = 42 * (0.55 + 0.45 * Math.abs(Math.cos(2.5 * (t + Math.PI / 2)))); pts.push([Math.cos(t) * r, Math.sin(t) * r * 0.95 - 4]); }
+    g.p(pts, '#d9480f'); g.l([[0, -30], [0, 46]], '#7f2704', 3); g.l([[0, 6], [-24, -14]], '#7f2704', 2.5); g.l([[0, 6], [24, -14]], '#7f2704', 2.5);
+  };
+  I.menorah = function (g) {
+    g.r(-30, 36, 60, 8, GOLD, 3); g.r(-3, 0, 6, 38, GOLD); g.r(-40, -2, 80, 6, GOLD, 3);
+    for (var i = -4; i <= 4; i++) {
+      var x = i * 9.5, top = i === 0 ? -30 : -22;
+      g.r(x - 2.6, top, 5.2, -2 - top, i === 0 ? WH : SKY, 1);
+      g.p(lens([x, top - 1], [x, top - 11], 3.5, 5), '#ffb703');
+    }
+  };
+  I.rakhi = function (g) {
+    g.l(q([-48, 6], [0, -6], [48, 6]), RED, 4);
+    for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4; g.c(Math.cos(a) * 18, Math.sin(a) * 18, 10, i % 2 ? '#ffb703' : ORANGE); }
+    g.c(0, 0, 13, RED); g.c(0, 0, 6, SKY);
+  };
+  I.dandiya = function (g) {
+    [-1, 1].forEach(function (k) {
+      var a = rot([[-4, -44], [4, -44], [4, 44], [-4, 44]], 32 * k);
+      g.p(a, k < 0 ? RED : '#7209b7');
+      [-26, -6, 14, 34].forEach(function (y) { g.p(rot(box(-4.5, y, 9, 6), 32 * k), GOLD); });
+    });
+    g.c(0, -40, 5, GOLD); g.c(-36, 4, 4, '#06d6a0'); g.c(36, 4, 4, '#06d6a0');
+  };
+  I.rangoli = function (g) {
+    for (var i = 0; i < 8; i++) { var a = i * 45; g.p(rot(lens([0, -12], [0, -46], 10, 6), a), ORANGE); }
+    for (var j = 0; j < 8; j++) { var b = j * 45 + 22.5; g.p(rot(lens([0, -8], [0, -30], 7, 5), b), '#ffd166'); }
+    g.c(0, 0, 13, RED); g.c(0, 0, 6, WH);
+  };
+  I.pot = function (g) {
+    g.c(0, 12, 30, '#c1440e'); g.r(-16, -22, 32, 12, '#a33a0a', 3); g.r(-22, -26, 44, 8, '#e85d04', 4);
+    g.c(-10, -32, 8, WH); g.c(3, -36, 9, WH); g.c(15, -30, 7, WH);
+    g.l(q([-24, 10], [0, 22], [24, 10]), GOLD, 3); g.l([[36, 42], [30, -40]], '#52b788', 5); g.l([[-36, 42], [-30, -40]], '#52b788', 5);
+  };
+  I.flag = function (g) {
+    var top = [], bot = []; for (var x = -32; x <= 42; x += 6) { top.push([x, -40 + Math.sin(x / 10) * 4]); bot.push([x, -4 + Math.sin(x / 10) * 4]); }
+    g.l([[-34, 46], [-34, -46]], '#6c757d', 4);
+    g.p(top.concat(bot.reverse()), BLUE);
+    g.p(starPts(5, 0.45, 5, -22, 9, 0).map(function (p) { return [p.x, p.y]; }), WH);
+  };
+  I.tie = function (g) {
+    g.p([[-14, -44], [14, -44], [8, -30], [-8, -30]], '#1d4ed8');
+    g.p([[-8, -30], [8, -30], [18, 30], [0, 46], [-18, 30]], '#2f6fd6');
+    [-18, -4, 10, 24].forEach(function (y) { g.l([[-12, y], [12, y - 10]], GOLD, 3); });
+  };
+  I.sun = function (g) {
+    for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6; g.l([[Math.cos(a) * 28, Math.sin(a) * 28], [Math.cos(a) * 44, Math.sin(a) * 44]], '#ffb703', 5); }
+    g.c(0, 0, 22, GOLD);
+  };
+  I.snow = function (g) {
+    for (var i = 0; i < 6; i++) {
+      var a = i * 60;
+      g.l(rot([[0, 0], [0, -44]], a), SKY, 5);
+      g.l(rot([[-10, -34], [0, -24], [10, -34]], a), SKY, 4);
+    }
+    g.c(0, 0, 6, WH, SKY, 3);
+  };
+  I.star = function (g) { g.p(starPts(5, 0.45, 0, 4, 46, 0).map(function (p) { return [p.x, p.y]; }), GOLD, GOLD2, 3); };
+  I.kite = function (g) {
+    g.p([[0, -44], [30, -6], [0, 26], [-30, -6]], RED); g.p([[0, -44], [30, -6], [0, -6]], GOLD);
+    g.l([[0, -44], [0, 26]], DK, 1.5); g.l([[-30, -6], [30, -6]], DK, 1.5);
+    g.l(q([0, 26], [16, 36], [8, 48]), DK, 2); g.p(rot(box(-4, 30, 8, 8), 45, 0, 34), SKY);
+  };
+
+  // Everyday topics
+  I.grad = function (g) {
+    g.r(-26, -6, 52, 26, DK, 5);
+    g.p([[0, -34], [48, -14], [0, 6], [-48, -14]], DK);
+    g.l([[0, -14], [36, -6], [36, 20]], GOLD, 3); g.r(32, 18, 8, 14, GOLD, 2);
+  };
+  I.book = function (g) {
+    g.p([[-44, -28], [-2, -20], [-2, 36], [-44, 28]], WH, DK, 3); g.p([[44, -28], [2, -20], [2, 36], [44, 28]], WH, DK, 3);
+    [-10, 0, 10].forEach(function (y) { g.l([[-36, y - 6], [-10, y - 2]], GREY, 2.5); g.l([[36, y - 6], [10, y - 2]], GREY, 2.5); });
+    g.r(-3, -22, 6, 60, RED);
+  };
+  I.briefcase = function (g) {
+    g.r(-14, -32, 28, 18, NONE, 6, '#5c3a1c', 5);
+    g.r(-44, -18, 88, 56, WOOD, 8); g.r(-44, 2, 88, 6, '#6b4423'); g.r(-7, -2, 14, 14, GOLD, 2);
+  };
+  I.mic = function (g) {
+    g.r(-16, -46, 32, 50, '#adb5bd', 16);
+    [-34, -24, -14].forEach(function (y) { g.l([[-12, y], [12, y]], '#6c757d', 2); });
+    g.l(arc(0, -10, 26, 0, 180, 14), DK, 4); g.l([[0, 16], [0, 36]], DK, 4); g.r(-18, 34, 36, 7, DK, 3);
+  };
+  I.coffee = function (g) {
+    g.c(30, 6, 12, NONE, '#6f4e37', 6);
+    g.p([[-30, -12], [30, -12], [22, 32], [-22, 32]], '#6f4e37'); g.r(-42, 32, 84, 8, '#d4a373', 4);
+    [-14, 0, 14].forEach(function (x) { var pts = []; for (var y = -20; y >= -46; y -= 4) pts.push([x + Math.sin(y / 5) * 4, y]); g.l(pts, GREY, 3); });
+  };
+  I.cake = function (g) {
+    g.r(-46, 36, 92, 6, GREY, 3);
+    g.r(-38, 6, 76, 30, '#ffafcc', 6); g.r(-26, -18, 52, 26, '#ffc8dd', 6);
+    g.l(arc(-26, 6, 6.5, 180, 0, 4).concat(arc(-13, 6, 6.5, 180, 0, 4)).concat(arc(0, 6, 6.5, 180, 0, 4)).concat(arc(13, 6, 6.5, 180, 0, 4)).concat(arc(26, 6, 6.5, 180, 0, 4)), WH, 3);
+    g.r(-3, -36, 6, 18, SKY, 1); g.p(lens([0, -37], [0, -50], 4, 5), '#ffb703');
+    [-24, -8, 8, 24].forEach(function (x) { g.c(x, 24, 3, RED); });
+  };
+  I.scissors = function (g) {
+    g.p([[-2, -6], [44, -34], [46, -28], [4, 4]], GREY, '#6c757d', 2); g.p([[-2, 6], [44, 34], [46, 28], [4, -4]], GREY, '#6c757d', 2);
+    g.l([[-18, -14], [0, 0]], RED, 6); g.l([[-18, 14], [0, 0]], RED, 6);
+    g.c(-27, -18, 11, NONE, RED, 6); g.c(-27, 18, 11, NONE, RED, 6); g.c(1, 0, 4, DK);
+  };
+  I.medical = function (g) {
+    g.c(0, 0, 46, WH, '#dee2e6', 2);
+    g.r(-11, -34, 22, 68, RED, 4); g.r(-34, -11, 68, 22, RED, 4);
+  };
+  I.camera = function (g) {
+    g.r(-16, -32, 32, 12, DK, 4); g.r(-44, -22, 88, 56, DK, 10);
+    g.c(0, 6, 21, '#6c757d', WH, 4); g.c(0, 6, 10, '#1d4ed8'); g.c(-4, 2, 3, WH); g.r(26, -14, 10, 6, '#ffd60a', 2);
+  };
+  I.car = function (g) {
+    g.p([[-46, 8], [-40, -4], [-24, -6], [-12, -22], [18, -22], [30, -6], [44, -2], [46, 8], [46, 20], [-46, 20]], RED);
+    g.p([[-20, -7], [-10, -18], [2, -18], [2, -7]], '#cfe8ff'); g.p([[6, -18], [16, -18], [25, -7], [6, -7]], '#cfe8ff');
+    g.c(-24, 20, 10, DK, GREY, 4); g.c(24, 20, 10, DK, GREY, 4); g.r(38, 4, 8, 5, GOLD, 2);
+  };
+  I.sparkle = function (g) {
+    g.p(starPts(4, 0.28, -8, 8, 36, 0).map(function (p) { return [p.x, p.y]; }), SKY);
+    g.p(starPts(4, 0.3, 28, -26, 15, 0).map(function (p) { return [p.x, p.y]; }), '#90e0ef');
+    g.c(30, 30, 7, NONE, SKY, 3); g.c(-34, -34, 5, NONE, SKY, 3);
+  };
+  I.apple = function (g) {
+    g.c(-12, 8, 27, RED); g.c(12, 8, 27, RED);
+    g.r(-2, -32, 4, 14, '#5a3e1b', 2); g.p(lens([2, -24], [24, -36], 7), '#52b788');
+    g.l(q([-22, -6], [-30, 8], [-22, 20]), '#ff8fa3', 4);
+  };
+  I.laptop = function (g) {
+    g.r(-34, -36, 68, 46, DK, 4); g.r(-28, -30, 56, 34, '#4cc9f0', 2);
+    g.p([[-6, -22], [-6, -4], [10, -13]], WH);
+    g.p([[-46, 12], [46, 12], [40, 22], [-40, 22]], GREY);
+  };
+  I.house = function (g) {
+    g.r(-32, -8, 64, 48, '#fff3e0', 0, DK, 3);
+    g.p([[0, -44], [46, -6], [-46, -6]], RED);
+    g.r(-8, 16, 16, 24, WOOD, 2); g.r(14, 4, 12, 12, SKY, 1); g.r(-26, 4, 12, 12, SKY, 1);
+  };
+  I.paw = function (g) {
+    g.r(-22, 0, 44, 34, WOOD, 17);
+    [[-28, -14], [-10, -30], [10, -30], [28, -14]].forEach(function (p) { g.c(p[0], p[1], 10, WOOD); });
+  };
+  I.music = function (g) {
+    g.p([[-14, -30], [36, -40], [36, -28], [-14, -18]], DK);
+    g.r(-14, -30, 6, 56, DK); g.r(30, -40, 6, 56, DK);
+    g.c(-21, 26, 11, DK); g.c(23, 16, 11, DK);
+  };
+  I.plane = function (g) {
+    var pts = [[0, -46], [6, -36], [6, -10], [44, 8], [44, 16], [6, 6], [6, 26], [18, 36], [18, 42], [0, 38], [-18, 42], [-18, 36], [-6, 26], [-6, 6], [-44, 16], [-44, 8], [-6, -10], [-6, -36]];
+    g.p(rot(pts, 40), BLUE);
+  };
+  I.pizza = function (g) {
+    g.p([[0, 44], [-34, -30], [34, -30]], '#ffd166'); g.r(-38, -42, 76, 14, '#d4a373', 7);
+    [[-10, -14], [12, -10], [0, 12], [-16, -26]].forEach(function (p) { g.c(p[0], p[1], 6.5, '#d62828'); });
+    g.c(14, -24, 3, GREEN); g.c(-4, -2, 3, GREEN);
+  };
+  I.megaphone = function (g) {
+    g.p([[-28, -10], [28, -34], [28, 34], [-28, 10]], RED); g.r(-42, -12, 15, 24, RED2, 3); g.r(-24, 10, 10, 20, DK, 3);
+    g.l(arc(30, 0, 12, -50, 50, 8), DK, 3.5); g.l(arc(30, 0, 20, -50, 50, 8), DK, 3.5);
+  };
+  I.calendar = function (g) {
+    g.r(-40, -32, 80, 74, WH, 6, DK, 3); g.r(-40, -32, 80, 20, RED, 6); g.r(-40, -20, 80, 8, RED);
+    g.r(-26, -42, 7, 16, DK, 3); g.r(19, -42, 7, 16, DK, 3);
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 4; c++) g.r(-30 + c * 16, -4 + r * 14, 9, 8, r === 1 && c === 2 ? RED : '#ced4da', 2);
+  };
+  I.bulb = function (g) {
+    for (var i = -2; i <= 2; i++) { var a = (i * 30 - 90) * Math.PI / 180; g.l([[Math.cos(a) * 38, -12 + Math.sin(a) * 38], [Math.cos(a) * 46, -12 + Math.sin(a) * 46]], '#ffb703', 4); }
+    g.c(0, -12, 26, '#ffd60a'); g.r(-12, 8, 24, 12, '#ffd60a'); g.r(-12, 20, 24, 14, GREY, 3); g.l([[-10, 26], [10, 26]], '#6c757d', 2);
+  };
+  I.bag = function (g) {
+    g.l(arc(0, -14, 14, 180, 360, 10), DK, 5);
+    g.r(-32, -16, 64, 58, RED, 6); g.r(-32, -16, 64, 10, RED2, 3);
+  };
+  I.palette = function (g) {
+    g.c(0, 0, 44, '#e9c46a'); g.c(16, 18, 9, '#5c3a1c');
+    [[-22, -10, RED], [-6, -26, '#2a9d8f'], [16, -22, '#1d4ed8'], [-24, 14, '#9d4edd']].forEach(function (b) { g.c(b[0], b[1], 8, b[2]); });
+  };
+  I.plant = function (g) {
+    g.p([[-22, 10], [22, 10], [16, 44], [-16, 44]], '#c1440e');
+    g.l([[0, 10], [0, -18]], GREEN2, 4);
+    g.p(lens([0, -6], [-34, -28], 12), GREEN); g.p(lens([0, -12], [32, -36], 12), '#52b788'); g.p(lens([0, -18], [-4, -48], 9), GREEN2);
+  };
+  I.heartHand = function (g) {
+    g.p([[-44, 30], [-30, 8], [-6, 8], [10, 16], [-4, 22], [-18, 22], [6, 24], [34, 12], [44, 18], [16, 42], [-44, 44]], '#f4a261');
+    var pts = []; for (var t = 0; t < Math.PI * 2; t += Math.PI / 16) pts.push([16 * Math.pow(Math.sin(t), 3) * 1.5, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 1.5 - 22]);
+    g.p(pts, RED);
+  };
+  I.chef = function (g) {
+    g.c(-18, -16, 18, WH, '#dee2e6', 2); g.c(18, -16, 18, WH, '#dee2e6', 2); g.c(0, -26, 20, WH, '#dee2e6', 2);
+    g.r(-24, -10, 48, 30, WH, 3, '#dee2e6', 2); g.r(-24, 20, 48, 12, '#dee2e6', 3);
+  };
+  I.dumbbellRun = I.gym;
+
+  K2.icons = I;
+  // Draws an icon centred on (cx, cy) inside a size x size box.
+  K2.drawIcon = function (name, cx, cy, size, op) { var g = G(cx, cy, size, op); (I[name] || I.star)(g); return g.o; };
+
+  /* ---------- Icon layouts ---------- */
+  function iconFill(p) { // a disc color the icon reads well on
+    var a = p.accent, b = p.bg;
+    return Math.abs(lum(a) - lum(b)) > 0.18 ? a : (p.accent2 && p.accent2 !== p.ink ? p.accent2 : p.bg2);
+  }
+  function stack(o, parts, x, y0, y1, w, align) {
+    var total = 0; parts.forEach(function (q2) { total += q2.h + (q2.gap || 0); });
+    var y = y0 + Math.max(0, (y1 - y0 - total) / 2);
+    parts.forEach(function (q2) { q2.draw(x, y, w, align); y += q2.h + (q2.gap || 0); });
+  }
+  function textParts(W, H, p, f, c, u, w, availH, align, maxTitle) {
+    var parts = [], used = 0, ink = p.ink, acc = lum(p.accent) === lum(p.bg) ? p.accent2 : p.accent;
+    if (Math.abs(lum(acc) - lum(p.bg)) < 0.2) acc = ink;
+    if (c.kicker) parts.push({ h: 34 * u, gap: 18 * u, draw: function (x, y, ww, al) { o_(parts).push(T(c.kicker.toUpperCase(), { left: x, top: y, width: ww, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: acc, charSpacing: 300, textAlign: al })); } });
+    var subS = c.sub ? Math.min(38 * u, fit(c.sub, w, 38 * u, null, 2)) : 0, subH = c.sub ? textH(c.sub, subS, w, null, 1.2) : 0;
+    used = (c.kicker ? 52 * u : 0) + (c.sub ? subH + 26 * u : 0) + (c.cta ? 120 * u : 0) + (c.foot ? 50 * u : 0);
+    var wide = W > H * 1.2, tw = w * (wide ? 0.78 : 0.86), ts = fitBox(c.title, tw, Math.max(60 * u, availH - used) * (wide ? 0.85 : 0.92), maxTitle || 180 * u, f, wide ? 2 : isTall(W, H) ? 4 : 3), th = textH(c.title, ts, tw, f, headLH(f)) * (wide ? 1.1 : isTall(W, H) ? 1.06 : 1);
+    parts.push({ h: th, gap: c.sub ? 22 * u : 10 * u, draw: function (x, y, ww, al) { o_(parts).push(T(c.title, { left: x, top: y, width: ww, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: ink, lineHeight: headLH(f), textAlign: al })); } });
+    if (c.sub) parts.push({ h: subH, gap: 30 * u, draw: function (x, y, ww, al) { o_(parts).push(T(c.sub, { left: x, top: y, width: ww, fontFamily: f.b, fontSize: subS, fill: ink, opacity: 0.85, textAlign: al, lineHeight: 1.2 })); } });
+    if (c.cta) parts.push({ h: 84 * u, gap: 20 * u, draw: function (x, y, ww, al) { var bw = Math.min(ww, btnW(c.cta, u)); button(o_(parts), c.cta, al === 'center' ? x + (ww - bw) / 2 : x, y, bw, 84 * u, acc === ink ? p.accent2 || ink : acc, f, u); } });
+    if (c.foot) parts.push({ h: 30 * u, draw: function (x, y, ww, al) { o_(parts).push(T(c.foot, { left: x, top: y, width: ww, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: ink, opacity: 0.75, textAlign: al })); } });
+    return parts;
+  }
+  var CUR = null; function o_() { return CUR; }
+  function tag(o, label, x, y, u, fill, f) {
+    var fs = 26 * u, w = Math.max(120 * u, label.length * fs * 0.66 + 50 * u), h = 54 * u;
+    o.push(R({ left: x, top: y, width: w, height: h, rx: h / 2, ry: h / 2, fill: fill }));
+    o.push(T(label.toUpperCase(), { left: x, top: y + (h - fs * 1.16) / 2, width: w, fontFamily: f.b, fontWeight: 'bold', fontSize: fs, fill: on(fill), textAlign: 'center', charSpacing: 100 }));
+    return w;
+  }
+
+  // A big icon in a disc, with the headline stacked under it (beside it on wide pages).
+  L.iconHero = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], land = isLand(W, H), disc = iconFill(p); CUR = o;
+    if (land) {
+      var r = H * 0.3, cx = W * 0.24, cy = H * 0.52;
+      o.push(C({ left: cx - r * 1.35, top: cy - r * 1.35, radius: r * 1.35, fill: alpha(disc, 0.16) }));
+      o.push(C({ left: cx - r, top: cy - r, radius: r, fill: disc }));
+      K2.drawIcon(c.icon, cx, cy, r * 1.5).forEach(function (x) { o.push(x); });
+      var tx = W * 0.46, tw = W * 0.48;
+      stack(o, textParts(W, H, p, f, c, u, tw, H * 0.84, 'left', 150 * u), tx, H * 0.08, H * 0.92, tw, 'left');
+      if (c.num) tag(o, c.num, W - 60 * u - Math.max(120 * u, c.num.length * 26 * u * 0.66 + 50 * u), 40 * u, u, p.ink, f);
+    } else {
+      var rr = Math.min(W * (isTall(W, H) ? 0.22 : 0.17), H * 0.15), cyy = (isTall(W, H) ? H * 0.1 : 60 * u) + rr + 40 * u;
+      o.push(C({ left: W / 2 - rr * 1.4, top: cyy - rr * 1.4, radius: rr * 1.4, fill: alpha(disc, 0.16) }));
+      o.push(C({ left: W / 2 - rr, top: cyy - rr, radius: rr, fill: disc }));
+      K2.drawIcon(c.icon, W / 2, cyy, rr * 1.5).forEach(function (x) { o.push(x); });
+      if (c.num) tag(o, c.num, 50 * u, 50 * u, u, p.ink, f);
+      var top = cyy + rr * 1.4 + 30 * u, tw2 = W * 0.84;
+      stack(o, textParts(W, H, p, f, c, u, tw2, H - top - 70 * u, 'center'), W * 0.08, top, H - 60 * u, tw2, 'center');
+    }
+    return { background: lin(W, H, [p.bg, p.bg2], true), objects: o };
+  };
+
+  // A solid band holds the icon; the text sits beside it (or under it on tall pages).
+  L.iconBand = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], land = isLand(W, H) || W >= H, band = iconFill(p); CUR = o;
+    if (land) {
+      var bw = W * 0.38;
+      o.push(R({ left: 0, top: 0, width: bw, height: H, fill: band }));
+      o.push(POLY([{ x: bw, y: 0 }, { x: bw + W * 0.06, y: 0 }, { x: bw, y: H }], { fill: band }));
+      for (var i = 0; i < 3; i++) o.push(C({ left: bw * 0.5 - (H * 0.34 + i * H * 0.1), top: H * 0.5 - (H * 0.34 + i * H * 0.1), radius: H * 0.34 + i * H * 0.1, fill: NONE, stroke: on(band), strokeWidth: 3 * u, opacity: 0.18 }));
+      K2.drawIcon(c.icon, bw * 0.5, H * 0.5, Math.min(bw * 0.8, H * 0.62)).forEach(function (x) { o.push(x); });
+      var tx = bw + W * 0.09, tw = W - tx - W * 0.05;
+      stack(o, textParts(W, H, p, f, c, u, tw, H * 0.86, 'left', 160 * u), tx, H * 0.07, H * 0.93, tw, 'left');
+    } else {
+      var bh = H * 0.4;
+      o.push(R({ left: 0, top: 0, width: W, height: bh, fill: band }));
+      o.push(POLY([{ x: 0, y: bh }, { x: W, y: bh }, { x: W, y: bh + H * 0.04 }], { fill: band }));
+      for (var j = 0; j < 3; j++) { var rr = bh * (0.34 + j * 0.12); o.push(C({ left: W / 2 - rr, top: bh * 0.5 - rr, radius: rr, fill: NONE, stroke: on(band), strokeWidth: 3 * u, opacity: 0.18 })); }
+      K2.drawIcon(c.icon, W / 2, bh * 0.5, bh * 0.62).forEach(function (x) { o.push(x); });
+      if (c.num) tag(o, c.num, 50 * u, 50 * u, u, p.ink === on(band) ? p.bg : p.ink, f);
+      var top = bh + H * 0.06, tw2 = W * 0.84;
+      stack(o, textParts(W, H, p, f, c, u, tw2, H - top - 60 * u, 'center'), W * 0.08, top, H - 50 * u, tw2, 'center');
+    }
+    return { background: p.bg, objects: o };
+  };
+
+  // Small icons scattered around the edges, with the message on a card in the middle.
+  L.iconScatter = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], m = Math.min(W, H), land = isLand(W, H); CUR = o;
+    var spots = land ? [[0.07, 0.2, 0.16], [0.93, 0.22, 0.2], [0.1, 0.84, 0.2], [0.9, 0.82, 0.15]]
+      : [[0.12, 0.08, 0.17], [0.88, 0.12, 0.22], [0.1, 0.92, 0.22], [0.9, 0.9, 0.16], [0.06, 0.5, 0.1], [0.95, 0.52, 0.12]];
+    spots.forEach(function (s, i) { K2.drawIcon(c.icon, W * s[0], H * s[1], m * s[2] * 1.6, i % 2 ? 0.85 : 1).forEach(function (x) { o.push(x); }); });
+    var cw = land ? W * 0.62 : W * 0.78, ch = land ? H * 0.72 : H * 0.62, cx = (W - cw) / 2, cy = (H - ch) / 2;
+    var card = lum(p.bg) > 0.5 ? '#ffffff' : p.bg2;
+    o.push(R({ left: cx + 14 * u, top: cy + 14 * u, width: cw, height: ch, rx: 36 * u, ry: 36 * u, fill: 'rgba(0,0,0,0.18)' }));
+    o.push(R({ left: cx, top: cy, width: cw, height: ch, rx: 36 * u, ry: 36 * u, fill: card }));
+    var pp = Object.assign({}, p, { bg: card, ink: on(card) === '#ffffff' ? (lum(p.ink) < 0.5 ? '#ffffff' : p.ink) : (lum(p.ink) < 0.5 ? p.ink : '#1d2230') });
+    if (c.num) { var tw0 = Math.max(120 * u, c.num.length * 26 * u * 0.66 + 50 * u); tag(o, c.num, cx + (cw - tw0) / 2, cy - 27 * u, u, p.accent, f); }
+    var pad = cw * 0.08;
+    stack(o, textParts(W, H, pp, f, c, u, cw - 2 * pad, ch - 80 * u, 'center', 150 * u), cx + pad, cy + 40 * u, cy + ch - 40 * u, cw - 2 * pad, 'center');
+    return { background: lin(W, H, [p.bg, p.bg2]), objects: o };
+  };
+
+  // Two sides of a match: crests with initials, a VS disc, then the date and the place.
+  function crest(o, cx, cy, s, fill, ink, name, f) {
+    o.push(POLY([{ x: cx - s, y: cy - s * 1.1 }, { x: cx + s, y: cy - s * 1.1 }, { x: cx + s, y: cy + s * 0.2 }, { x: cx, y: cy + s * 1.2 }, { x: cx - s, y: cy + s * 0.2 }], { fill: fill, stroke: ink, strokeWidth: s * 0.06 }));
+    var ini = name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
+    o.push(T(ini, { left: cx - s, top: cy - s * 0.62, width: 2 * s, fontFamily: f.h, fontWeight: f.hw, fontSize: s * 0.9, fill: on(fill), textAlign: 'center', lineHeight: 1 }));
+  }
+  L.versus = function (W, H, p, f, c) {
+    var u = U(W, H), o = [], land = isLand(W, H), a = (c.items[0] || 'Home').split('|')[0], b = (c.items[1] || 'Away').split('|')[0];
+    var c1 = p.accent, c2 = p.accent2 && p.accent2 !== p.ink && p.accent2 !== '#ffffff' ? p.accent2 : (lum(p.bg2) !== lum(p.bg) ? p.bg2 : p.ink);
+    var ink = p.ink;
+    o.push(POLY([{ x: W * 0.56, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: W * 0.44, y: H }], { fill: alpha(c2, 0.18) }));
+    K2.drawIcon(c.icon, W - Math.min(W, H) * 0.12, Math.min(W, H) * 0.12, Math.min(W, H) * 0.16, 0.9).forEach(function (x) { o.push(x); });
+    var pad = W * 0.07, tw = W - 2 * pad - Math.min(W, H) * 0.24, y = land ? H * 0.08 : H * 0.07;
+    if (c.kicker) { o.push(T(c.kicker.toUpperCase(), { left: pad, top: y, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: lum(c1) === lum(p.bg) ? ink : c1, charSpacing: 300 })); y += 50 * u; }
+    var ts = fitBox(c.title, tw, (land ? H * 0.22 : H * 0.17), 120 * u, f, 2), th = textH(c.title, ts, tw, f, headLH(f));
+    o.push(T(c.title, { left: pad, top: y, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: ink, lineHeight: headLH(f) }));
+    y += th + 30 * u;
+    var bottomH = (c.num ? 90 : 0) * u + (c.foot ? 46 : 0) * u + (c.cta ? 110 : 0) * u + 40 * u;
+    var midTop = y, midBot = H - bottomH, mh = midBot - midTop;
+    var s = Math.min(W * (land ? 0.1 : 0.16), mh * 0.3), cy = midTop + mh * 0.42;
+    var xA = land ? W * 0.27 : W * 0.25, xB = W - xA;
+    crest(o, xA, cy, s, c1, ink, a, f); crest(o, xB, cy, s, c2, ink, b, f);
+    var nw = W * (land ? 0.3 : 0.42), ns = Math.min(46 * u, fit(a, nw, 46 * u, f, 1), fit(b, nw, 46 * u, f, 1));
+    o.push(T(a.toUpperCase(), { left: xA - nw / 2, top: cy + s * 1.35, width: nw, fontFamily: f.h, fontWeight: f.hw, fontSize: ns, fill: ink, textAlign: 'center' }));
+    o.push(T(b.toUpperCase(), { left: xB - nw / 2, top: cy + s * 1.35, width: nw, fontFamily: f.h, fontWeight: f.hw, fontSize: ns, fill: ink, textAlign: 'center' }));
+    var vr = s * 0.55;
+    o.push(C({ left: W / 2 - vr, top: cy - vr, radius: vr, fill: ink }));
+    o.push(T('VS', { left: W / 2 - vr, top: cy - vr * 0.45, width: vr * 2, fontFamily: f.h, fontWeight: f.hw, fontSize: vr * 0.8, fill: on(ink), textAlign: 'center', lineHeight: 1 }));
+    var by = midBot + 10 * u;
+    if (c.num) { o.push(T(c.num, { left: pad, top: by, width: W - 2 * pad, fontFamily: f.h, fontWeight: f.hw, fontSize: fit(c.num, W - 2 * pad, 64 * u, f, 1), fill: ink, textAlign: 'center' })); by += 86 * u; }
+    if (c.foot) { o.push(T(c.foot, { left: pad, top: by, width: W - 2 * pad, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: ink, opacity: 0.8, textAlign: 'center' })); by += 46 * u; }
+    if (c.cta) { var bw = btnW(c.cta, u); button(o, c.cta, (W - bw) / 2, by + 10 * u, bw, 84 * u, c1, f, u); }
+    return { background: lin(W, H, [p.bg, p.bg2], true), objects: o };
+  };
+
+  K2.iconNative = { iconHero: 1, iconBand: 1, iconScatter: 1, versus: 1 };
+  // A large, faint icon in the bottom-right corner, for layouts that have no icon of their own.
+  K2.iconMark = function (name, W, H) {
+    var m = Math.min(W, H), s = m * 0.5;
+    return K2.drawIcon(name, W - s * 0.3, H - s * 0.3, s, 0.16);
+  };
 })();
 
 /* ---------- Library data and generation ---------- */
@@ -913,6 +1514,8 @@
     nonprofit: { name: 'Community and causes', pals: ['forest', 'sage', 'spruce', 'denim', 'citrus', 'terracotta', 'teal'], fonts: ['friendly', 'zilla', 'modern', 'merri', 'clean'], photos: ['nature', 'people', 'plant'], num: '1,000' },
     kids: { name: 'Kids and family', pals: ['lemon', 'candy', 'sky', 'citrus', 'bubblegum', 'mint', 'marigold'], fonts: ['titan', 'friendly', 'kalam', 'hand', 'amatic', 'pacifico'], photos: ['fruit', 'flowers', 'nature'], num: 'AGES 5+' },
     nature: { name: 'Nature', pals: ['forest', 'sage', 'emerald', 'teal', 'olive', 'sky', 'sand'], fonts: ['editorial', 'oswald', 'lora', 'raleway', 'fraunces', 'amatic'], photos: ['forest', 'mountain', 'lake', 'nature', 'plant'], num: '' },
+    sports: { name: 'Sports', pals: ['neon', 'night', 'cobalt', 'emerald', 'tomato', 'midnight', 'electric', 'marigold', 'teal', 'crimson', 'lemon', 'ice'], fonts: ['bold', 'punchy', 'kanit', 'oswald', 'poster', 'spartan', 'bungee', 'rubik'], photos: ['people', 'road', 'nature'], num: '' },
+    festival: { name: 'Festivals', pals: ['marigold', 'crimson', 'plum', 'emerald', 'navygold', 'fiesta', 'dusk', 'gold', 'midnight', 'cream', 'berry', 'sunset'], fonts: ['fat', 'lobster', 'pacifico', 'classic', 'dancing', 'titan', 'retro', 'prata', 'bodoni'], photos: ['flowers', 'sky', 'nature'], num: '' },
     pets: { name: 'Pets', pals: ['peach', 'lemon', 'mint', 'aqua', 'clay', 'candy', 'citrus'], fonts: ['friendly', 'titan', 'hand', 'kalam', 'rubik', 'pacifico'], photos: ['nature', 'forest', 'people'], num: 'ADOPT' }
   };
 
@@ -1558,6 +2161,621 @@
   D.cats.push({ id: 'postcard-more', name: 'Postcards', type: 'postcard', tags: 'print postcard landscape mail', fillNum: false,
     layouts: ['stripe', 'arch', 'rise', 'collage', 'magazine', 'slide', 'minimal', 'initial'], copy: pc, catId: 'postcard' });
 })();
+(function () {
+  var D = window.PIX_TPL_DATA; if (!D) return;
+  /* Topic blocks: each topic has an icon, search words and a few pieces of copy.
+   * A line is: kicker | title | sub | cta | num | foot | items
+   * Items "A vs B" make a match card; otherwise items are list rows ("Label/Detail;Label/Detail").
+   * Each format takes three of a topic's lines (a different three per format), so the same words
+   * don't repeat in every size.
+   */
+  D.addTopics = function (prefix, theme, extraTags, topics, formats, perFormat) {
+    formats.forEach(function (fm, fi) {
+      var copy = [];
+      topics.forEach(function (tp) {
+        var n = tp.lines.length, take = Math.min(perFormat || 3, n);
+        tp.lines.forEach(function (s, j) {
+          if ((j - fi % n + n) % n >= take) return;
+          var a = s.split('|').map(function (x) { return x.trim(); });
+          var c = { theme: tp.theme || theme, icon: tp.icon, tags: tp.tags + ' ' + extraTags, kicker: a[0], title: a[1], sub: a[2], cta: a[3], num: a[4], foot: a[5] };
+          if (a[6] && / vs /i.test(a[6])) { c.items = a[6].split(/ vs /i); c.vs = true; }
+          else if (a[6]) c.items = a[6].split(';').map(function (x) { return x.trim().replace(/\//g, '|'); });
+          if (tp.photo) c.photo = tp.photo;
+          Object.keys(c).forEach(function (k) { if (c[k] === '' || c[k] == null) delete c[k]; });
+          copy.push(c);
+        });
+      });
+      D.cats.push({ id: prefix + '-' + fm[0], catId: fm[0], name: fm[1], type: fm[0], tags: fm[2], fillNum: false, layouts: fm[3], copy: copy });
+    });
+  };
+
+  var SPORT = [
+    { icon: 'football', tags: 'football soccer futbol footy goal striker kick pitch', lines: [
+      'Matchday|Sunday League Final|Kick off at 4 PM at Riverside Ground|Get tickets|SUN 4PM|Riverside Ground|Riverside Rovers vs Eastfield United',
+      'Tryouts open|Join the Under 14 Squad|Boys and girls welcome, bring boots and water|Register now|U-14|Saturday 9 AM, Park Field',
+      'Five a side|Friday Night Football|Floodlit games every week, all levels|Book a pitch|5 V 5|Northside Sports Hub',
+      'Full time|What a Comeback!|Two late goals seal the win at home|See highlights|3 - 2|Matchday 12|Harbour City vs Valley Athletic',
+      'Coaching clinic|Football Skills Camp|Dribbling, passing and shooting for ages 8 to 12|Sign up|4 DAYS||Warm up/Ball work and stretches;Skills/Passing and control;Game/Small sided matches;Cool down/Feedback and fun'
+    ] },
+    { icon: 'cricket', tags: 'cricket bat ball wicket t20 odi test innings over bowler batsman ipl', lines: [
+      'T20 showdown|Weekend Cricket Clash|Twenty overs, one trophy, all the drama|Book seats|SAT 2PM|City Oval|Kings XI Club vs Royal Strikers',
+      'Nets open|Cricket Coaching for Juniors|Batting, bowling and fielding drills every evening|Enroll now|AGES 8+|Green Park Nets',
+      'Man of the match|Century at the Oval|A brilliant 104 not out led the chase|Read the story|104*|Final, Season 6',
+      'Community cup|Gully Cricket League|Street teams, tennis ball, big fun|Register your team|8 TEAMS|Every Sunday morning',
+      'Season plan|Pre Season Training|Get match fit before the first ball|Join the squad|6 WEEKS||Fitness/Running and core work;Nets/Batting and bowling;Fielding/Catching and throwing;Match sim/Practice games'
+    ] },
+    { icon: 'badminton', tags: 'badminton shuttle shuttlecock racket racquet smash rally court doubles', lines: [
+      'Open tournament|Badminton Championship|Singles and doubles, all age groups|Enter now|MAY 18|Indoor Sports Arena',
+      'Club night|Smash It on Thursdays|Friendly games and coaching for every level|Book a court|7 PM|Community Hall Courts',
+      'Doubles final|Battle at the Net|Two pairs, one title, a packed hall|Watch live|FINAL|Court 1|Team Falcon vs Team Comet',
+      'Beginner course|Learn Badminton in 4 Weeks|Grip, footwork, serve and clear|Sign up|4 WEEKS||Week 1/Grip and stance;Week 2/Footwork;Week 3/Serve and clear;Week 4/Game play',
+      'Summer camp|Shuttle Stars Junior Camp|Fun drills and matches for ages 7 to 14|Enroll today|AGES 7+|Mornings, June to July'
+    ] },
+    { icon: 'basketball', tags: 'basketball hoops court dunk three pointer slam', lines: [
+      'Game night|Hoops Under the Lights|Home opener, doors open at 6 PM|Get tickets|FRI 7PM|Downtown Arena|City Comets vs Bay Breakers',
+      '3 on 3|Streetball Tournament|Teams of three, knockout format, cash prizes|Register a team|3 V 3|Lakeside Courts',
+      'Skills camp|Ball Handling Bootcamp|Dribble, pass and shoot like a pro|Sign up|5 DAYS||Handles/Crossovers and spins;Shooting/Form and range;Defense/Footwork and stance;Scrimmage/Put it together',
+      'Final score|Buzzer Beater Win|A last second three sends us to the playoffs|Watch the clip|88 - 86|Semi final',
+      'Tryouts|Varsity Basketball Tryouts|Show us your game, bring your best effort|Register now|AUG 12|School Gym'
+    ] },
+    { icon: 'tennis', tags: 'tennis racket racquet court serve ace grand slam', lines: [
+      'Club open|Summer Tennis Open|Singles and mixed doubles on clay courts|Enter now|JUL 6|Hillside Tennis Club',
+      'Lessons|Tennis for Beginners|Small groups, rackets provided|Book a lesson|6 WEEKS|Tuesday and Thursday evenings',
+      'Final|Championship Sunday|Two rivals, one last set|Watch live|SUN 3PM|Centre Court|Ava Moreno vs Lena Park',
+      'Junior academy|Serve, Rally, Win|Coaching for ages 6 to 16 all year round|Join the academy|AGES 6+||Serve/Toss and swing;Forehand/Topspin basics;Backhand/One or two hands;Match play/Scoring and tactics',
+      'Court booking|Play Anytime|Floodlit courts open till 10 PM|Book a court|$12/HR|Riverside Courts'
+    ] },
+    { icon: 'volleyball', tags: 'volleyball beach volleyball spike set net serve', lines: [
+      'Beach league|Sand and Spikes|Beach volleyball every Saturday, teams of four|Join a team|SAT|North Beach',
+      'Tournament|Volleyball Cup|Twelve teams, one champion|Register now|12 TEAMS|Sports Complex Hall|Thunder vs Lightning',
+      'Training|Spike Like a Pro|Jump, timing and power drills|Sign up|4 WEEKS||Serve/Float and jump;Pass/Platform and angle;Set/Hands and timing;Spike/Approach and swing',
+      'Open play|Drop In Volleyball|All levels welcome, just show up|See times|WED 7PM|Community Gym',
+      'Final set|Match Point!|Our girls take the regional title|See photos|3 - 1|Regional final'
+    ] },
+    { icon: 'baseball', tags: 'baseball softball bat diamond pitch home run inning', lines: [
+      'Opening day|Play Ball!|First pitch at 1 PM, family deals all day|Get tickets|APR 4|Memorial Field|River Hawks vs Mill Town Bears',
+      'Little league|Spring Signups Are Open|Ages 5 to 12, all skill levels|Register now|AGES 5+|Town Park Diamonds',
+      'Batting cages|Swing Into Summer|Cages open daily, pitching machines and coaching|Book a cage|$15|Westside Cages',
+      'Softball league|Co Ed Softball Nights|Social league, friendly games, cold drinks after|Join a team|THU|Lakeview Field',
+      'Home run|Walk Off Win|Bottom of the ninth, bases loaded|Watch the replay|5 - 4|Game 3'
+    ] },
+    { icon: 'hockey', tags: 'hockey field hockey ice hockey stick puck goal rink', lines: [
+      'Faceoff|Hockey Night|Ice is ready, puck drops at 7|Get tickets|SAT 7PM|Glacier Rink|Frost Wolves vs Steel Bears',
+      'Field hockey|Inter School Hockey Cup|Sixteen schools, three days of action|See fixtures|16 TEAMS|Astro Turf Stadium',
+      'Learn to skate|Hockey Starter Program|Skates, stick and coaching for beginners|Sign up|8 WEEKS||Skating/Balance and stops;Stickhandling/Control the puck;Passing/Tape to tape;Shooting/Wrist shot basics',
+      'Tryouts|Make the Team|Hockey tryouts for the new season|Register now|SEP 3|Main Rink',
+      'Victory|Champions on Ice|A season to remember for our club|See highlights|4 - 1|League final'
+    ] },
+    { icon: 'rugby', tags: 'rugby american football gridiron touchdown nfl tackle', lines: [
+      'Game day|Friday Night Lights|Homecoming game, band and fireworks|Get tickets|FRI 7PM|Eagles Stadium|Eagles vs Panthers',
+      'Rugby sevens|Sevens Festival|A weekend of fast rugby and food stalls|Buy passes|2 DAYS|Harbour Park',
+      'Touch rugby|Mixed Touch League|Non contact, social, all levels|Join a team|TUE|Central Fields',
+      'Training camp|Pre Season Rugby Camp|Fitness, tackling and set pieces|Sign up|5 DAYS||Fitness/Speed and power;Contact/Safe tackling;Set piece/Scrums and lineouts;Game/Full match',
+      'Touchdown|Last Minute Touchdown|What a finish to the season opener|See highlights|21 - 17|Week 1'
+    ] },
+    { icon: 'pingpong', tags: 'table tennis ping pong pingpong paddle tt bat spin', lines: [
+      'Tournament|Table Tennis Open|Singles knockout, all ages welcome|Enter now|JUN 9|Community Centre',
+      'Club night|Ping Pong Fridays|Free play, music and snacks|Join us|FRI 6PM|The Rec Room',
+      'Coaching|Spin to Win|Learn serves, loops and footwork|Book a session|6 WEEKS||Grip/Shakehand basics;Serve/Spin and placement;Loop/Topspin rally;Footwork/Move and recover',
+      'Final|Battle of the Paddles|A best of five final you will not forget|Watch live|FINAL|Table 1|Kenji Ito vs Marco Silva',
+      'Office league|Lunch Break Table Tennis|Sign up, get drawn, play at lunch|Join the league|12 PM|Break room'
+    ] },
+    { icon: 'swimming', tags: 'swimming swim pool aquatics lap freestyle gala', lines: [
+      'Swim gala|Annual Swimming Gala|Races for every age group, cheer squads welcome|See events|SAT 10AM|City Aquatic Centre',
+      'Learn to swim|Swim Lessons for Kids|Small classes, certified coaches|Book a class|AGES 4+|Weekday afternoons',
+      'Adult classes|Never Too Late to Swim|Beginner lessons in a calm, warm pool|Sign up|8 WEEKS||Week 1/Breathing and floating;Week 3/Kick and glide;Week 5/Freestyle arms;Week 8/Swim a full lap',
+      'Pool open|Summer Swim Season|Lap lanes, splash zone and lifeguards on duty|See hours|OPEN|Northside Pool',
+      'Swim challenge|Swim 100 Laps in May|Log your laps and raise money for charity|Join the challenge|100 LAPS|All month long'
+    ] },
+    { icon: 'running', tags: 'running run marathon half marathon 5k 10k jog race runner', lines: [
+      'Race day|City Marathon|42 km through the heart of the city|Register now|42K|Start at Central Square',
+      'Fun run|Charity 5K Fun Run|Walk, jog or run for a good cause|Sign up|5K|Lakeside Park',
+      'Run club|Sunrise Run Club|Easy group runs every Saturday at 7|Join free|SAT 7AM|Meet at the clock tower',
+      'Training plan|Couch to 10K|A ten week plan to your first 10K|Get the plan|10K||Weeks 1 to 3/Run walk intervals;Weeks 4 to 6/Longer runs;Weeks 7 to 9/Steady pace;Week 10/Race day',
+      'Night race|Glow Run 2028|Neon, music and a 5K after dark|Get your bib|8 PM|Waterfront'
+    ] },
+    { icon: 'cycling', tags: 'cycling cycle bike bicycle ride cyclist road bike mtb', lines: [
+      'Group ride|Sunday Cycling Club|40 km social ride with a coffee stop|Join the ride|40 KM|Meet at the bike shop',
+      'Race|Hill Climb Challenge|How fast can you reach the top?|Enter now|8 KM|Ridge Road',
+      'Ride to work|Bike to Work Week|Leave the car, ride in, get a free breakfast|Pledge now|5 DAYS|All week',
+      'Kids|Learn to Ride Day|Balance, brakes and safety for first time riders|Book a spot|AGES 4+|School playground',
+      'Tour|Coast to Coast Ride|Three days, 300 km, one big adventure|Book your place|300 KM||Day 1/Coast road;Day 2/Mountain pass;Day 3/Finish at the sea'
+    ] },
+    { icon: 'gym', tags: 'gym fitness workout weights strength training lifting bodybuilding crossfit', lines: [
+      'New gym|Grand Opening Week|Free classes and tours all week|Claim a free pass|FREE|Iron House Gym',
+      'Membership deal|Train for Less|No joining fee this month only|Join today|50% OFF|All locations',
+      'Strength program|12 Week Strength Plan|Squat, bench and deadlift with a coach|Start now|12 WEEKS||Squat/Legs and core;Bench/Chest and arms;Deadlift/Back and grip;Recovery/Sleep and stretch',
+      'Personal training|Your Goals, Our Plan|One to one coaching that fits your week|Book a session|1:1|Studio 2',
+      'Challenge|30 Day Gym Challenge|Show up every day, win a free month|Join the challenge|30 DAYS|Starts Monday'
+    ] },
+    { icon: 'yoga', tags: 'yoga meditation stretch mindfulness pilates asana', lines: [
+      'Morning yoga|Sunrise Flow|Gentle yoga to start the day|Book a class|7 AM|Garden Studio',
+      'Beginners|Yoga for Everyone|No experience needed, mats provided|Try a class free|FREE|Mondays at 6 PM',
+      'Retreat|Weekend Yoga Retreat|Two days of yoga, healthy food and quiet|Reserve a place|2 DAYS|Hill Valley Retreat',
+      'Yoga day|International Yoga Day|Join a free group session in the park|Join us|JUNE 21|Central Park lawn',
+      'Daily practice|Ten Minute Stretch|A simple routine you can do anywhere|Save this|10 MIN||Neck/Slow rolls;Shoulders/Arm circles;Spine/Cat and cow;Legs/Forward fold'
+    ] },
+    { icon: 'boxing', tags: 'boxing boxer fight gloves kickboxing sparring ring', lines: [
+      'Fight night|Saturday Fight Night|Six bouts, one title on the line|Get tickets|SAT 8PM|The Arena|Ray Cruz vs Tom Hale',
+      'Boxing fitness|Box Fit Classes|Burn calories, learn to punch, no sparring|Try a class|45 MIN|Main Street Gym',
+      'Beginners|Learn to Box|Stance, footwork and combinations|Sign up|6 WEEKS||Stance/Balance and guard;Jab/Speed and reach;Cross/Power from the hips;Footwork/Move and slip',
+      'Kickboxing|Kickboxing for Women|Strong, safe and supportive classes|Book now|TUE & THU|Studio One',
+      'Champion|New Belt Holder|Our club celebrates a regional title|Read more|CHAMP|Regional finals'
+    ] },
+    { icon: 'martial', tags: 'martial arts karate taekwondo judo kung fu mma self defense dojo belt', lines: [
+      'Karate|Karate for Kids|Discipline, focus and fun for ages 5 to 12|Book a free class|AGES 5+|Rising Sun Dojo',
+      'Self defense|Self Defense Workshop|Simple skills to stay safe|Reserve a spot|3 HOURS|Saturday at 10 AM',
+      'Grading|Belt Grading Day|Show what you have learned|See the schedule|SAT|Main Dojo',
+      'Taekwondo|Taekwondo Championship|Forms and sparring for all belts|Enter now|JUL 20|City Sports Hall',
+      'Classes|Start Martial Arts Today|Adult classes for every fitness level|Join now|ALL LEVELS||Warm up/Mobility and cardio;Basics/Stances and strikes;Drills/Partner work;Cool down/Stretch and breathe'
+    ] },
+    { icon: 'golf', tags: 'golf golfer tee course putt putting green hole', lines: [
+      'Charity golf|Golf Day for Good|Eighteen holes, lunch and prizes|Book a tee time|18 HOLES|Oak Hills Golf Club',
+      'Lessons|Fix Your Swing|Coaching with video analysis|Book a lesson|1 HOUR|Driving Range',
+      'Mini golf|Family Mini Golf|Eighteen fun holes for all ages|Play today|$8|Seaside Fun Park',
+      'Tournament|Club Championship|Stroke play over two days|Enter now|2 DAYS|Pine Valley Course',
+      'Beginners|Golf in Five Lessons|Everything you need for your first round|Sign up|5 LESSONS||Grip/Hold the club;Swing/Full and half;Chip/Around the green;Putt/Read the line'
+    ] },
+    { icon: 'chess', tags: 'chess board game checkmate grandmaster rapid blitz', lines: [
+      'Tournament|Rapid Chess Open|Seven rounds, 15 minutes each|Register now|7 ROUNDS|Public Library Hall',
+      'Chess club|Chess Club Tuesdays|Casual games and puzzles for all levels|Drop in|TUE 6PM|Corner Cafe',
+      'Kids chess|Little Grandmasters|Chess classes for ages 6 to 14|Book a trial|AGES 6+|Weekends',
+      'Simul|Play the Champion|One player, thirty boards, can you win?|Reserve a board|30 BOARDS|Town Hall',
+      'Learn|Chess Basics in a Week|Moves, openings and simple tactics|Start learning|7 DAYS||Day 1/How pieces move;Day 3/Openings;Day 5/Tactics;Day 7/Endgames'
+    ] },
+    { icon: 'gaming', tags: 'esports gaming gamer video game tournament console pc stream lan', lines: [
+      'Esports cup|Campus Esports Cup|Team battles, live shoutcasting, big prizes|Register your squad|5 V 5|Student Union Hall|Team Nova vs Pixel Raiders',
+      'LAN party|Weekend LAN Party|Bring your rig, we bring the snacks|Grab a seat|48 HOURS|Tech Hub',
+      'Stream|Live Tonight on Stream|Ranked grind and viewer games|Watch live|LIVE 9PM|Join the chat',
+      'Gaming night|Retro Game Night|Classic consoles, couch co op and pizza|Join us|FRI 7PM|The Arcade Bar',
+      'Tryouts|Join Our Esports Team|We are looking for new players|Apply now|OPEN||Role/All roles open;Rank/Gold and above;Practice/Three nights a week;Events/Monthly tournaments'
+    ] },
+    { icon: 'trophy', tags: 'kabaddi raid raider tackle mat pro kabaddi', lines: [
+      'Kabaddi league|Village Kabaddi League|Eight teams, raid and tackle, all weekend|See fixtures|8 TEAMS|Panchayat Ground',
+      'Big match|Kabaddi Final Tonight|Raiders face the defenders for the cup|Watch live|8 PM|Indoor Stadium|Thunder Raiders vs Iron Wall',
+      'Coaching|Kabaddi Training Camp|Raiding, tackling and fitness for juniors|Join now|10 DAYS||Fitness/Speed and stamina;Raid/Touch and escape;Tackle/Ankle and thigh holds;Match/Full games',
+      'School sports|Inter School Kabaddi|Boys and girls teams, register by Friday|Register|U-17|District Sports Complex',
+      'Champions|Kabaddi Champions!|Our team lifts the district trophy|See photos|42 - 35|District final'
+    ] },
+    { icon: 'medal', tags: 'athletics track field sports day relay sprint long jump high jump school sports', lines: [
+      'Sports day|Annual Sports Day|Races, relays and fun events for every class|See events|FRI 9AM|School Ground',
+      'Track meet|Athletics Championship|Sprints, jumps and throws over two days|Enter now|2 DAYS|City Stadium',
+      'Relay|4 x 100 Relay Final|Fastest teams, one baton|Watch live|FINAL|Lane 4',
+      'Results|Medal Winners|Congratulations to every athlete|See the list|12 GOLD||Sprint/Gold for Year 6;Relay/Gold for Red House;Long jump/Silver;High jump/Bronze',
+      'Training|Speed and Agility Camp|Sprint faster and move better|Sign up|6 WEEKS|Saturday mornings'
+    ] },
+    { icon: 'skate', tags: 'skating roller skating skate ice skating rink', lines: [
+      'Roller disco|Roller Disco Night|Skates, lights and the best of the 80s|Get tickets|FRI 8PM|Starlight Rink',
+      'Lessons|Learn to Skate|Beginner classes for kids and adults|Book a class|AGES 5+|Weekend mornings',
+      'Ice rink|Winter Ice Rink Is Open|Skate under the stars this season|Book a slot|OPEN|Town Square',
+      'Skate jam|Skate Park Jam|Tricks, music and prizes for best run|Enter now|SAT|Riverside Skate Park',
+      'Family|Family Skate Day|Discounted skating for the whole family|See prices|$5|Sunday afternoon'
+    ] },
+    { icon: 'wave', tags: 'surfing surf beach waves surfer bodyboard paddle', lines: [
+      'Surf school|Learn to Surf|Lessons for beginners, boards included|Book a lesson|2 HOURS|North Shore Beach',
+      'Contest|Summer Surf Contest|Longboard and shortboard heats|Enter now|AUG 3|Sunset Point',
+      'Surf camp|Surf and Stay Week|Lessons, yoga and beach dinners|Book your stay|7 DAYS|Coastal Camp',
+      'Surf report|Waves Are Pumping|Clean swell and light winds this morning|See the report|6 FT|Today',
+      'Paddle|Stand Up Paddle Tours|Calm water tours at sunrise|Reserve now|SUNRISE|Bay Marina'
+    ] },
+    { icon: 'target', tags: 'archery bow arrow target shooting darts bullseye', lines: [
+      'Archery|Try Archery Day|Learn to shoot with a coach|Book a session|1 HOUR|Forest Range',
+      'Competition|Archery Open|Recurve and compound divisions|Enter now|70 M|Field Range',
+      'Darts|Pub Darts League|Teams of four, Thursday nights|Join a team|THU|The Red Lion',
+      'Bullseye|Hit the Target|Focus, breathe and release|Learn more|10 RING||Stance/Feet and posture;Draw/Anchor point;Aim/Focus on the gold;Release/Follow through',
+      'Kids|Junior Archery Club|Safe, fun lessons for ages 8 and up|Sign up|AGES 8+|Saturday afternoons'
+    ] },
+    { icon: 'trophy', tags: 'tournament championship trophy cup league winners awards season final', lines: [
+      'Awards night|Sports Awards Night|Celebrating our best players of the year|Get tickets|DEC 5|Grand Hall',
+      'Champions|We Won the Cup!|Thank you fans for a great season|See highlights|CHAMPS|Season 2028',
+      'Tournament|Summer Sports League|Football, netball and cricket for all ages|Register now|8 WEEKS|Community Fields',
+      'Fixtures|This Week\'s Fixtures|All games, times and venues|See the schedule|WEEK 5||Mon/Netball 6 PM;Wed/Football 7 PM;Fri/Cricket 5 PM;Sun/Finals 2 PM',
+      'Player of the month|Star Player Award|Celebrating our top scorer|Vote now|MVP|Club news'
+    ] },
+    { icon: 'whistle', tags: 'coaching coach sports camp training academy referee practice drills', lines: [
+      'Holiday camp|Multi Sport Holiday Camp|Football, basketball, swimming and more|Book a place|AGES 6+|Summer holidays',
+      'Academy|Join Our Sports Academy|Pro coaching for young athletes|Apply now|U-18||Fitness/Strength and speed;Skills/Sport specific drills;Mindset/Focus and teamwork;Games/Weekly matches',
+      'Referees wanted|Become a Referee|Free course, paid matches, flexible hours|Sign up|FREE|Course starts in March',
+      'Coach tip|Warm Up Right|Five minutes that prevent injuries|Save this post|5 MIN||Jog/Easy pace;Swing/Leg swings;Lunge/Walking lunges;Sprint/Short bursts',
+      'Practice|Team Practice Tonight|Bring water and your kit|See you there|6 PM|Field 2'
+    ] }
+  ];
+  var S = 'sports sport game match tournament league team club';
+  D.addTopics('sport', 'sports', S, SPORT, [
+    ['ig-post', 'Instagram posts', 'social square instagram', ['iconHero', 'versus', 'iconScatter', 'badge']],
+    ['story', 'Stories', 'social vertical reel story', ['iconHero', 'versus', 'iconBand', 'stripe']],
+    ['poster', 'Posters', 'print poster event portrait', ['iconHero', 'versus', 'sunburst', 'iconScatter']],
+    ['flyer', 'Flyers', 'print flyer letter handout', ['iconBand', 'iconHero', 'checklist', 'brutal']],
+    ['yt-thumb', 'Video thumbnails', 'youtube video thumbnail landscape', ['iconBand', 'versus', 'gradient']],
+    ['fb-post', 'Facebook posts', 'social landscape facebook', ['iconBand', 'versus', 'iconScatter', 'ribbon']],
+    ['ig-portrait', 'Portrait posts', 'social portrait 4:5 instagram', ['iconHero', 'iconScatter', 'echo']],
+    ['x-post', 'X posts', 'twitter social landscape', ['iconBand', 'versus', 'gradient']]
+  ], 3);
+})();
+(function () {
+  var D = window.PIX_TPL_DATA; if (!D || !D.addTopics) return;
+  /* Festivals and holidays: greetings, sales, events and invites for each one. */
+  var FEST = [
+    { icon: 'diya', tags: 'diwali deepavali festival of lights diya lamp rangoli hindu india puja', lines: [
+      "Festival of lights|Happy Diwali|May your home glow with joy, love and light|Share the joy|||",
+      "Diwali sale|Festive Offers Are Here|Up to 40% off on gifts, sweets and decor|Shop now|40% OFF|This week only",
+      "You are invited|Diwali Night Celebration|Dinner, music, lights and fireworks with friends|RSVP now|NOV 8|The Sharma Residence, 7 PM",
+      "Season's greetings|Wishing You a Bright Diwali|From all of us at Lotus Sweets|Visit our store|||",
+      "Diwali checklist|Get Ready for Diwali|Everything to do before the big night|Save this|5 DAYS||Clean/Declutter the house;Decorate/Lights and rangoli;Shop/Sweets and gifts;Puja/Lamps at dusk"
+    ] },
+    { icon: 'colors', tags: 'holi festival of colours colors spring rang gulal pichkari india', lines: [
+      "Festival of colours|Happy Holi|Let the colours of joy fill your life|Share the colours|||",
+      "Holi party|Colour Splash Festival|Organic colours, DJ, food stalls and dance|Get passes|MAR 14|Riverside Lawns, 10 AM",
+      "Holi offer|Bright Deals for Holi|Flat 25% off on all colours and sweets|Shop now|25% OFF|Till Holi",
+      "Play safe|Safe Holi Tips|Have fun and look after your skin and eyes|Save this|5 TIPS||Oil/Coat your skin and hair;Natural/Use herbal colours;Eyes/Wear sunglasses;Water/Save water, play dry",
+      "Kids special|Little Hands Holi Party|Safe colours, games and snacks for children|Book a spot|AGES 3+|Sunny Park Society"
+    ] },
+    { icon: 'moon', tags: 'eid mubarak eid al fitr eid al adha ramadan ramzan islamic muslim crescent moon', lines: [
+      "Eid Mubarak|Eid Mubarak|Wishing you peace, joy and blessings|Share the wishes|||",
+      "Festive sale|Eid Collection Is Here|New kurtas, abayas and festive wear|Shop the collection|NEW|In store and online",
+      "You are invited|Eid Dinner Gathering|Join us for a feast with family and friends|RSVP|EID DAY|Our home, 8 PM",
+      "Blessed Eid|May This Eid Bring Happiness|Warm wishes from the Khan family|Send love|||",
+      "Eid menu|Special Eid Feast Menu|Biryani, kebabs, sheer khurma and more|Order now|EID||Starters/Seekh kebab;Main/Mutton biryani;Sides/Raita and salad;Dessert/Sheer khurma"
+    ] },
+    { icon: 'lantern', tags: 'ramadan ramzan iftar suhoor fasting ramadan kareem lantern month islamic', lines: [
+      "Ramadan Kareem|Ramadan Mubarak|A month of peace, prayer and reflection|Share the wishes|||",
+      "Iftar|Community Iftar Night|Break your fast with neighbours and friends|Join us|SUNSET|Central Community Hall",
+      "Iftar deals|Ramadan Iftar Specials|Family platters and fresh dates every evening|Order now|FROM 6PM|Al Noor Kitchen",
+      "Timetable|Ramadan Timings|Suhoor and iftar times for this week|Save this|WEEK 1||Mon/Suhoor 4:52, Iftar 6:41;Tue/Suhoor 4:51, Iftar 6:42;Wed/Suhoor 4:50, Iftar 6:42;Thu/Suhoor 4:49, Iftar 6:43",
+      "Give back|Ramadan Food Drive|Help us pack food boxes for families in need|Donate now|500 BOXES|Drop off at the masjid"
+    ] },
+    { icon: 'tree', tags: 'christmas xmas holiday season santa tree december merry noel', lines: [
+      "Merry Christmas|Merry Christmas|Wishing you warmth, joy and good cheer|Share the cheer|||",
+      "Holiday sale|Christmas Sale|Gifts for everyone on your list|Shop now|50% OFF|Ends December 24",
+      "You are invited|Christmas Party|Food, games, music and a secret Santa swap|RSVP|DEC 20|The Miller House, 7 PM",
+      "Countdown|12 Days of Christmas Deals|A new surprise offer every day|See today's deal|DAY 1|Online and in store",
+      "Holiday hours|Our Christmas Opening Hours|Plan your visit over the holidays|Save this|DEC||Dec 24/9 AM to 3 PM;Dec 25/Closed;Dec 26/10 AM to 4 PM;Dec 31/9 AM to 2 PM"
+    ] },
+    { icon: 'gift', tags: 'christmas gift guide presents holiday shopping secret santa xmas', lines: [
+      "Gift guide|Holiday Gift Guide|Thoughtful presents under $50|Shop the guide|UNDER $50|Curated for you",
+      "Secret Santa|Secret Santa Swap|Draw a name, buy a gift, spread the fun|Join the swap|$20 LIMIT|Office party, Dec 19",
+      "Wrapped and ready|Free Gift Wrapping|On every order this holiday season|Shop now|FREE|Until Christmas Eve",
+      "Last chance|Order by December 18|For delivery before Christmas|Order today|DEC 18|Standard shipping",
+      "Gift ideas|Gifts They Will Love|Our top picks this season|See all|TOP 4||Cozy/Knit blanket;Sweet/Cookie hamper;Fun/Board game night;Calm/Candle set"
+    ] },
+    { icon: 'pumpkin', tags: 'halloween spooky pumpkin trick or treat costume october scary haunted', lines: [
+      "Trick or treat|Happy Halloween|Have a spooktacular night|Share the fright|||",
+      "Costume party|Halloween Costume Party|Best costume wins a prize, come dressed to scare|RSVP|OCT 31|The Old Mill, 8 PM",
+      "Spooky sale|Halloween Sale|Scary good deals on costumes and decor|Shop now|31% OFF|Till Oct 31",
+      "Kids event|Trick or Treat Trail|Candy stops, crafts and a pumpkin patch|Join the trail|AGES 3+|Maple Street, 5 PM",
+      "Haunted house|Enter if You Dare|Our haunted house opens this weekend|Get tickets|FRI TO SUN|Hollow Lane Barn"
+    ] },
+    { icon: 'leaf', tags: 'thanksgiving autumn fall harvest grateful turkey dinner november friendsgiving', lines: [
+      "Give thanks|Happy Thanksgiving|Grateful for you and the table we share|Share the love|||",
+      "Friendsgiving|Friendsgiving Dinner|Bring a dish and your appetite|RSVP|NOV 25|Our place, 6 PM",
+      "Harvest sale|Fall Harvest Sale|Cozy deals for the season|Shop now|30% OFF|This weekend",
+      "Menu|Thanksgiving Dinner Menu|A feast for the whole family|Reserve a table|NOV 27||Starter/Butternut squash soup;Main/Roast turkey and stuffing;Sides/Mash and greens;Dessert/Pumpkin pie",
+      "Food drive|Thanksgiving Food Drive|Help us feed 200 families this season|Donate now|200 MEALS|Drop off at City Hall"
+    ] },
+    { icon: 'lantern', tags: 'lunar new year chinese new year spring festival red lantern lucky year of', lines: [
+      "Lunar New Year|Happy Lunar New Year|Wishing you luck, health and prosperity|Share the luck|||",
+      "Festival night|Lunar New Year Festival|Lion dance, lanterns, dumplings and fireworks|Get tickets|FEB 10|Chinatown Square",
+      "Festive menu|New Year Banquet|Eight lucky dishes for the whole family|Book a table|8 DISHES|Golden Dragon Restaurant",
+      "Lucky offer|Red Envelope Deals|Open a surprise discount with every order|Shop now|LUCKY 8|This week only",
+      "Traditions|New Year Traditions|Small rituals for a lucky year|Save this|4 IDEAS||Clean/Sweep away bad luck;Red/Wear something red;Feast/Eat dumplings;Gift/Share red envelopes"
+    ] },
+    { icon: 'dandiya', tags: 'navratri garba dandiya durga puja dussehra nine nights dance gujarat', lines: [
+      "Nine nights|Happy Navratri|May the goddess bless you with strength and joy|Share the wishes|||",
+      "Garba night|Dandiya Raas Night|Live band, best dressed prizes and food stalls|Get passes|OCT 3|Royal Grounds, 8 PM",
+      "Festive wear|Navratri Collection|Chaniya cholis and kediyus in nine colours|Shop now|NEW|In store now",
+      "Workshop|Learn Garba in 3 Days|Steps for beginners before the big nights|Join the class|3 DAYS||Day 1/Basic two clap;Day 2/Dodhiyu;Day 3/Dandiya steps",
+      "Happy Dussehra|Victory of Good Over Evil|Wishing you a joyful Dussehra|Share the wishes|||"
+    ] },
+    { icon: 'pot', tags: 'onam pongal harvest festival kerala tamil nadu sadya pookalam sankranti', lines: [
+      "Harvest festival|Happy Onam|May this Onam bring prosperity to your home|Share the wishes|||",
+      "Onam Sadya|Traditional Onam Sadya|26 dishes on a banana leaf|Book your plate|26 DISHES|Kerala Kitchen, 12 PM",
+      "Happy Pongal|Pongalo Pongal|Wishing you a sweet and joyful harvest|Share the wishes|||",
+      "Pookalam contest|Flower Carpet Contest|Make the best pookalam and win prizes|Register now|AUG 28|Society Clubhouse",
+      "Festive menu|Pongal Special Thali|Sweet pongal, vadai, payasam and more|Order now|THALI||Sweet/Sakkarai pongal;Savoury/Ven pongal;Side/Medhu vadai;Dessert/Payasam"
+    ] },
+    { icon: 'kite', tags: 'makar sankranti uttarayan lohri kite festival january harvest', lines: [
+      "Kite festival|Happy Makar Sankranti|May your dreams fly as high as your kites|Share the wishes|||",
+      "Kite flying|Uttarayan Kite Festival|Rooftop party, music and til chikki|Join the fun|JAN 14|Sunrise Terrace",
+      "Happy Lohri|Warm Lohri Wishes|Bonfire, songs and sweet rewari|Share the warmth|||",
+      "Kite sale|Kites and Manja Sale|All sizes and colours, best prices in town|Shop now|20% OFF|Till Jan 15",
+      "Bonfire night|Lohri Bonfire Night|Dhol, dance and popcorn by the fire|RSVP|JAN 13|Green Valley Society, 7 PM"
+    ] },
+    { icon: 'egg', tags: 'easter bunny egg hunt spring sunday chocolate april', lines: [
+      "Happy Easter|Happy Easter|Wishing you a sweet and sunny spring|Share the joy|||",
+      "Egg hunt|Easter Egg Hunt|Over 1,000 eggs hidden in the park|Register now|SAT 10AM|Willow Park",
+      "Easter sale|Spring Easter Sale|Treats, baskets and decor|Shop now|25% OFF|This weekend",
+      "Brunch|Easter Sunday Brunch|Family brunch with a kids craft corner|Book a table|SUN 11AM|The Garden Cafe",
+      "Craft time|Egg Decorating Workshop|Paint, glitter and fun for all ages|Sign up|AGES 4+|Library, Saturday"
+    ] },
+    { icon: 'heart', tags: "valentine valentines day love romance couple february 14 date heart", lines: [
+      "With love|Happy Valentine's Day|You make every day brighter|Send love|||",
+      "Date night|Valentine's Dinner for Two|Four courses, candles and live music|Reserve now|FEB 14|Rosewood Bistro",
+      "Love sale|Valentine's Gift Sale|Flowers, chocolates and jewellery|Shop now|20% OFF|Until Feb 14",
+      "Galentine's|Galentine's Brunch|Celebrate your best friends|RSVP|FEB 13|The Pink Table",
+      "Date ideas|Five Cozy Date Ideas|For the perfect Valentine's evening|Save this|5 IDEAS||Cook/Dinner at home;Walk/Sunset stroll;Movie/Film night;Write/Love letters"
+    ] },
+    { icon: 'heartHand', tags: "mothers day mom mum mother family love may brunch", lines: [
+      "For mom|Happy Mother's Day|Thank you for everything you do|Share the love|||",
+      "Brunch|Mother's Day Brunch|Treat mom to a special meal|Book a table|MAY 10|Bloom Cafe",
+      "Gift sale|Gifts for Mom|Flowers, spa sets and more|Shop now|25% OFF|Until Sunday",
+      "Spa day|Pamper Mom Spa Package|Massage, facial and afternoon tea|Book now|2 HOURS|Serenity Spa",
+      "Thank you mom|To the Best Mom Ever|Love you more than words can say|Send a card|||"
+    ] },
+    { icon: 'tie', tags: "fathers day dad papa father family june gift", lines: [
+      "For dad|Happy Father's Day|Thanks for being our hero|Share the love|||",
+      "Gift ideas|Gifts Dad Will Love|Tools, gadgets, grooming and more|Shop now|20% OFF|Until Sunday",
+      "BBQ|Father's Day BBQ|Grill, games and cold drinks|RSVP|JUN 15|Our backyard, 1 PM",
+      "Special offer|Dad Eats Free|On Father's Day with any family meal|Book a table|JUN 15|Smokehouse Grill",
+      "Thank you dad|To the World's Best Dad|You taught us everything|Send a card|||"
+    ] },
+    { icon: 'flag', tags: 'independence day republic day national day patriotic freedom flag august 15 july 4 nation', lines: [
+      "Freedom|Happy Independence Day|Proud of our past, hopeful for our future|Share the pride|||",
+      "Freedom sale|Independence Day Sale|Big savings to celebrate freedom|Shop now|UP TO 50%|3 days only",
+      "Flag hoisting|Flag Hoisting Ceremony|Join us for the anthem and celebrations|Be there|8 AM|School Grounds",
+      "Happy Republic Day|Celebrating Our Constitution|Unity, justice and liberty for all|Share the pride|||",
+      "Parade|Community Parade and Fair|Floats, music, food and fireworks|Join us|10 AM|Main Street"
+    ] },
+    { icon: 'fireworks', tags: 'new year nye countdown party fireworks celebration resolution january december 31', lines: [
+      "Cheers|Happy New Year|Here's to a year of joy and new beginnings|Share the cheer|||",
+      "Countdown party|New Year's Eve Party|DJ, dinner and a midnight toast|Get tickets|DEC 31|Skyline Rooftop, 9 PM",
+      "New year sale|New Year Sale|Start the year with big savings|Shop now|30% OFF|Jan 1 to Jan 7",
+      "Resolutions|My Goals for the New Year|Small steps, big changes|Save this|5 GOALS||Move/Walk every day;Read/One book a month;Save/A little each week;Rest/Sleep by 11",
+      "Thank you|Thank You for an Amazing Year|We can't wait for what's next|See our year|||"
+    ] },
+    { icon: 'menorah', tags: 'hanukkah chanukah festival of lights menorah jewish december dreidel', lines: [
+      "Festival of lights|Happy Hanukkah|Wishing you eight nights of light and joy|Share the light|||",
+      "Candle lighting|Community Menorah Lighting|Songs, latkes and doughnuts for all|Join us|DEC 14|Town Square, 5 PM",
+      "Party|Hanukkah Party|Dreidel games, food and family fun|RSVP|NIGHT 3|The Cohen Home, 6 PM",
+      "Gift sale|Eight Nights of Gifts|A new deal every night of Hanukkah|Shop now|8 DEALS|Online",
+      "Recipes|Hanukkah Kitchen|Our favourite festive treats|Save this|4 DISHES||Latkes/Crispy potato pancakes;Sufganiyot/Jam doughnuts;Brisket/Slow roasted;Gelt/Chocolate coins"
+    ] },
+    { icon: 'rakhi', tags: 'raksha bandhan rakhi brother sister siblings bond august thread', lines: [
+      "Siblings|Happy Raksha Bandhan|A thread of love, a lifetime of care|Share the love|||",
+      "Rakhi store|Rakhi Collection|Handmade rakhis and gift hampers|Shop now|NEW|Ships worldwide",
+      "Gift ideas|Gifts for Your Sister|Thoughtful presents she will love|See ideas|TOP 4||Jewellery/Silver studs;Sweet/Chocolate box;Self care/Spa kit;Books/Her wishlist",
+      "Send rakhi|Send Rakhi Abroad|Delivered in 5 days with sweets|Order now|5 DAYS|Order by August 1",
+      "Dear brother|To My Brother|Thank you for always having my back|Send a card|||"
+    ] },
+    { icon: 'sparkle', tags: 'ganesh chaturthi ganpati vinayaka modak festival maharashtra', lines: [
+      "Ganpati Bappa Morya|Happy Ganesh Chaturthi|May Lord Ganesha remove every obstacle|Share the wishes|||",
+      "Aarti|Ganpati Aarti and Prasad|Join our society celebrations every evening|Be there|10 DAYS|Clubhouse, 7 PM",
+      "Eco friendly|Eco Ganesha Idols|Clay idols that dissolve safely in water|Order now|100% CLAY|Book early",
+      "Modak special|Fresh Modaks Every Day|Ukadiche, chocolate and kesar modaks|Order now|21 PIECES|Delivery across the city",
+      "Visarjan|Visarjan Procession|Dhol tasha and a green visarjan|Join us|DAY 10|Lake Road, 4 PM"
+    ] },
+    { icon: 'snow', tags: 'winter holidays season snow cozy december january winter sale', lines: [
+      "Hello winter|Winter Is Here|Stay warm and cozy this season|Share the warmth|||",
+      "Winter sale|Winter Clearance Sale|Coats, knits and boots, all marked down|Shop now|60% OFF|Ends Sunday",
+      "Season's greetings|Happy Holidays|Warm wishes for the season from our team|Send wishes|||",
+      "Winter fair|Winter Wonderland Fair|Ice skating, hot cocoa and craft stalls|Get tickets|DEC 6|Central Park",
+      "Cozy list|Winter Comfort List|Little things for cold days|Save this|5 IDEAS||Drink/Hot chocolate;Read/A good book;Bake/Cinnamon rolls;Wear/Warm socks"
+    ] },
+    { icon: 'sun', tags: 'summer holidays vacation beach sunshine june july summer sale', lines: [
+      "Hello summer|Summer Is Here|Sunshine, smiles and long days ahead|Share the sunshine|||",
+      "Summer sale|Big Summer Sale|Swimwear, sandals and sunglasses|Shop now|40% OFF|This week",
+      "Kids camp|Summer Fun Camp|Art, sports, science and swimming|Enroll now|JUNE|Ages 5 to 12",
+      "Party|Summer Pool Party|Music, snacks and cool drinks|RSVP|SAT 2PM|Blue Lagoon Pool",
+      "Checklist|Summer Bucket List|Things to do before the season ends|Save this|5 IDEAS||Beach/Day trip;Picnic/In the park;Camp/Under the stars;Ice cream/Try a new flavour"
+    ] },
+    { icon: 'star', tags: 'festival greetings holiday season wishes celebration festive occasion', lines: [
+      "Season's greetings|Warm Festive Wishes|May this season bring you peace and joy|Share the wishes|||",
+      "Festive sale|Festive Season Sale|Celebrate with up to 50% off|Shop now|50% OFF|Limited time",
+      "Holiday hours|Festive Opening Hours|Plan your visit this season|Save this|HOLIDAYS||Weekdays/9 AM to 8 PM;Saturday/10 AM to 6 PM;Sunday/11 AM to 4 PM;Holiday/Closed",
+      "Celebrate|Festival Gift Hampers|Sweets, dry fruits and treats in one box|Order now|FROM $29|Free delivery",
+      "Thank you|Thank You for Celebrating With Us|See you next season|Follow us|||"
+    ] }
+  ];
+  var X = 'festival festivals holiday holidays celebration greetings wishes festive season';
+  D.addTopics('fest', 'festival', X, FEST, [
+    ['ig-post', 'Instagram posts', 'social square instagram', ['iconHero', 'iconScatter', 'badge', 'ribbon']],
+    ['story', 'Stories', 'social vertical reel story', ['iconHero', 'iconBand', 'iconScatter', 'stripe']],
+    ['poster', 'Posters', 'print poster event portrait', ['iconHero', 'iconScatter', 'sunburst', 'corners']],
+    ['flyer', 'Flyers', 'print flyer letter handout', ['iconBand', 'iconHero', 'checklist', 'ribbon']],
+    ['fb-post', 'Facebook posts', 'social landscape facebook', ['iconBand', 'iconScatter', 'gradient']],
+    ['invite', 'Invitations', 'print invitation invite card party', ['iconHero', 'iconScatter', 'corners']],
+    ['ig-portrait', 'Portrait posts', 'social portrait 4:5 instagram', ['iconHero', 'iconScatter', 'echo']],
+    ['x-post', 'X posts', 'twitter social landscape', ['iconBand', 'gradient', 'iconScatter']]
+  ], 3);
+})();
+(function () {
+  var D = window.PIX_TPL_DATA; if (!D || !D.addTopics) return;
+  /* Everyday subjects people search for: school, work, small shops, events and hobbies. */
+  var DAY = [
+    { icon: 'grad', theme: 'education', tags: 'graduation graduate convocation class of commencement degree congrats', lines: [
+      "Class of 2027|Congratulations, Graduate!|So proud of everything you achieved|Share the news|||",
+      "You are invited|Graduation Party|Celebrate Maya's big day with us|RSVP|JUN 21|The Patel Home, 4 PM",
+      "Convocation|Convocation Ceremony|Gowns, caps and proud families|See the schedule|MAY 30|Main Auditorium, 10 AM",
+      "Next chapter|Graduation Checklist|Everything to sort before the big day|Save this|5 STEPS||Gown/Pick up cap and gown;Tickets/Invite family;Photos/Book a photographer;Party/Plan the celebration",
+      "Proud parents|We Did It!|Four years of hard work, one big smile|Share the joy|||"
+    ] },
+    { icon: 'book', theme: 'education', tags: 'back to school school education class student teacher study classroom term', lines: [
+      "New term|Back to School|Fresh books, new friends, big dreams|Shop supplies|AUG|New term starts soon",
+      "Admissions open|Enroll for the New Session|Nursery to Grade 10, limited seats|Apply now|2027|Green Valley School",
+      "Supplies sale|Back to School Sale|Bags, books and stationery|Shop now|30% OFF|Till Aug 31",
+      "Study tips|How to Study Smarter|Five habits of top students|Save this|5 TIPS||Plan/Make a weekly plan;Focus/One task at a time;Review/Revise every day;Rest/Sleep well",
+      "Parents meet|Parent Teacher Meeting|Talk with teachers about your child's progress|Book a slot|SAT 9AM|School Hall"
+    ] },
+    { icon: 'briefcase', theme: 'business', tags: 'hiring job vacancy career recruitment we are hiring work opportunity apply', lines: [
+      "We're hiring|Join Our Team|We're looking for a Product Designer|Apply now|FULL TIME|Remote friendly",
+      "Open roles|We Are Hiring!|Five open roles across design, sales and engineering|See all jobs|5 ROLES||Design/Product designer;Sales/Account executive;Engineering/Frontend developer;Ops/Office manager",
+      "Internship|Summer Internship Program|Paid internships for students and new grads|Apply by May 1|PAID|12 weeks",
+      "Job fair|Career Fair 2027|Meet 40 companies hiring right now|Register free|APR 18|City Convention Centre",
+      "Welcome aboard|Welcome to the Team|Say hello to our newest teammate, Alex|Say hello|||"
+    ] },
+    { icon: 'laptop', theme: 'tech', tags: 'webinar online event zoom workshop live session virtual conference talk', lines: [
+      "Free webinar|Grow Your Business Online|Practical tips from our marketing team|Save your seat|THU 6PM|Online, 45 minutes",
+      "Live session|Ask Me Anything|Bring your questions, we'll answer live|Join live|FRI 5PM|On our channel",
+      "Agenda|Webinar Agenda|What we'll cover in one hour|Register now|60 MIN||Intro/Welcome and goals;Talk/Main presentation;Demo/Live walkthrough;Q&A/Your questions",
+      "Conference|Future of Work Summit|Talks, panels and networking for founders|Get tickets|OCT 12|Harbour Expo Hall",
+      "Replay|Missed It? Watch the Replay|The full session is now online|Watch now|||"
+    ] },
+    { icon: 'mic', theme: 'music', tags: 'podcast episode new episode listen audio show interview host guest', lines: [
+      "New episode|Episode 42 Is Out|How small habits change everything|Listen now|EP 42|Out now",
+      "Guest|This Week's Guest|A chat with chef Lina Torres about her first restaurant|Listen now|EP 18|Wherever you listen",
+      "Launch|Our Podcast Is Live|Weekly stories about money and life|Subscribe|NEW|Every Monday",
+      "Quote|Quote of the Episode|Start before you feel ready|Hear more|||",
+      "Coming up|Next on the Show|Three episodes we can't wait to share|Follow us|SOON||Ep 43/Remote work;Ep 44/Side projects;Ep 45/Saving early"
+    ] },
+    { icon: 'coffee', theme: 'food', tags: 'cafe coffee shop coffeehouse latte espresso barista brunch breakfast', lines: [
+      "Now open|Fresh Coffee, Every Morning|Your new neighbourhood cafe is here|Visit us|7 AM|Corner Street Cafe",
+      "Happy hour|Two Coffees for One|Every weekday from 3 to 5 PM|Come in|2 FOR 1|Weekdays",
+      "New menu|Our Seasonal Drinks|Warm, sweet and freshly made|See the menu|NEW||Latte/Honey cinnamon;Mocha/Dark chocolate;Chai/Spiced oat;Cold brew/Vanilla cream",
+      "Loyalty|Your 10th Coffee Is Free|Collect stamps with every cup|Get your card|FREE|In store",
+      "Brunch|Weekend Brunch Menu|Pancakes, eggs and fresh juice|Book a table|SAT SUN|9 AM to 2 PM"
+    ] },
+    { icon: 'cake', theme: 'food', tags: 'bakery cake cakes pastry bread cupcake dessert baker sweets', lines: [
+      "Fresh daily|Baked Fresh Every Morning|Bread, croissants and cakes from our oven|Visit us|6 AM|Rise and Shine Bakery",
+      "Custom cakes|Order Your Dream Cake|Birthdays, weddings and every celebration|Order now|2 DAYS|Order two days ahead",
+      "Today's special|Cupcake Friday|Buy six, get two free|Pick up today|6 + 2|Fridays only",
+      "Menu|Our Bestsellers|Treats our customers love|See the menu|TOP 4||Red velvet/Slice $4;Croissant/Butter $3;Brownie/Fudge $3;Sourdough/Loaf $6",
+      "Class|Baking Class for Beginners|Learn to bake bread at home|Book a seat|SAT 11AM|Our kitchen"
+    ] },
+    { icon: 'scissors', theme: 'fashion', tags: 'salon hair barber beauty haircut spa nails makeup grooming parlour', lines: [
+      "New look|Fresh Cuts, Great Vibes|Walk ins welcome all week|Book now|7 DAYS|Studio Nine Salon",
+      "Offer|First Visit 20% Off|Haircut, colour and styling|Book a visit|20% OFF|New clients",
+      "Price list|Our Services|Simple prices, expert stylists|Book now|PRICES||Cut/From $25;Colour/From $60;Blow dry/$30;Beard trim/$15",
+      "Bridal|Bridal Hair and Makeup|Look your best on the big day|Book a trial|BRIDES|By appointment",
+      "Barber|Classic Barber Shop|Fades, shaves and beard care|Walk in today|$20|Main Street"
+    ] },
+    { icon: 'medical', theme: 'wellness', tags: 'clinic doctor health hospital medical checkup dental dentist care appointment', lines: [
+      "Health check|Free Health Checkup Camp|Blood pressure, sugar and eye tests|Register now|SUN 9AM|Community Centre",
+      "Now open|Your Family Clinic|Caring doctors close to home|Book an appointment|OPEN 7 DAYS|Lakeview Clinic",
+      "Dental care|Smile Brighter|Cleaning, whitening and checkups|Book a visit|15% OFF|Bright Smile Dental",
+      "Tips|Stay Healthy This Season|Simple habits that help|Save this|5 TIPS||Wash/Clean hands often;Water/Drink enough;Sleep/Rest well;Move/Walk daily",
+      "Vaccination|Flu Shot Drive|Quick, free and walk in|Get yours|FREE|Till Nov 30"
+    ] },
+    { icon: 'heartHand', theme: 'nonprofit', tags: 'charity donate donation fundraiser volunteer ngo nonprofit cause help give', lines: [
+      "Give today|Help Us Feed 1,000 Families|Every dollar becomes a meal|Donate now|$1 = 1 MEAL|Food for All",
+      "Volunteer|Volunteers Wanted|Join our weekend clean up drive|Sign up|SAT 8AM|City Beach",
+      "Fundraiser|Charity Fun Run|Run, walk or cheer for a good cause|Register|5K|Sunday morning",
+      "Impact|What Your Gift Did|Thanks to you, this year we|See our report|2027||Meals/12,000 served;Kids/300 in school;Trees/2,000 planted;Volunteers/450 joined",
+      "Thank you|Thank You, Donors|We couldn't do it without you|Read the story|||"
+    ] },
+    { icon: 'camera', theme: 'event', tags: 'photography photographer photoshoot portrait studio camera photo session', lines: [
+      "Book a shoot|Portrait Sessions Open|Families, couples and solo portraits|Book now|1 HOUR|Light Room Studio",
+      "Mini sessions|Autumn Mini Shoots|20 minutes, 10 edited photos|Grab a slot|$99|October weekends",
+      "Workshop|Learn Photography Basics|Light, framing and your camera settings|Join the class|4 WEEKS||Week 1/Light;Week 2/Composition;Week 3/Camera modes;Week 4/Editing",
+      "Contest|Photo Contest|Theme: everyday life in our city|Submit now|WIN $500|Entries close May 1",
+      "Packages|Wedding Photography|Every moment, beautifully kept|See packages|FROM $900|Book early"
+    ] },
+    { icon: 'car', theme: 'sale', tags: 'car sale car wash auto garage service vehicle dealer test drive', lines: [
+      "For sale|Car for Sale|One owner, low miles, full service history|Call now|$8,500|Well kept",
+      "Car wash|Shine Like New|Full wash and wax in 30 minutes|Drive in|$15|Sparkle Car Wash",
+      "Service|Car Service Special|Oil change, checks and a free wash|Book now|$49|This month",
+      "Test drive|Test Drive Weekend|Try the new models, coffee on us|Book a drive|SAT SUN|City Motors",
+      "Checklist|Road Trip Car Check|Before you hit the road|Save this|5 CHECKS||Tyres/Pressure and tread;Oil/Level;Lights/All working;Water/Coolant and wipers"
+    ] },
+    { icon: 'house', theme: 'realestate', tags: 'real estate house home property for sale rent apartment open house realtor flat', lines: [
+      "Just listed|Family Home for Sale|3 bed, 2 bath with a garden|Book a viewing|$420K|Maple Avenue",
+      "Open house|Open House Sunday|Walk through and meet the agent|Visit us|SUN 1PM|12 Oak Lane",
+      "For rent|Bright 2 Bedroom Flat|Close to schools and the station|Enquire now|$1,400/MO|Available now",
+      "Sold|Just Sold!|Another happy family moves in|List with us|SOLD|Pine Street",
+      "Buyer tips|First Home Checklist|Before you make an offer|Save this|5 STEPS||Budget/Know your limit;Loan/Get pre approved;Visit/See it twice;Check/Get an inspection"
+    ] },
+    { icon: 'paw', theme: 'pets', tags: 'pets dog cat puppy kitten pet care grooming adoption vet animal', lines: [
+      "Adopt|Adopt, Don't Shop|Meet our dogs and cats looking for homes|Meet them|SAT 10AM|Happy Paws Shelter",
+      "Grooming|Pet Grooming Day|Bath, trim and nails for dogs and cats|Book now|FROM $30|Furry Friends Spa",
+      "Lost pet|Have You Seen Max?|Brown dog, red collar, very friendly|Call us|MISSING|Last seen near the park",
+      "Care tips|Keep Your Pet Happy|Simple daily care|Save this|5 TIPS||Walk/Every day;Food/Right portions;Vet/Yearly check;Play/Toys and love",
+      "Pet party|Doggy Birthday Party|Treats, games and puppy friends|RSVP|SUN 3PM|Bark Park"
+    ] },
+    { icon: 'plane', theme: 'travel', tags: 'travel trip tour holiday vacation flight tourism getaway destination', lines: [
+      "Getaway|Weekend in the Mountains|Two nights, cozy cabins, all meals|Book now|$299|Per person",
+      "Tour package|Explore the Coast|Five days of beaches, food and boats|See the trip|5 DAYS||Day 1/Arrive and relax;Day 2/Island boat tour;Day 3/Old town walk;Day 4/Beach day",
+      "Flight deals|Fly for Less|Big savings on summer flights|Search fares|FROM $89|Book by Sunday",
+      "Travel tips|Pack Light Like a Pro|Fit a week in a carry on|Save this|5 TIPS||Roll/Roll your clothes;Layers/Mix and match;Shoes/Two pairs only;Kit/Travel size toiletries",
+      "Wanderlust|Collect Moments, Not Things|Where to next?|Plan a trip|||"
+    ] },
+    { icon: 'pizza', theme: 'food', tags: 'restaurant food menu pizza burger takeaway delivery dinner lunch eat', lines: [
+      "Now open|Fresh Pizza, Stone Baked|Hand stretched and topped your way|Order now|OPEN|Napoli Corner",
+      "Deal|Two Large Pizzas for $20|Every Tuesday, dine in or delivery|Order now|$20|Tuesdays",
+      "Menu|Tonight's Menu|Chef's picks for the weekend|Book a table|SPECIALS||Starter/Garlic bread;Main/Margherita;Side/Caesar salad;Dessert/Tiramisu",
+      "Free delivery|We Deliver to Your Door|Free delivery on orders over $25|Order online|FREE|Within 5 km",
+      "Grand opening|Grand Opening Night|Free tasting, live music and offers|Join us|FRI 7PM|Downtown"
+    ] },
+    { icon: 'music', theme: 'music', tags: 'concert gig live music band dj open mic karaoke show festival night', lines: [
+      "Live tonight|Live Music Night|Local bands and great food|Get tickets|FRI 8PM|The Blue Room",
+      "Open mic|Open Mic Night|Sing, play or read, everyone welcome|Sign up|WED 7PM|Corner Cafe",
+      "Lineup|Festival Lineup|Three stages, one weekend|Buy passes|JUL 12||Main/The Night Owls;Garden/Sunny Days;Tent/DJ Mira;Late/The Echoes",
+      "Karaoke|Karaoke Thursdays|Grab the mic, pick your song|Come along|THU 9PM|Lucky Bar",
+      "Lessons|Guitar Lessons for All|Beginners to advanced|Book a lesson|1 ON 1|Sound School"
+    ] },
+    { icon: 'calendar', theme: 'event', tags: 'workshop class meetup event seminar course training session learn', lines: [
+      "Workshop|Pottery Workshop|Make your own mug in two hours|Book a seat|SAT 2PM|Clay Studio",
+      "Meetup|Monthly Tech Meetup|Talks, pizza and new friends|RSVP|THU 6PM|Hub Coworking",
+      "Course|Public Speaking in 4 Weeks|Speak with confidence|Enroll now|4 WEEKS||Week 1/Structure;Week 2/Voice;Week 3/Stage presence;Week 4/Final talk",
+      "Save the date|Save the Date|Our annual community day is coming|Mark your calendar|SEP 9|Town Park",
+      "Seminar|Money Basics Seminar|Budgeting and saving made simple|Register free|FREE|Library Hall"
+    ] },
+    { icon: 'apple', theme: 'nature', tags: 'farmers market organic fresh produce fruit vegetables local market grocery', lines: [
+      "Every Saturday|Farmers Market|Fresh fruit, veg, honey and bread|Come along|SAT 8AM|Town Square",
+      "Organic|Farm Fresh Boxes|Seasonal produce delivered weekly|Subscribe|$25/WEEK|Free delivery",
+      "In season|What's Fresh This Week|Picked this morning|See the list|FRESH||Fruit/Apples and pears;Veg/Squash and kale;Dairy/Fresh cheese;Bakery/Rye bread",
+      "Grocery sale|Weekend Grocery Deals|Fresh savings on your basket|Shop now|20% OFF|Sat and Sun",
+      "Eat well|Eat the Rainbow|Colourful food, happy body|Save this|||"
+    ] },
+    { icon: 'bag', theme: 'sale', tags: 'shop sale store new arrivals shopping boutique small business discount', lines: [
+      "New arrivals|Fresh Picks Just Landed|New styles for the season|Shop now|NEW|In store and online",
+      "Flash sale|24 Hour Flash Sale|Everything must go|Shop now|50% OFF|Today only",
+      "Shop small|Support Small Business|Handmade by local makers|Visit us|LOCAL|Saturday market",
+      "Grand opening|Our Store Is Open!|Come say hello, free gift for the first 50|Visit us|OPEN|High Street",
+      "Bestsellers|Customer Favourites|What everyone is buying|Shop the list|TOP 4||Tote/Canvas bag;Mug/Hand painted;Candle/Soy wax;Card/Letterpress"
+    ] },
+    { icon: 'plant', theme: 'nature', tags: 'garden gardening plants plant shop nursery green eco environment earth day', lines: [
+      "Plant sale|Indoor Plant Sale|Monstera, pothos and more|Shop now|FROM $5|This weekend",
+      "Earth Day|Plant a Tree Day|Join us to plant 500 trees|Volunteer|APR 22|Riverside",
+      "Care guide|Keep Your Plants Alive|Simple care that works|Save this|5 TIPS||Light/Bright, indirect;Water/When soil is dry;Pot/Good drainage;Feed/Once a month",
+      "Workshop|Kitchen Garden Workshop|Grow herbs and greens at home|Book a seat|SUN 10AM|Green Thumb Nursery",
+      "Go green|Small Steps for the Planet|Reuse, reduce and recycle|Share this|||"
+    ] },
+    { icon: 'megaphone', theme: 'business', tags: 'announcement news update launch notice important coming soon promo marketing', lines: [
+      "Big news|We're Launching Something New|Be the first to know|Join the waitlist|SOON|Stay tuned",
+      "Announcement|We Moved!|Find us at our new address|Get directions|NEW HOME|14 Bridge Road",
+      "Notice|Holiday Closure|We'll be closed for the long weekend|See hours|CLOSED|Back on Tuesday",
+      "Launch|Now Available|Our new app is here|Download now|NEW|iOS and Android",
+      "Updates|What's New This Month|A quick round up|Read more|MONTH||Feature/Dark mode;Fix/Faster loading;Event/Webinar on 12th;Team/New hires"
+    ] },
+    { icon: 'bulb', theme: 'business', tags: 'tips ideas marketing business tips startup growth advice productivity how to', lines: [
+      "Pro tip|Five Ways to Get More Customers|Simple ideas that work|Save this|5 TIPS||Reviews/Ask happy customers;Social/Post every week;Offers/First order deal;Referral/Reward sharing",
+      "Did you know?|Small Changes, Big Results|One habit can change your week|Learn more|||",
+      "Free guide|Start Your Business Guide|From idea to first sale|Download free|FREE|PDF guide",
+      "Productivity|Plan Your Week in 10 Minutes|A Sunday habit that saves hours|Save this|10 MIN||Review/Last week;List/Top 3 goals;Block/Time on calendar;Prep/Monday tasks",
+      "Myth vs fact|Marketing Myths|What really works for small shops|Read more|||"
+    ] },
+    { icon: 'palette', theme: 'kids', tags: 'art class painting drawing kids art craft creative studio exhibition', lines: [
+      "Art class|Kids Art Club|Painting, clay and crafts every Saturday|Enroll now|AGES 5+|Little Artists Studio",
+      "Exhibition|Student Art Show|Come see our young artists' work|Visit|DEC 3|School Gallery",
+      "Workshop|Watercolour for Beginners|All materials included|Book a seat|SUN 11AM|Art Loft",
+      "Supplies|Art Supplies Sale|Paints, brushes and sketchbooks|Shop now|25% OFF|This week",
+      "Ideas|Rainy Day Craft Ideas|Fun projects for kids at home|Save this|5 IDEAS||Paper/Origami animals;Paint/Rock painting;Clay/Mini pots;Cards/Handmade cards"
+    ] },
+    { icon: 'chef', theme: 'food', tags: 'cooking class recipe chef kitchen catering home cook food blogger meal prep', lines: [
+      "Cooking class|Learn to Cook Thai|Three dishes in one evening|Book a seat|FRI 6PM|Chef's Table",
+      "Recipe|Easy 15 Minute Pasta|Weeknight dinner, done fast|See the recipe|15 MIN||Boil/Pasta;Cook/Garlic and tomato;Toss/Add basil;Serve/With cheese",
+      "Catering|Catering for Every Event|Parties, offices and weddings|Get a quote|FROM $12|Per guest",
+      "Meal prep|Healthy Meal Prep Boxes|Five lunches ready for your week|Order now|$45|Weekly",
+      "Home chef|Sunday Family Lunch|Home cooked, served with love|Reserve|SUN 1PM|Grandma's Kitchen"
+    ] },
+    { icon: 'cake', theme: 'birthday', tags: 'birthday party bday happy birthday celebration kids party anniversary', lines: [
+      "Party time|Happy Birthday!|Wishing you the best year yet|Send wishes|||",
+      "You are invited|Leo Is Turning 7|Games, cake and a magic show|RSVP|SAT 3PM|Fun Zone",
+      "Surprise|Surprise Party for Sam|Shh, keep it secret!|RSVP|FRI 8PM|The Loft",
+      "Milestone|Happy 50th Birthday|Celebrating half a century of you|Join us|50|Garden Hall, 7 PM",
+      "Anniversary|Happy Anniversary|Ten years and still counting|Share the love|10 YEARS|"
+    ] }
+  ];
+  var X = 'everyday small business local';
+  D.addTopics('day', 'event', X, DAY, [
+    ['ig-post', 'Instagram posts', 'social square instagram', ['iconHero', 'iconScatter', 'badge', 'ribbon']],
+    ['story', 'Stories', 'social vertical reel story', ['iconHero', 'iconBand', 'iconScatter', 'stripe']],
+    ['poster', 'Posters', 'print poster event portrait', ['iconHero', 'iconScatter', 'sunburst', 'corners']],
+    ['flyer', 'Flyers', 'print flyer letter handout', ['iconBand', 'iconHero', 'checklist', 'brutal']],
+    ['fb-post', 'Facebook posts', 'social landscape facebook', ['iconBand', 'iconScatter', 'gradient']],
+    ['li-post', 'LinkedIn posts', 'linkedin social professional', ['iconHero', 'iconBand', 'iconScatter']],
+    ['ig-portrait', 'Portrait posts', 'social portrait 4:5 instagram', ['iconHero', 'iconScatter', 'echo']],
+    ['x-post', 'X posts', 'twitter social landscape', ['iconBand', 'gradient', 'iconScatter']]
+  ], 3);
+})();
 /* @@CATEGORIES@@ */
 
 /* ---------- Generate ---------- */
@@ -1568,11 +2786,14 @@
   var L = K2.L, P = K2.P, F = K2.F, THEMES = D.THEMES;
 
   // Layouts that need something a piece of copy may not have, and what to use instead.
+  var ICON_RESERVE = ['iconScatter', 'iconBand', 'iconHero', 'boldCenter', 'gradient'];
   var RESERVE = ['corners', 'initial', 'dots', 'minimal', 'frame', 'rings', 'boldCenter', 'glass', 'stripe', 'echo'];
   function suits(lname, c) {
     if (lname === 'quote') return c.theme === 'quotes';
     if (lname === 'checklist' || lname === 'timeline' || lname === 'cards' || lname === 'list' || lname === 'menu2') return !!(c.items && c.items.length >= 3);
     if (lname === 'badge' || lname === 'bigNumber') return !!c.num;
+    if (lname === 'versus') return !!(c.vs && c.items && c.items.length >= 2);
+    if (K2.iconNative && K2.iconNative[lname] && lname !== 'versus') return !!c.icon;
     return true;
   }
   // Fonts that suit a layout regardless of theme (formal, compact or structured pieces).
@@ -1600,22 +2821,27 @@
         var lname = cat.layouts[(r + ci) % nl];
         if (!suits(lname, c) || used[ci][lname]) {
           lname = null;
-          for (var k = 0; k < RESERVE.length; k++) if (!used[ci][RESERVE[k]] && suits(RESERVE[k], c) && cat.layouts.indexOf(RESERVE[k]) === -1) { lname = RESERVE[k]; break; }
+          var reserve = c.icon ? ICON_RESERVE.concat(RESERVE) : RESERVE;
+          for (var k = 0; k < reserve.length; k++) if (!used[ci][reserve[k]] && suits(reserve[k], c) && cat.layouts.indexOf(reserve[k]) === -1) { lname = reserve[k]; break; }
           if (!lname) continue;
         }
         used[ci][lname] = true;
         var pals = cat.pals || th.pals, fonts = LAYOUT_FONTS[lname] || cat.fonts || th.fonts;
-        var pal = P[pals[(ci * 3 + r * 5 + (hash(cat.id) % 7)) % pals.length]] || P.mono;
-        var font = F[fonts[(ci * 2 + r * 3 + (hash(cat.id + lname) % 5)) % fonts.length]] || F.modern;
+        var pi = c.icon ? hash(cat.id + '|' + ci + '|' + lname) : ci * 3 + r * 5 + (hash(cat.id) % 7);
+        var fo = c.icon ? hash(lname + '|' + ci + '|' + cat.id) : ci * 2 + r * 3 + (hash(cat.id + lname) % 5);
+        var pal = P[pals[pi % pals.length]] || P.mono;
+        var font = F[fonts[fo % fonts.length]] || F.modern;
         var id = 'lib-' + cat.id + '-' + ci + '-' + lname;
         if (seen[id]) continue;
         seen[id] = true;
         var name = (c.title || c.sub || cat.name).replace(/\n/g, ' ');
         list.push({
           id: id, name: name, category: cat.catId || cat.id, theme: c.theme, w: t.w, h: t.h, typeName: t.name, typeId: t.id, lib: true,
-          tags: [cat.name, cat.tags || '', th.name, t.name, t.group, lname, c.kicker || '', c.sub || '', c.cta || ''].join(' ').toLowerCase(),
+          tags: [cat.name, cat.tags || '', th.name, t.name, t.group, lname, c.kicker || '', c.sub || '', c.cta || '', c.tags || ''].join(' ').toLowerCase(),
           fonts: [font.h, font.b],
-          build: (function (fn, pal, font, c) { return function (W, H) { return fn(W, H, pal, font, c); }; })(L[lname], pal, font, c)
+          build: (function (fn, pal, font, c, mark) {
+            return function (W, H) { var j = fn(W, H, pal, font, c); if (mark) j.objects = K2.iconMark(c.icon, W, H).concat(j.objects); return j; };
+          })(L[lname], pal, font, c, !!(c.icon && K2.iconMark && !K2.iconNative[lname]))
         });
         byCat[cat.catId || cat.id] = (byCat[cat.catId || cat.id] || 0) + 1;
       }

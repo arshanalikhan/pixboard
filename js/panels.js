@@ -163,7 +163,9 @@
   function aspectGroup(w, h) { var r = w / h; return r > 1.25 ? 'land' : r < 0.8 ? 'port' : 'square'; }
   function templateMatches(t, q) {
     if (!q) return true;
-    return q.split(/\s+/).every(function (w) { return (t.name + ' ' + t.tags + ' ' + t.typeName).toLowerCase().indexOf(w) > -1; });
+    var text = t.name + ' ' + t.tags + ' ' + t.typeName;
+    if (window.PIX_TPL_MATCH) return window.PIX_TPL_MATCH(text, q);
+    return q.toLowerCase().split(/\s+/).every(function (w) { return text.toLowerCase().indexOf(w) > -1; });
   }
   PB.renderTemplateThumb = function (t, img) {
     if (t.thumb) tplThumbs[t.id] = t.thumb;

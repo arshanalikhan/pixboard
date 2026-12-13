@@ -526,7 +526,7 @@
       if (tplCat !== 'all' && t.category !== tplCat) return false;
       if (size && t.typeId !== size) return false;
       if (theme && t.theme !== theme) return false;
-      return !q || matches(t.name + ' ' + t.tags + ' ' + t.typeName, q);
+      return !q || (window.PIX_TPL_MATCH || matches)(t.name + ' ' + t.tags + ' ' + t.typeName, q);
     });
     $('#tplCount').textContent = items.length.toLocaleString() + ' template' + (items.length === 1 ? '' : 's');
     var grid = $('#homeTplGrid'); grid.innerHTML = '';
