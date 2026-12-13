@@ -34,7 +34,16 @@
     { id: 'certificate', name: 'Certificate', w: 2000, h: 1414, group: 'Print' },
     { id: 'menu', name: 'Menu', w: 1240, h: 1754, group: 'Print' },
     { id: 'desktop-wallpaper', name: 'Desktop wallpaper', w: 1920, h: 1080, group: 'Personal' },
-    { id: 'phone-wallpaper', name: 'Phone wallpaper', w: 1080, h: 1920, group: 'Personal' }
+    { id: 'phone-wallpaper', name: 'Phone wallpaper', w: 1080, h: 1920, group: 'Personal' },
+    { id: 'li-post', name: 'LinkedIn post', w: 1200, h: 1200, group: 'Social media' },
+    { id: 'ad-rect', name: 'Web ad (rectangle)', w: 600, h: 500, group: 'Marketing' },
+    { id: 'leaderboard', name: 'Web banner (leaderboard)', w: 1456, h: 180, group: 'Marketing' },
+    { id: 'book-cover', name: 'Book cover', w: 1600, h: 2560, group: 'Print' },
+    { id: 'album-cover', name: 'Album cover', w: 1400, h: 1400, group: 'Personal' },
+    { id: 'ticket', name: 'Ticket', w: 2000, h: 700, group: 'Print' },
+    { id: 'gift-card', name: 'Gift card', w: 1500, h: 900, group: 'Print' },
+    { id: 'bookmark', name: 'Bookmark', w: 600, h: 1800, group: 'Print' },
+    { id: 'label', name: 'Label or sticker', w: 1200, h: 1200, group: 'Print' }
   ];
   function type(id) { for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i]; return TYPES[0]; }
 
@@ -99,7 +108,12 @@
   }
   function R(o) { return Object.assign({ type: 'rect', left: 0, top: 0, width: 100, height: 100, fill: '#000', rx: 0, ry: 0, strokeWidth: 0 }, o); }
   function C(o) { return Object.assign({ type: 'circle', left: 0, top: 0, radius: 50, fill: '#000', strokeWidth: 0 }, o); }
-  function POLY(points, o) { return Object.assign({ type: 'polygon', points: points, left: 0, top: 0, fill: '#000', strokeWidth: 0 }, o); }
+  // Fabric places a polygon by the top-left corner of its points' bounding box, so start it there.
+  function POLY(points, o) {
+    var mx = Infinity, my = Infinity;
+    points.forEach(function (q) { mx = Math.min(mx, q.x); my = Math.min(my, q.y); });
+    return Object.assign({ type: 'polygon', points: points, left: mx, top: my, fill: '#000', strokeWidth: 0 }, o);
+  }
   function PATH(d, o) { return Object.assign({ type: 'path', path: d, fill: '#000', strokeWidth: 0 }, o); }
   // A photo frame: the app crops the image to cover the box after loading (pbFit).
   function IMG(src, x, y, w, h, clip, extra) {
@@ -237,10 +251,13 @@
   L.minimal = function (W, H, p, f, c) {
     var u = Math.min(W, H) / 1080, o = [];
     var tw = W * 0.8, ts = fit(c.title, tw, 200 * u, f, 3);
+    var cw = (f && (f.cond || f.script)) ? 0.42 : (f && f.serif) ? 0.52 : 0.58, tl = Math.min(3, Math.max(1, Math.ceil(String(c.title).length * cw * ts / tw)));
+    var room = c.sub ? H * 0.42 : H * 0.55;
+    if (ts * 1.05 * tl > room) { ts = room / (1.05 * tl); tl = Math.min(3, Math.max(1, Math.ceil(String(c.title).length * cw * ts / tw))); }
     o.push(R({ left: W * 0.08, top: H * 0.12, width: 90 * u, height: 10 * u, fill: p.accent }));
     if (c.kicker) o.push(T(c.kicker, { left: W * 0.08, top: H * 0.12 + 40 * u, width: tw, fontFamily: f.b, fontSize: 32 * u, fill: p.ink, opacity: 0.7 }));
     o.push(T(c.title, { left: W * 0.08, top: H * 0.3, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, lineHeight: 1.02 }));
-    if (c.sub) o.push(T(c.sub, { left: W * 0.08, top: H * 0.3 + ts * 3.4, width: W * 0.7, fontFamily: f.b, fontSize: 34 * u, fill: p.ink, opacity: 0.8, lineHeight: 1.35 }));
+    if (c.sub) o.push(T(c.sub, { left: W * 0.08, top: H * 0.3 + ts * 1.05 * tl + 60 * u, width: W * 0.7, fontFamily: f.b, fontSize: 34 * u, fill: p.ink, opacity: 0.8, lineHeight: 1.35 }));
     if (c.foot) o.push(T(c.foot, { left: W * 0.08, top: H - 110 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 28 * u, fill: p.accent }));
     return { background: p.bg, objects: o };
   };
@@ -603,7 +620,7 @@
       if (lname === 'frame' && cat.id === 'invite' && i > 0) font = F[['classic', 'editorial'][i % 2]];
       var name = (copy.title || copy.sub || cat.name).replace(/\n/g, ' ');
       list.push({
-        id: cat.id + '-' + i, name: name, category: cat.id, w: t.w, h: t.h, typeName: t.name,
+        id: cat.id + '-' + i, name: name, category: cat.id, w: t.w, h: t.h, typeName: t.name, typeId: t.id,
         tags: [cat.name, cat.tags, lname, copy.kicker || '', copy.sub || ''].join(' ').toLowerCase(),
         fonts: [font.h, font.b],
         build: (function (fn, pal, font, copy) { return function (W, H) { return fn(W, H, pal, font, copy); }; })(L[lname], pal, font, copy)
@@ -613,7 +630,9 @@
 
   // The hand-made featured designs from version 1.
   (window.PIX_FEATURED || []).forEach(function (t, i) {
-    list.push({ id: 'featured-' + i, name: t.name, category: 'featured', w: t.w, h: t.h, typeName: t.w + ' x ' + t.h, tags: ('featured ' + t.name).toLowerCase(), build: t.build, fonts: [] });
+    var ft = TYPES.filter(function (x) { return x.w === t.w && x.h === t.h; })[0];
+    list.push({ id: 'featured-' + i, name: t.name, category: 'featured', w: t.w, h: t.h, typeName: ft ? ft.name : t.w + ' x ' + t.h, typeId: ft ? ft.id : '',
+      tags: ('featured ' + t.name + ' ' + (ft ? ft.name + ' ' + ft.group : '')).toLowerCase(), build: t.build, fonts: [] });
   });
 
   var categories = [{ id: 'featured', name: 'Featured' }].concat(CATS.map(function (c) { return { id: c.id, name: c.name }; }));
@@ -622,4 +641,7 @@
   window.PIX_TEMPLATES = list;
   window.PIX_TEMPLATE_CATS = categories;
   window.PIX_PHOTOS = PH;
+  // The building blocks, shared with the larger generated library in templates-library.js.
+  window.PIX_TPL_KIT = { TYPES: TYPES, type: type, P: P, F: F, PH: PH, photo: photo, T: T, R: R, C: C, POLY: POLY, PATH: PATH, IMG: IMG,
+    lin: lin, fit: fit, L: L };
 })();

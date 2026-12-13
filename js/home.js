@@ -130,8 +130,9 @@
     var d = record(s.w, s.h, s.name, null, s.type);
     return STORE.put(d).then(function () { nav('#/design/' + d.id, true); });
   }
-  function createFromTemplate(id) {
+  function createFromTemplate(id, retried) {
     var t = TEMPLATES.filter(function (x) { return x.id === id; })[0];
+    if (!t && !retried && PB.loadTemplateLibrary) return PB.loadTemplateLibrary().then(function () { return createFromTemplate(id, true); });
     if (!t) { PB.toast('That template was not found.'); history.replaceState(null, '', '#/'); return showHome(); }
     var json = t.build(t.w, t.h);
     var typeId = (TYPES.filter(function (x) { return x.w === t.w && x.h === t.h; })[0] || {}).id;
@@ -519,22 +520,28 @@
       b.addEventListener('click', function () { tplCat = c.id; renderHomeTemplates(); });
       cats.appendChild(b);
     });
-    var q = $('#homeSearch').value;
+    if (PB.fillTemplateFilters) PB.fillTemplateFilters($('#homeTplSize'), $('#homeTplTheme'));
+    var q = $('#homeSearch').value, size = $('#homeTplSize').value, theme = $('#homeTplTheme').value;
     var items = TEMPLATES.filter(function (t) {
       if (tplCat !== 'all' && t.category !== tplCat) return false;
+      if (size && t.typeId !== size) return false;
+      if (theme && t.theme !== theme) return false;
       return !q || matches(t.name + ' ' + t.tags + ' ' + t.typeName, q);
     });
-    $('#tplCount').textContent = items.length + ' template' + (items.length === 1 ? '' : 's');
+    $('#tplCount').textContent = items.length.toLocaleString() + ' template' + (items.length === 1 ? '' : 's');
     var grid = $('#homeTplGrid'); grid.innerHTML = '';
-    if (!items.length) { grid.appendChild(h('p', { class: 'muted', text: 'No templates match. Try another word.' })); return; }
-    items.forEach(function (t) {
+    if (!items.length) { grid.appendChild(h('p', { class: 'muted', text: 'No templates match. Try another word or clear a filter.' })); return; }
+    PB.renderInChunks(grid, items, function (t) {
       var card = PB.templateCard(t, function () { nav('#/template/' + t.id); });
       card.appendChild(h('span', { class: 'tc-type', text: t.typeName }));
-      grid.appendChild(card);
-    });
+      return card;
+    }, { size: 30 });
   }
   PB.renderHomeTemplates = function () { if (mode === 'home') renderHomeTemplates(); else $('#homeTplGrid').innerHTML = ''; };
   $('#homeSearch').addEventListener('input', PB.debounce(function () { renderDesigns(); renderHomeTemplates(); }, 180));
+  $('#homeTplSize').addEventListener('change', function () { renderHomeTemplates(); });
+  $('#homeTplTheme').addEventListener('change', function () { renderHomeTemplates(); });
+  PB.on('templates', function () { if (mode === 'home') renderHomeTemplates(); else $('#homeTplGrid').innerHTML = ''; });
   $('#homeCreate').addEventListener('click', PB.openCreate);
   $('#homeImport').addEventListener('click', function () { $('#openFile').click(); });
   document.addEventListener('keydown', function (e) {

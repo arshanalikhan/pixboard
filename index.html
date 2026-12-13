@@ -42,6 +42,7 @@
     </section>
     <section class="home-section">
       <div class="section-head"><h2>Templates</h2><span class="muted" id="tplCount"></span></div>
+      <div class="tpl-filters home-filters"><select class="select" id="homeTplSize" aria-label="Template size"></select><select class="select" id="homeTplTheme" aria-label="Template theme"></select></div>
       <div class="chip-row" id="homeTplCats"></div>
       <div class="tpl-grid" id="homeTplGrid"></div>
     </section>
@@ -117,6 +118,7 @@
         <!-- Templates -->
         <section class="panel-page active" data-page="templates">
           <label class="search"><span data-icon="search"></span><input id="tplSearch" type="search" placeholder="Search templates"></label>
+          <div class="tpl-filters"><select class="select" id="tplSize" aria-label="Template size"></select><select class="select" id="tplTheme" aria-label="Template theme"></select></div>
           <div class="chip-row" id="tplCats"></div>
           <p class="muted small" id="tplHint">Templates for any size. Click one to use it on this page.</p>
           <div class="tpl-masonry" id="tplGrid"></div>

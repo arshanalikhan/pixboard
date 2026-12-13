@@ -205,6 +205,76 @@
     }
     return card;
   };
+  /* The large generated library (js/templates-library.js) loads after start-up, so the first paint stays fast. */
+  var libPromise = null;
+  PB.loadTemplateLibrary = function () {
+    if (libPromise) return libPromise;
+    libPromise = new Promise(function (resolve) {
+      if (window.PIX_TEMPLATE_LIBRARY) return resolve();
+      var sc = document.createElement('script');
+      sc.src = 'js/templates-library.js'; sc.async = true;
+      sc.onload = function () { resolve(); };
+      sc.onerror = function () { libPromise = null; resolve(); };
+      document.head.appendChild(sc);
+    }).then(function () {
+      var lib = window.PIX_TEMPLATE_LIBRARY;
+      if (!lib || lib.merged) return;
+      lib.merged = true;
+      var all = window.PIX_TEMPLATES, cats = window.PIX_TEMPLATE_CATS, have = {};
+      Array.prototype.push.apply(all, lib.list);
+      cats.forEach(function (c) { have[c.id] = true; });
+      lib.cats.forEach(function (c) { if (!have[c.id]) { cats.push(c); have[c.id] = true; } });
+      window.PIX_TEMPLATE_THEMES = lib.themes;
+      PB.emit('templates');
+    });
+    return libPromise;
+  };
+  (window.requestIdleCallback || function (fn) { setTimeout(fn, 1200); })(function () { PB.loadTemplateLibrary(); }, { timeout: 2500 });
+
+  // Show templates in pages of 40, adding more as the list scrolls into view.
+  PB.renderInChunks = function (grid, items, makeCard, opts) {
+    opts = opts || {};
+    var i = 0, size = opts.size || 40, cols = null, hts = [0, 0];
+    if (grid._chunkObs) { grid._chunkObs.disconnect(); grid._chunkObs = null; }
+    if (opts.masonry) { cols = [h('div', { class: 'tcol' }), h('div', { class: 'tcol' })]; grid.appendChild(cols[0]); grid.appendChild(cols[1]); }
+    var sentinel = h('div', { class: 'tpl-more', 'aria-hidden': 'true' });
+    function more() {
+      var end = Math.min(items.length, i + size);
+      for (; i < end; i++) {
+        var t = items[i], card = makeCard(t);
+        if (cols) { var c = hts[0] <= hts[1] ? 0 : 1; cols[c].appendChild(card); hts[c] += t.h / t.w + 0.15; }
+        else grid.insertBefore(card, sentinel.parentNode === grid ? sentinel : null);
+      }
+      if (i >= items.length) { obs.disconnect(); if (sentinel.parentNode) sentinel.parentNode.removeChild(sentinel); }
+    }
+    var obs = new IntersectionObserver(function (en) { if (en.some(function (e) { return e.isIntersecting; })) more(); }, { rootMargin: '600px' });
+    grid._chunkObs = obs;
+    if (!cols) grid.appendChild(sentinel);
+    more();
+    if (i < items.length) { if (cols) grid.appendChild(sentinel); obs.observe(sentinel); }
+  };
+
+  // Filters shared by the side panel and the home page.
+  PB.fillTemplateFilters = function (sizeSel, themeSel) {
+    var all = window.PIX_TEMPLATES, used = {};
+    all.forEach(function (t) { if (t.typeId) used[t.typeId] = (used[t.typeId] || 0) + 1; });
+    var keep = sizeSel.value;
+    sizeSel.innerHTML = '<option value="">Any size</option>';
+    (window.PIX_TYPES || []).forEach(function (ty) {
+      if (!used[ty.id]) return;
+      var o = document.createElement('option'); o.value = ty.id; o.textContent = ty.name + ' (' + used[ty.id] + ')'; sizeSel.appendChild(o);
+    });
+    sizeSel.value = keep && used[keep] ? keep : '';
+    if (themeSel) {
+      var kt = themeSel.value;
+      themeSel.innerHTML = '<option value="">Any theme</option>';
+      (window.PIX_TEMPLATE_THEMES || []).forEach(function (th) {
+        var o = document.createElement('option'); o.value = th.id; o.textContent = th.name; themeSel.appendChild(o);
+      });
+      themeSel.value = kt || '';
+    }
+  };
+
   function renderTemplates() {
     var cats = $('#tplCats'); cats.innerHTML = '';
     var list = [{ id: 'all', name: 'All' }, { id: 'size', name: 'This size' }].concat(window.PIX_TEMPLATE_CATS);
@@ -213,32 +283,35 @@
       b.addEventListener('click', function () { tplCat = c.id; renderTemplates(); });
       cats.appendChild(b);
     });
+    PB.fillTemplateFilters($('#tplSize'), $('#tplTheme'));
+    var size = $('#tplSize').value, theme = $('#tplTheme').value;
     var q = ($('#tplSearch').value || '').toLowerCase().trim();
     var grid = $('#tplGrid'); grid.innerHTML = '';
     var ag = aspectGroup(PB.W(), PB.H());
     var items = window.PIX_TEMPLATES.filter(function (t) {
-      if (tplCat === 'size') return aspectGroup(t.w, t.h) === ag && Math.abs(t.w / t.h - PB.W() / PB.H()) < 0.12;
-      if (tplCat !== 'all' && t.category !== tplCat) return false;
+      if (tplCat === 'size' && !(aspectGroup(t.w, t.h) === ag && Math.abs(t.w / t.h - PB.W() / PB.H()) < 0.12)) return false;
+      if (tplCat !== 'all' && tplCat !== 'size' && t.category !== tplCat) return false;
+      if (size && t.typeId !== size) return false;
+      if (theme && t.theme !== theme) return false;
       return templateMatches(t, q);
     });
-    if (tplCat === 'all' && !q) {
+    if (tplCat === 'all' && !q && !size) {
       // Show the current size first.
-      items.sort(function (a, b) { return (Math.abs(a.w / a.h - PB.W() / PB.H()) < 0.12 ? 0 : 1) - (Math.abs(b.w / b.h - PB.W() / PB.H()) < 0.12 ? 0 : 1); });
+      var near = function (t) { return Math.abs(t.w / t.h - PB.W() / PB.H()) < 0.12 ? 0 : 1; };
+      items = items.map(function (t, i) { return [near(t), i, t]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
     }
-    $('#tplHint').textContent = items.length + ' template' + (items.length === 1 ? '' : 's') + '. Click one to use it on this page.';
-    var cols = [h('div', { class: 'tcol' }), h('div', { class: 'tcol' })], hts = [0, 0];
-    items.forEach(function (t) {
-      var i = hts[0] <= hts[1] ? 0 : 1;
-      cols[i].appendChild(PB.templateCard(t, PB.applyTemplate));
-      hts[i] += t.h / t.w + 0.15;
-    });
-    grid.appendChild(cols[0]); grid.appendChild(cols[1]);
+    $('#tplHint').textContent = items.length.toLocaleString() + ' template' + (items.length === 1 ? '' : 's') + '. Click one to use it on this page.';
+    if (!items.length) { grid.appendChild(h('p', { class: 'muted small', text: 'No templates match. Try another word or clear a filter.' })); return; }
+    PB.renderInChunks(grid, items, function (t) { return PB.templateCard(t, PB.applyTemplate); }, { masonry: true });
   }
   PB.renderTemplates = renderTemplates;
   $('#tplSearch').addEventListener('input', PB.debounce(renderTemplates, 200));
-  PB.on('panel', function (n) { if (n === 'templates' && !$('#tplGrid').children.length) renderTemplates(); });
+  $('#tplSize').addEventListener('change', renderTemplates);
+  $('#tplTheme').addEventListener('change', renderTemplates);
+  PB.on('panel', function (n) { if (n === 'templates') { PB.loadTemplateLibrary(); if (!$('#tplGrid').children.length) renderTemplates(); } });
   PB.on('load', function () { if (PB.currentPanel() === 'templates') renderTemplates(); });
   PB.on('size', function () { if (PB.currentPanel() === 'templates') renderTemplates(); });
+  PB.on('templates', function () { if (PB.currentPanel && PB.currentPanel() === 'templates') renderTemplates(); else $('#tplGrid').innerHTML = ''; });
 
   PB.pageIsEmpty = function () { return canvas.getObjects().length === 0; };
   PB.applyTemplate = function (t) {

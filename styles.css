@@ -212,6 +212,10 @@ input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px;
 .panel-page > h3:first-child { margin-top: 4px; }
 
 /* Templates panel */
+.tpl-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.tpl-filters .select { padding: 7px 8px; font-size: 13px; min-width: 0; }
+.home-filters { max-width: 460px; }
+.tpl-more { height: 1px; grid-column: 1 / -1; column-span: all; }
 .tpl-masonry, .photo-masonry { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
 .tcol, .pcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .template-card {
