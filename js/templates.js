@@ -667,6 +667,11 @@
     doctor: 'clinic medical health', hospital: 'clinic medical', health: 'wellness medical', dentist: 'clinic dental',
     wedding: 'marriage invite', marriage: 'wedding', thanks: 'thank', thankyou: 'thank',
     meeting: 'business', company: 'business corporate', startup: 'business tech', podcast: 'podcast album', music: 'concert song band',
+    building: 'architecture', buildings: 'building architecture', architecture: 'building', jungle: 'forest wildlife', forest: 'jungle',
+    infrastructure: 'construction bridge', infra: 'infrastructure construction', union: 'unions unity', unions: 'union', collage: 'collages photos memories',
+    memory: 'memories', memories: 'memory throwback', animal: 'animals wildlife', animals: 'animal wildlife pets', plant: 'plants gardening', plants: 'plant gardening',
+    kid: 'kids', kids: 'kid children', child: 'kids children', children: 'kids', son: 'boy', daughter: 'girl', friend: 'friends friendship', friends: 'friendship',
+    happy: 'happiness', happiness: 'happy', sad: 'sadness', road: 'roads', roads: 'road highway', autumn: 'fall', monsoon: 'rain', university: 'college',
     concert: 'music live', dj: 'music party', travel: 'trip holiday tour', trip: 'travel', tour: 'travel trip', vacation: 'travel holiday'
   };
   function variants(w) {
