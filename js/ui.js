@@ -768,7 +768,7 @@
         g.appendChild(b);
       });
       root.appendChild(g);
-      if (cur !== 'none') effectOptions(root, texts, cur);
+      if (cur !== 'none') textEffectOptions(root, texts, cur);
       root.appendChild(h('h3', { text: 'Shape' }));
       var sg = h('div', { class: 'effect-grid' });
       var shapeNow = t.pbCurve ? 'curve' : PB.warpOn(t) ? t.pbWarp.type : 'none';
@@ -834,7 +834,7 @@
     row.appendChild(inp);
     return row;
   }
-  function effectOptions(root, texts, name) {
+  function textEffectOptions(root, texts, name) {
     var t = texts[0], o = Object.assign({}, EFFECT_DEFAULTS[name], t.pbEffectOpts || {});
     function upd(k) {
       return function (v) { o[k] = v; texts.forEach(function (x) { PB.applyTextEffect(x, name, o); x.initDimensions(); x.setCoords(); }); canvas.requestRenderAll(); };
