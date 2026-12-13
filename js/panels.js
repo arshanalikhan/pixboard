@@ -547,7 +547,7 @@
   PB.loadPicsum = loadPicsum;
   function searchPhotos(reset) {
     var grid = $('#photoGrid');
-    if (reset) { photoState.page = 1; photoState.done = false; resetGrid(grid); }
+    if (reset) { photoState.page = 1; photoState.done = false; resetGrid(grid); $('#photoNote').hidden = true; }
     if (photoState.loading || photoState.done) return;
     photoState.loading = true;
     $('#photoMore').hidden = true;
@@ -556,9 +556,12 @@
     if (!q) {
       p = loadPicsum(grid, photoState.page + 3, 30).then(function (n) { if (!n) photoState.done = true; });
     } else {
-      var url = 'https://api.openverse.org/v1/images/?q=' + encodeURIComponent(q) + '&page_size=30&page=' + photoState.page + '&mature=false' +
+      // Openverse allows at most 20 results a page without an API key.
+      var url = 'https://api.openverse.org/v1/images/?q=' + encodeURIComponent(q) + '&page_size=20&page=' + photoState.page + '&mature=false' +
         (photoState.kind !== 'all' ? '&category=' + photoState.kind : '');
-      p = fetch(url).then(function (r) { if (!r.ok) throw new Error('search failed ' + r.status); return r.json(); }).then(function (data) {
+      // A search that stalls falls back to free stock photos instead of spinning forever.
+      var ctrl = window.AbortController ? new AbortController() : null, timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : 0;
+      p = fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error('search failed ' + r.status); return r.json(); }).then(function (data) {
         var res = data.results || [];
         if (!res.length && photoState.page === 1) grid.innerHTML = '<p class="muted">No results. Try another word.</p>';
         res.forEach(function (it) {
@@ -572,8 +575,10 @@
         if (!res.length) photoState.done = true;
       });
     }
-    p.catch(function () {
-      if (photoState.page === 1) grid.innerHTML = '<p class="muted">Photo search is not available right now. Showing free stock photos instead.</p>';
+    p.catch(function (e) {
+      console.warn('Photo search failed', e);
+      // The note sits above the grid, so filling the grid does not wipe it.
+      if (photoState.page === 1) { resetGrid(grid); var note = $('#photoNote'); note.textContent = 'Photo search is not available right now. Showing free stock photos instead.'; note.hidden = false; }
       photoState.q = ''; return loadPicsum(photoCols(grid), 5, 30);
     }).catch(function () {
       photoState.done = true;
