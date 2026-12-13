@@ -381,7 +381,7 @@
     o.push(T('CONTACT', { left: 50 * u, top: 420 * u, width: side - 100 * u, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: sideInk, charSpacing: 300 }));
     o.push(T('+1 555 0100\nhello@email.com\nyourwebsite.com\nCity, Country', { left: 50 * u, top: 470 * u, width: side - 100 * u, fontFamily: f.b, fontSize: 24 * u, fill: sideInk, lineHeight: 1.6 }));
     o.push(T('SKILLS', { left: 50 * u, top: 720 * u, width: side - 100 * u, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: sideInk, charSpacing: 300 }));
-    ['Brand strategy', 'Visual design', 'Typography', 'Team leadership', 'Client relations'].forEach(function (s, i) {
+    (c.items ? c.items.map(function (x) { return x.split('|')[0]; }).slice(0, 5) : ['Brand strategy', 'Visual design', 'Typography', 'Team leadership', 'Client relations']).forEach(function (s, i) {
       o.push(T(s, { left: 50 * u, top: (770 + i * 74) * u, width: side - 100 * u, fontFamily: f.b, fontSize: 24 * u, fill: sideInk }));
       o.push(R({ left: 50 * u, top: (806 + i * 74) * u, width: side - 100 * u, height: 8 * u, rx: 4 * u, ry: 4 * u, fill: 'rgba(255,255,255,0.3)' }));
       o.push(R({ left: 50 * u, top: (806 + i * 74) * u, width: (side - 100 * u) * (0.95 - i * 0.1), height: 8 * u, rx: 4 * u, ry: 4 * u, fill: '#ffffff' }));
@@ -389,7 +389,7 @@
     var x = side + 70 * u, tw = W - side - 130 * u;
     o.push(T(c.title, { left: x, top: 100 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: fit(c.title, tw, 96 * u, f, 1), fill: p.ink }));
     o.push(T((c.sub || 'Graphic Designer').toUpperCase(), { left: x, top: 220 * u, width: tw, fontFamily: f.b, fontSize: 28 * u, fill: p.accent, charSpacing: 300 }));
-    o.push(T('Creative designer with eight years of experience building brands, campaigns and digital products for startups and agencies.', { left: x, top: 290 * u, width: tw, fontFamily: f.b, fontSize: 24 * u, fill: p.ink, lineHeight: 1.5, opacity: 0.85 }));
+    o.push(T(c.body || 'Creative designer with eight years of experience building brands, campaigns and digital products for startups and agencies.', { left: x, top: 290 * u, width: tw, fontFamily: f.b, fontSize: 24 * u, fill: p.ink, lineHeight: 1.5, opacity: 0.85 }));
     var y = 470 * u;
     [['EXPERIENCE', [['Senior Designer', 'Studio North  |  2021 to now', 'Led rebrands for 20+ clients and mentored a team of four.'], ['Designer', 'Bright Agency  |  2017 to 2021', 'Created campaigns across print, social and web.']]],
       ['EDUCATION', [['BA Visual Communication', 'City University  |  2013 to 2017', 'Graduated with honors.']]]].forEach(function (sec) {

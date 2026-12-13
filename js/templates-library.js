@@ -10,7 +10,7 @@
   'use strict';
   var K = window.PIX_TPL_KIT;
   if (!K || window.PIX_TEMPLATE_LIBRARY) return;
-  var T = K.T, R = K.R, C = K.C, POLY = K.POLY, PATH = K.PATH, IMG = K.IMG, lin = K.lin, fit = K.fit, photo = K.photo, L0 = K.L;
+  var T = K.T, R = K.R, C = K.C, POLY = K.POLY, PATH = K.PATH, IMG = K.IMG, lin = K.lin, fit = fitW, photo = K.photo, L0 = K.L;
 
   /* ---------- Colors ---------- */
   function rgb(c) {
@@ -96,14 +96,31 @@
   /* ---------- Shared bits ---------- */
   function U(W, H) { return Math.min(W, H) / 1080; }
   function isLand(W, H) { return W > H * 1.2; }
+  // Like the kit's fit, but also checks word by word that the text really fits in the planned lines.
+  function fitW(str, w, max, f, n) {
+    n = n || 1;
+    var s = K.fit(str, w, max, f, n);
+    var k = f && (f.cond || f.script) ? 0.42 : f && f.serif ? 0.52 : 0.58, word = 0;
+    String(str).split(/\s+/).forEach(function (x) { word = Math.max(word, x.length); });
+    for (var i = 0; i < 16 && (textH(str, s, w, f, 1) > n * s * 1.001 || word * k * 1.05 * s > w); i++) s *= 0.93;
+    return K.fit(str, w, s, f, n);
+  }
   function isTall(W, H) { return H > W * 1.25; }
   function lines(W, H) { return isTall(W, H) ? 3 : 2; }
   function headLH(f) { return f.cond ? 0.92 : f.script ? 1.15 : 1.04; }
   // Rough height of a block of text, for stacking.
   function textH(str, size, width, f, lh) {
     var k = f && f.cond ? 0.42 : f && f.script ? 0.42 : f && f.serif ? 0.52 : 0.58;
-    var n = 0;
-    String(str || '').split('\n').forEach(function (l) { n += Math.max(1, Math.ceil(l.length * k * size / Math.max(1, width))); });
+    // Wrap word by word, so a long word that drops to the next line is counted.
+    var n = 0, cw = k * 1.05 * size, per = Math.max(1, Math.floor(Math.max(1, width) / cw));
+    String(str || '').split('\n').forEach(function (l) {
+      var len = 0, rows = 1;
+      l.split(' ').forEach(function (w) {
+        var add = (len ? 1 : 0) + w.length;
+        if (len && len + add > per) { rows++; len = w.length; } else len += add;
+      });
+      n += rows;
+    });
     return n * size * (lh || 1.16);
   }
   // Largest size (up to max) that fits the text in a box, trying up to maxLines lines.
@@ -165,7 +182,7 @@
     var u = U(W, H), o = [], g = 18 * u, cw = (W - g * 3) / 2, ch = (H - g * 3) / 2;
     var fills = [p.accent, p.bg2, p.bg2, p.accent2];
     for (var i = 0; i < 4; i++) o.push(R({ left: g + (i % 2) * (cw + g), top: g + Math.floor(i / 2) * (ch + g), width: cw, height: ch, rx: 28 * u, ry: 28 * u, fill: fills[i] }));
-    var pad = 44 * u, tw = cw - pad * 2, ts = fit(c.title, tw, 150 * u, f, 3);
+    var pad = 44 * u, tw = cw - pad * 2, ts = fitBox(c.title, tw, ch - pad * 2 - (c.kicker ? 60 * u : 0), 150 * u, f, 3);
     o.push(T(c.title, { left: g + pad, top: g + ch - textH(c.title, ts, tw, f, headLH(f)) - pad, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: on(p.accent), lineHeight: headLH(f) }));
     if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: g + pad, top: g + pad, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 24 * u, fill: on(p.accent), charSpacing: 250, opacity: 0.85 }));
     var r = Math.min(cw, ch) * 0.3;
@@ -380,12 +397,12 @@
   // Big circle rising from the bottom edge, photo or color.
   L.rise = function (W, H, p, f, c) {
     var u = U(W, H), o = [], land = isLand(W, H);
-    var r = land ? H * 0.62 : W * 0.56, cx = land ? W * 0.72 : W / 2, cy = land ? H * 0.62 : H - r * 0.62;
+    var r = land ? Math.min(H * 0.62, W * 0.22 - 24 * u) : isTall(W, H) ? W * 0.56 : W * 0.36, cx = land ? W * 0.72 : W / 2, cy = land ? H * 0.62 : H - r * 0.62;
     o.push(C({ left: cx - r - 24 * u, top: cy - r - 24 * u, radius: r + 24 * u, fill: p.accent }));
     if (c.photo) o.push(IMG(photo(c.photo, r * 2, r * 2), cx - r, cy - r, r * 2, r * 2, 'circle'));
     else o.push(C({ left: cx - r, top: cy - r, radius: r, fill: p.accent2 }));
     var tx = land ? W * 0.06 : W * 0.08, tw = land ? W * 0.42 : W * 0.84, ty = land ? H * 0.22 : H * 0.08;
-    var ts = fit(c.title, tw, 150 * u, f, 2);
+    var ts = land ? fit(c.title, tw, 150 * u, f, 2) : fitBox(c.title, tw, cy - r - 24 * u - ty - 80 * u, 150 * u, f, 2);
     if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: tx, top: ty, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: p.accent, textAlign: land ? 'left' : 'center', charSpacing: 300 }));
     o.push(T(c.title, { left: tx, top: ty + 54 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: land ? 'left' : 'center', lineHeight: headLH(f) }));
     var sy = ty + 54 * u + textH(c.title, ts, tw, f, headLH(f)) + 20 * u;
@@ -505,15 +522,48 @@
   };
 
   // Concentric rings with headline above and a line below; good for covers.
+  // Tall infographic: a header, then one big numbered step per row filling the page, then a call to action.
+  L.steps = function (W, H, p, f, c, alt) {
+    var u = W / 800, o = [], pad = 60 * u, tw = W - pad * 2, items = c.items || [];
+    var headH = H * 0.24;
+    o.push(R({ left: 0, top: 0, width: W, height: headH, fill: p.accent }));
+    var ink = on(p.accent), ts = fit(c.title, tw, 76 * u, f, 3), th = textH(c.title, ts, tw, f, headLH(f));
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: pad, top: 70 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 22 * u, fill: ink, charSpacing: 300, opacity: 0.85 }));
+    o.push(T(c.title, { left: pad, top: 120 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: ink, lineHeight: headLH(f) }));
+    if (c.sub) o.push(T(c.sub, { left: pad, top: Math.min(headH - 70 * u, 130 * u + th * 1.2), width: tw, fontFamily: f.b, fontSize: fit(c.sub, tw, 26 * u, null, 2), fill: ink, opacity: 0.9, lineHeight: 1.3 }));
+    var top = headH + 60 * u, bottom = H - (c.cta ? 200 : 80) * u, n = Math.max(1, items.length), rowH = (bottom - top) / n;
+    var cols = [p.accent, p.accent2 === '#ffffff' || p.accent2 === p.ink ? p.accent : p.accent2];
+    items.forEach(function (it, i) {
+      var parts = it.split('|'), y = top + i * rowH, d = Math.min(110 * u, rowH * 0.55), col = cols[i % 2];
+      if (alt) {
+        o.push(R({ left: pad - 24 * u, top: y - 24 * u, width: tw + 48 * u, height: rowH - 24 * u, rx: 24 * u, ry: 24 * u, fill: p.bg2 }));
+        o.push(R({ left: pad, top: y, width: d, height: d, rx: 16 * u, ry: 16 * u, fill: col }));
+      } else {
+        if (i < n - 1) o.push(R({ left: pad + d / 2 - 3 * u, top: y + d, width: 6 * u, height: rowH - d, fill: col, opacity: 0.35 }));
+        o.push(C({ left: pad, top: y, radius: d / 2, fill: col }));
+      }
+      o.push(T(String(i + 1), { left: pad, top: y + d * 0.2, width: d, fontFamily: f.h, fontWeight: f.hw, fontSize: d * 0.5, fill: on(col), textAlign: 'center' }));
+      var x = pad + d + 36 * u, w = W - x - pad;
+      o.push(T(parts[0], { left: x, top: y + 6 * u, width: w, fontFamily: f.h, fontWeight: f.hw, fontSize: fit(parts[0], w, 56 * u, f, 2), fill: p.ink, lineHeight: 1.1 }));
+      if (parts[1]) o.push(T(parts[1], { left: x, top: y + 6 * u + textH(parts[0], fit(parts[0], w, 56 * u, f, 2), w, f, 1.1) + 14 * u, width: w, fontFamily: f.b, fontSize: 32 * u, fill: p.ink, opacity: 0.75, lineHeight: 1.3 }));
+    });
+    if (c.cta) button(o, c.cta, (W - btnW(c.cta, u)) / 2, H - 150 * u, btnW(c.cta, u), 84 * u, p.accent, f, u);
+    return { background: p.bg, objects: o };
+  };
+  L.steps2 = function (W, H, p, f, c) { return L.steps(W, H, p, f, c, true); };
   L.rings = function (W, H, p, f, c) {
-    var u = U(W, H), o = [], land = isLand(W, H), cx = land ? W * 0.75 : W / 2, cy = land ? H / 2 : H * 0.55, R0 = Math.min(W, H) * (land ? 0.42 : 0.36);
-    var cols = [p.accent, p.bg2, p.accent2 === '#ffffff' ? p.bg : p.accent2, p.bg];
-    for (var i = 0; i < 6; i++) { var r = R0 * (1 - i * 0.16); o.push(C({ left: cx - r, top: cy - r, radius: r, fill: cols[i % cols.length] })); }
+    var u = U(W, H), o = [], land = isLand(W, H);
     var tx = land ? W * 0.06 : W * 0.08, tw = land ? W * 0.44 : W * 0.84;
-    var ts = fit(c.title, tw, 170 * u, f, 2);
+    var ts = fit(c.title, tw, 170 * u, f, 2), th = textH(c.title, ts, tw, f, headLH(f));
+    // Rings sit beside the text on wide pages and below it on tall ones, never under it.
+    var textEnd = H * 0.07 + th + (c.kicker ? 70 * u : 0);
+    var R0 = land ? Math.min(W, H) * 0.42 : Math.min(W * 0.36, (H - textEnd - (c.sub ? 170 : 80) * u) / 2);
+    var cx = land ? W * 0.75 : W / 2, cy = land ? H / 2 : textEnd + 30 * u + R0;
+    var cols = [p.accent, p.bg2, p.accent2 === '#ffffff' ? p.bg : p.accent2, p.bg];
+    if (R0 > 40 * u) for (var i = 0; i < 6; i++) { var r = R0 * (1 - i * 0.16); o.push(C({ left: cx - r, top: cy - r, radius: r, fill: cols[i % cols.length] })); }
     o.push(T(c.title, { left: tx, top: land ? H * 0.25 : H * 0.07, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: land ? 'left' : 'center', lineHeight: headLH(f) }));
-    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: tx, top: land ? H * 0.25 - 56 * u : H * 0.07 + textH(c.title, ts, tw, f, headLH(f)) + 20 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: p.accent, textAlign: land ? 'left' : 'center', charSpacing: 300 }));
-    if (c.sub) o.push(T(c.sub, { left: tx, top: land ? H * 0.7 : H - 120 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: fit(c.sub, tw, 34 * u, null, 1), fill: p.ink, textAlign: land ? 'left' : 'center', charSpacing: 100 }));
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: tx, top: land ? H * 0.25 - 56 * u : H * 0.07 + th + 20 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: p.accent, textAlign: land ? 'left' : 'center', charSpacing: 300 }));
+    if (c.sub) o.push(T(c.sub, { left: tx, top: land ? H * 0.25 + th + 40 * u : H - 120 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: fit(c.sub, tw, 34 * u, null, land ? 2 : 1), fill: p.ink, textAlign: land ? 'left' : 'center', charSpacing: 100 }));
     return { background: p.bg, objects: o };
   };
 
@@ -1166,6 +1216,7 @@
     'education||Noah Kim|Recent Graduate|||people||Research;Writing;Teamwork;Excel;Spanish|Curious graduate in economics, ready to learn fast and contribute.'
   ];
   D.cats.push({ id: 'resume', name: 'Resumes', type: 'resume', tags: 'resume cv job document', fillNum: false,
+    pals: ['paper', 'cream', 'sky', 'mint', 'ice', 'sand', 'sage', 'denim', 'terracotta', 'spruce', 'lilac', 'mono'],
     layouts: ['resume', 'resume2'], copy: D.resumes });
 
   // Certificates.
@@ -1200,7 +1251,7 @@
     'wellness|Juice bar|Green Room|Cold pressed and fresh|||fruit|Add protein $2|Green glow/7;Berry boost/7;Carrot ginger/6;Acai bowl/10;Energy bites/4'
   ];
   D.cats.push({ id: 'menu', name: 'Menus', type: 'menu', tags: 'print menu restaurant cafe food', fillNum: false,
-    layouts: ['menu2', 'list', 'corners', 'stripe'], copy: D.menus });
+    layouts: ['menu2', 'list'], copy: D.menus });
 })();
 (function () {
   var D = window.PIX_TPL_DATA; if (!D) return;
@@ -1303,7 +1354,7 @@
     'education|Study guide|How to Remember More|Science backed tips for students|Save this||books||Space it out/Review over days;Test yourself/Not just reread;Sleep/Memory sets overnight;Teach it/Explain to a friend'
   ]);
   D.cats.push({ id: 'infographic', name: 'Infographics', type: 'infographic', tags: 'infographic steps tall chart', fillNum: false,
-    layouts: ['timeline', 'checklist', 'list', 'cards'], copy: D.info });
+    layouts: ['steps', 'steps2'], copy: D.info });
   D.walls = [
     'quotes||Stay Curious', 'nature||Go Outside', 'quotes||One Day at a Time', 'wellness||Breathe', 'tech||Focus Mode',
     'quotes||Make It Happen', 'nature||Wild and Free', 'holiday||Let It Snow', 'kids||Dream Big', 'music||Turn It Up'
