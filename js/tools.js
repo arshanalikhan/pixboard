@@ -30,7 +30,13 @@
     if (d) { ss = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); hh = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hh *= 60; }
     return [hh, ss * 100, l * 100];
   }
-  function fromHsl(hh, ss, l) { return '#' + new fabric.Color('hsl(' + ((hh % 360) + 360) % 360 + ',' + Math.max(0, Math.min(100, ss)) + '%,' + Math.max(0, Math.min(100, l)) + '%)').toHex(); }
+  function fromHsl(hh, ss, l) {
+    var h = (((hh % 360) + 360) % 360) / 360, sat = Math.max(0, Math.min(100, ss)) / 100, li = Math.max(0, Math.min(100, l)) / 100;
+    var q = li < 0.5 ? li * (1 + sat) : li + sat - li * sat, p = 2 * li - q;
+    function ch(t) { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }
+    var v = sat ? [ch(h + 1 / 3), ch(h), ch(h - 1 / 3)] : [li, li, li];
+    return '#' + v.map(function (x) { var n = Math.round(x * 255).toString(16); return n.length < 2 ? '0' + n : n; }).join('');
+  }
   function swatch(c, onClick, title) {
     var b = h('button', { class: 'tool-swatch', title: title || c }); b.style.background = c;
     b.addEventListener('click', function () { onClick(c); });

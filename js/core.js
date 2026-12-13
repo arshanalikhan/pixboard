@@ -100,6 +100,11 @@
     var f = function (v) { return Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); };
     return '#' + new fabric.Color('rgb(' + f(s[0]) + ',' + f(s[1]) + ',' + f(s[2]) + ')').toHex();
   };
+  // Default side color for 3D text: darker for light text, lighter for dark text so the depth shows.
+  PB.extrudeSide = function (c) {
+    var s = new fabric.Color(c || '#000').getSource(), l = (0.299 * s[0] + 0.587 * s[1] + 0.114 * s[2]) / 255;
+    return l < 0.35 ? PB.shade(c, 0.5) : PB.shade(c, -0.38);
+  };
   PB.rgba = function (c, a) { var col = new fabric.Color(c || '#000'); col.setAlpha(a); return col.toRgba(); };
   PB.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var isText = PB.isText = function (o) { return o && (o.type === 'textbox' || o.type === 'i-text' || o.type === 'text'); };
@@ -372,7 +377,7 @@
       withProps(t, { fill: o.color || '#ffd60a', stroke: null, strokeWidth: 0, styles: {} }, renderMain); ctx.restore();
     } else if (e === 'extrude') {
       // 3D: stacked copies in a darker shade, drawn back to front.
-      var xd = offsetFor(t, { dir: o.dir, offset: o.depth != null ? o.depth : 40 }, 40), side = o.color || PB.shade(color, -0.38);
+      var xd = offsetFor(t, { dir: o.dir, offset: o.depth != null ? o.depth : 40 }, 40), side = o.color || PB.extrudeSide(color);
       var steps = Math.max(3, Math.min(48, Math.round(Math.hypot(xd.x, xd.y) / Math.max(0.6, t.fontSize * 0.01))));
       for (var xs = steps; xs >= 1; xs--) {
         ctx.save(); ctx.translate(xd.x * xs / steps, xd.y * xs / steps);

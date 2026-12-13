@@ -854,7 +854,7 @@
       extrude: [['depth', 'Depth', 0, 100], ['dir', 'Direction', -180, 180], ['color', 'Side color']]
     }[name] || [];
     defs.forEach(function (d) {
-      if (d[0] === 'color') box.appendChild(colorRow(d[1], o.color || (name === 'extrude' ? PB.shade(PB.textEffectColor(t), -0.38) : PB.textEffectColor(t)), upd('color')));
+      if (d[0] === 'color') box.appendChild(colorRow(d[1], o.color || (name === 'extrude' ? PB.extrudeSide(PB.textEffectColor(t)) : PB.textEffectColor(t)), upd('color')));
       else box.appendChild(slider(d[1], d[2], d[3], 1, o[d[0]], upd(d[0]), PB.commit));
     });
     if (name === 'glitch') {
