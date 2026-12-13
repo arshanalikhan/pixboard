@@ -405,7 +405,7 @@
     return main || (a.loop && BY_ID[a.loop]) ? a : null;
   }
   PB.normAnim = normAnim;
-  function canUnits(o) { return isText(o) && !o.pbCurve && !o.path && o.direction !== 'rtl'; }
+  function canUnits(o) { return isText(o) && !o.pbCurve && !(PB.warpOn && PB.warpOn(o)) && !o.path && o.direction !== 'rtl'; }
 
   /* Put one element in its state at time t (seconds since the page appeared). */
   function applyFrame(it, t, pageDur, overlays) {

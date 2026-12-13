@@ -14,7 +14,7 @@
   var TYPES = window.PIX_TYPES || [], TEMPLATES = window.PIX_TEMPLATES || [], CATS = window.PIX_TEMPLATE_CATS || [];
   var homeEl = $('#home'), editorEl = $('#editor');
   var DAY = 864e5, TRASH_DAYS = 30;
-  var mode = null, filter = 'all', tplCat = 'all', designs = [], routeToken = 0;
+  var mode = null, filter = 'all', tplCat = 'all', designs = [], folders = [], routeToken = 0;
 
   /* ---------- Helpers ---------- */
   function typeById(id) { for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i]; return null; }
@@ -136,6 +136,7 @@
     var json = t.build(t.w, t.h);
     var typeId = (TYPES.filter(function (x) { return x.w === t.w && x.h === t.h; })[0] || {}).id;
     var d = record(t.w, t.h, t.name, typeof json === 'string' ? json : JSON.stringify(json), typeId);
+    if (t.mine && t.pages) { d.pages = t.pages.slice(); d.pageMeta = JSON.parse(JSON.stringify(t.pageMeta || [])); d.thumb = t.thumb || null; }
     return STORE.put(d).then(function () { nav('#/design/' + d.id, true); });
   }
   // From the editor a new design opens in a new tab, so the current one stays open.
@@ -225,7 +226,9 @@
 
   /* ---------- Home: recent designs ---------- */
   function refreshDesigns() {
-    return STORE.list().then(function (all) {
+    return Promise.all([STORE.list(), STORE.getMeta('folders', [])]).then(function (r) {
+      var all = r[0];
+      folders = Array.isArray(r[1]) ? r[1] : [];
       var now = Date.now();
       designs = all.filter(function (d) {
         if (d.trashed && now - d.trashed > TRASH_DAYS * DAY) { STORE.remove(d.id); return false; }
@@ -237,13 +240,18 @@
   function renderDesigns() {
     if (mode !== 'home') return;
     var q = $('#homeSearch').value;
+    var fold = currentFolder();
+    if (filter.indexOf('folder:') === 0 && !fold) filter = 'all';
     $$('#recentFilter button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-f') === filter); });
+    renderFolders();
     var items = designs.filter(function (d) {
       if (filter === 'trash' ? !d.trashed : d.trashed) return false;
       if (filter === 'starred' && !d.starred) return false;
+      if (fold && d.folder !== fold.id) return false;
       return !q || matches(d.name + ' ' + typeLabel(d), q);
     });
-    $('#recentTitle').textContent = filter === 'trash' ? 'Trash' : filter === 'starred' ? 'Starred designs' : q ? 'Your designs' : 'Recent designs';
+    $('#recentTitle').textContent = fold ? fold.name : filter === 'trash' ? 'Trash' : filter === 'starred' ? 'Starred designs' : q ? 'Your designs' : 'Recent designs';
+    $('#folderRename').hidden = $('#folderDelete').hidden = !fold;
     $('#trashNote').hidden = filter !== 'trash';
     $('#emptyTrash').hidden = filter !== 'trash' || !items.length;
     var grid = $('#designGrid'); grid.innerHTML = '';
@@ -255,8 +263,9 @@
     var msg = q ? 'No designs match "' + q.trim() + '".'
       : filter === 'trash' ? 'The trash is empty.'
       : filter === 'starred' ? 'Star a design to keep it here for quick access.'
+      : filter.indexOf('folder:') === 0 ? 'This folder is empty. Use a design\'s More options menu and pick Move to folder.'
       : 'You have not made any designs yet. Pick a size above, or start from a template below.';
-    box.appendChild(h('span', { class: 'es-ic' }, PB.icon(filter === 'trash' ? 'trash-2' : filter === 'starred' ? 'star' : 'sparkles')));
+    box.appendChild(h('span', { class: 'es-ic' }, PB.icon(filter === 'trash' ? 'trash-2' : filter === 'starred' ? 'star' : filter.indexOf('folder:') === 0 ? 'folder' : 'sparkles')));
     box.appendChild(h('p', { text: msg }));
     if (filter === 'all' && !q) {
       var b = h('button', { class: 'btn primary' }, PB.icon('plus') + 'Create a design');
@@ -266,6 +275,8 @@
   }
   function designCard(d) {
     var card = h('div', { class: 'design-card' + (d.trashed ? ' trashed' : '') });
+    card.dataset.id = d.id;
+    if (!d.trashed) card.draggable = true;
     var thumb = h('button', { class: 'dc-thumb', title: d.trashed ? 'Restore this design to open it' : 'Open' });
     if (d.thumb) {
       var img = h('img', { alt: '', loading: 'lazy' }); img.src = d.thumb;
@@ -315,6 +326,7 @@
         item('pencil', 'Rename', function () { rename(d, card); });
         item('copy-plus', 'Make a copy', function () { copyDesign(d); });
         item('star', d.starred ? 'Remove star' : 'Star', function () { toggleStar(d); });
+        item('folder-input', 'Move to folder', function () { setTimeout(function () { folderMenu(d, anchor); }, 0); });
         item('save', 'Save project file', function () { exportRecord(d); });
         item('trash-2', 'Move to trash', function () { trash(d); }, true);
       }
@@ -394,6 +406,104 @@
     b.addEventListener('click', function () { t.classList.remove('show'); undo(); });
     t.appendChild(document.createTextNode(' ')); t.appendChild(b);
   }
+  /* ---------- Home: folders ---------- */
+  function currentFolder() {
+    if (filter.indexOf('folder:') !== 0) return null;
+    var id = filter.slice(7);
+    return folders.filter(function (f) { return f.id === id; })[0] || null;
+  }
+  function saveFolders() { return STORE.setMeta('folders', folders); }
+  function renderFolders() {
+    var row = $('#folderRow'); row.innerHTML = '';
+    if (filter === 'trash') { row.hidden = true; return; }
+    row.hidden = false;
+    folders.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (f) {
+      var n = designs.filter(function (d) { return !d.trashed && d.folder === f.id; }).length;
+      var b = h('button', { class: 'chip folder-chip' + (filter === 'folder:' + f.id ? ' on' : ''), title: 'Open the folder ' + f.name },
+        PB.icon('folder') + '<span class="fc-name"></span><span class="fc-count">' + n + '</span>');
+      b.querySelector('.fc-name').textContent = f.name;
+      b.addEventListener('click', function () { filter = filter === 'folder:' + f.id ? 'all' : 'folder:' + f.id; renderDesigns(); });
+      b.addEventListener('dragover', function (e) { if (dragId) { e.preventDefault(); b.classList.add('drop'); } });
+      b.addEventListener('dragleave', function () { b.classList.remove('drop'); });
+      b.addEventListener('drop', function (e) {
+        b.classList.remove('drop');
+        if (!dragId) return;
+        e.preventDefault(); e.stopPropagation();
+        var d = designs.filter(function (x) { return x.id === dragId; })[0]; dragId = null;
+        if (d) moveToFolder(d, f.id);
+      });
+      row.appendChild(b);
+    });
+    var add = h('button', { class: 'chip folder-chip add', title: 'Make a folder to group designs' }, PB.icon('folder-plus') + '<span>New folder</span>');
+    add.addEventListener('click', function () { newFolder(); });
+    row.appendChild(add);
+  }
+  function newFolder(thenMove) {
+    return PB.prompt('Name the new folder', '', 'Create folder').then(function (name) {
+      if (!name) return null;
+      var f = { id: 'f' + PB.uid(), name: name.slice(0, 60), created: Date.now() };
+      folders.push(f);
+      return saveFolders().then(function () {
+        if (thenMove) return moveToFolder(thenMove, f.id);
+        filter = 'folder:' + f.id; renderDesigns(); PB.toast('Folder "' + f.name + '" created.');
+      }).then(function () { return f; });
+    });
+  }
+  function moveToFolder(d, folderId) {
+    d.folder = folderId || '';
+    var f = folders.filter(function (x) { return x.id === folderId; })[0];
+    return STORE.patch(d.id, { folder: d.folder }).then(refreshDesigns).then(function () {
+      PB.toast(f ? 'Moved "' + (d.name || 'Untitled design') + '" to ' + f.name + '.' : 'Removed from the folder.');
+    });
+  }
+  function folderMenu(d, anchor) {
+    PB.popover(anchor, function (pop) {
+      var list = h('div', { class: 'menu-list' });
+      list.appendChild(h('div', { class: 'menu-label', text: 'Move to folder' }));
+      folders.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (f) {
+        var b = h('button', { class: d.folder === f.id ? 'on' : '' }, PB.icon(d.folder === f.id ? 'check' : 'folder') + '<span></span>');
+        b.lastChild.textContent = f.name;
+        b.addEventListener('click', function () { PB.closePopover(); if (d.folder !== f.id) moveToFolder(d, f.id); });
+        list.appendChild(b);
+      });
+      if (d.folder) {
+        var none = h('button', {}, PB.icon('x') + '<span>Take out of folder</span>');
+        none.addEventListener('click', function () { PB.closePopover(); moveToFolder(d, ''); });
+        list.appendChild(none);
+      }
+      var nb = h('button', {}, PB.icon('folder-plus') + '<span>New folder...</span>');
+      nb.addEventListener('click', function () { PB.closePopover(); newFolder(d); });
+      list.appendChild(nb);
+      pop.appendChild(list);
+    }, { cls: 'menu-pop' });
+  }
+  $('#folderRename').addEventListener('click', function () {
+    var f = currentFolder(); if (!f) return;
+    PB.prompt('Rename the folder', f.name, 'Rename').then(function (name) {
+      if (!name || name === f.name) return;
+      f.name = name.slice(0, 60); saveFolders().then(renderDesigns);
+    });
+  });
+  $('#folderDelete').addEventListener('click', function () {
+    var f = currentFolder(); if (!f) return;
+    PB.confirm('Delete the folder "' + f.name + '"? The designs in it stay in your designs.', 'Delete folder', true).then(function (ok) {
+      if (!ok) return;
+      folders = folders.filter(function (x) { return x.id !== f.id; });
+      var inside = designs.filter(function (d) { return d.folder === f.id; });
+      Promise.all(inside.map(function (d) { d.folder = ''; return STORE.patch(d.id, { folder: '' }); })).then(saveFolders).then(function () {
+        filter = 'all'; refreshDesigns(); PB.toast('Folder deleted. Its designs are still here.');
+      });
+    });
+  });
+  // Drag a design card onto a folder to file it.
+  var dragId = null;
+  $('#designGrid').addEventListener('dragstart', function (e) {
+    var c = e.target.closest && e.target.closest('.design-card'); if (!c || !c.dataset.id) return;
+    dragId = c.dataset.id; e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', c.dataset.id); } catch (err) { /* ignore */ }
+  });
+  $('#designGrid').addEventListener('dragend', function () { dragId = null; });
+
   $('#recentFilter').addEventListener('click', function (e) {
     var b = e.target.closest('[data-f]'); if (!b) return;
     filter = b.getAttribute('data-f'); renderDesigns();
@@ -423,6 +533,7 @@
       grid.appendChild(card);
     });
   }
+  PB.renderHomeTemplates = function () { if (mode === 'home') renderHomeTemplates(); else $('#homeTplGrid').innerHTML = ''; };
   $('#homeSearch').addEventListener('input', PB.debounce(function () { renderDesigns(); renderHomeTemplates(); }, 180));
   $('#homeCreate').addEventListener('click', PB.openCreate);
   $('#homeImport').addEventListener('click', function () { $('#openFile').click(); });

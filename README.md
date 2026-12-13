@@ -8,14 +8,16 @@ Live: https://arshanalikhan.github.io/pixboard/
 
 **Home**
 - Dashboard of your designs with thumbnails, search, stars, rename, make a copy and a trash you can restore from (emptied after 30 days)
+- Folders to group designs: make, rename and delete them, and move a design in from its menu or by dragging it onto a folder
 - One click to start a design for 27 sizes (Instagram, story, presentation, video, YouTube, poster, flyer, logo, resume, business card and more) or any custom size in px, in, mm or cm
 - Template gallery with categories and search; open any template as a new design
+- Save any design as your own template (File > Save as template); it shows under Your templates
 
 **Editor**
 - Pages: add, duplicate, reorder by dragging, delete, page titles, speaker notes, grid view
 - Templates for every size, applied to the current page and fitted to your size
 - Elements: shapes, lines and arrows, about 2,000 icons, emoji stickers, photo frames, photo grids, charts, tables and QR codes
-- Text: 83 fonts, 16 font combinations, brand fonts, size, color, bold, italic, underline, strikethrough, uppercase, alignment, lists, spacing, curved text and effects (shadow, lift, hollow, splice, outline, echo, glitch, neon, background, glow)
+- Text: 83 fonts, 16 font combinations, brand fonts, size, color, bold, italic, underline, strikethrough, uppercase, alignment, lists, spacing, curved and warped text (wave, flag, rise, bulge, pinch) and effects (shadow, lift, hollow, splice, outline, echo, glitch, neon, background, glow)
 - Photos: free stock photo search, uploads (drag and drop or paste), replace a photo in place, crop with ratios and straighten, flip, shape masks, rounded corners and set as background
 - Edit image: 23 filters with intensity; adjustments for white balance, light, color and texture (temperature, tint, brightness, contrast, highlights, shadows, whites, blacks, vibrance, saturation, hue, clarity, sharpness, vignette); auto adjust; color edit for the photo's main colors; invert
 - Selective edits: adjust only the foreground, only the background, or an area you brush
@@ -46,6 +48,7 @@ Live: https://arshanalikhan.github.io/pixboard/
 
 **Download and share**
 - PNG (optionally transparent, all pages as a ZIP), JPG, PDF, PDF Print with bleed and crop marks, SVG
+- PowerPoint (.pptx): plain text stays editable, everything else comes in as one picture per slide, with your speaker notes
 - MP4 video (WebM in browsers without MP4 encoding) with your music, the sound of your videos, animations and transitions; animated GIF
 - Watermark on downloads: your text tiled across the page, large in the center or in a corner, with adjustable opacity. Only the download gets it; the design stays as it is
 - Share link: the whole design travels inside the link, so anyone can view it as a presentation and make an editable copy. Nothing is uploaded anywhere.

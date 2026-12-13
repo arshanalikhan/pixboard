@@ -122,7 +122,7 @@
     card.querySelector('b').textContent = d.name;
     if (!d.span) card.appendChild(seg('Animate', [['enter', 'On enter'], ['exit', 'On exit'], ['both', 'Both']], a.mode || 'enter', function (v) { update(objs, { mode: v }, true); }));
     if (d.dirs) card.appendChild(seg('Direction', d.dirs.map(function (x) { return [x, DIRS[x]]; }), a.dir || d.dir, function (v) { update(objs, { dir: v }, true); }));
-    if (allText && (d.units || d.by) && !objs.some(function (o) { return o.pbCurve; })) {
+    if (allText && (d.units || d.by) && !objs.some(function (o) { return o.pbCurve || (PB.warpOn && PB.warpOn(o)); })) {
       var opts = (d.by ? [] : [['element', 'Element']]).concat([['line', 'Line'], ['word', 'Word'], ['letter', 'Letter']]);
       card.appendChild(seg('Writing style', opts, a.by || d.by || 'element', function (v) { update(objs, { by: v }, true); }));
     }

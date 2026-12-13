@@ -123,6 +123,7 @@
       job = t === 'json' ? Promise.resolve(PB.saveProjectFile()) :
         (t === 'png' || t === 'jpeg') ? exportImages(pages, t) :
         t === 'svg' ? exportSVG(pages) :
+        t === 'pptx' ? PB.exportPPTX(pages, setProgress, $('#exportPptxText').checked) :
         t === 'pdf' ? exportPDF(pages, false) :
         t === 'pdfprint' ? exportPDF(pages, true) :
         t === 'video' ? exportVideo(pages) : exportGIF(pages);

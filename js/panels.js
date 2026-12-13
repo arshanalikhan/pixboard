@@ -166,6 +166,7 @@
     return q.split(/\s+/).every(function (w) { return (t.name + ' ' + t.tags + ' ' + t.typeName).toLowerCase().indexOf(w) > -1; });
   }
   PB.renderTemplateThumb = function (t, img) {
+    if (t.thumb) tplThumbs[t.id] = t.thumb;
     if (tplThumbs[t.id]) { img.src = tplThumbs[t.id]; img.classList.add('ready'); return; }
     var json = t.build(t.w, t.h);
     PB.loadFontsFor([json]).then(function () {
@@ -194,6 +195,14 @@
     card.querySelector('.tc-name').textContent = t.name;
     observeThumb(t, card.querySelector('img'));
     card.addEventListener('click', function () { onClick(t); });
+    if (t.mine) {
+      card.appendChild(h('span', { class: 'tc-mine', text: 'Yours' }));
+      var del = h('span', { class: 'tc-del', role: 'button', tabindex: '0', title: 'Delete this template', 'aria-label': 'Delete template ' + t.name }, PB.icon('trash-2'));
+      function kill(e) { e.preventDefault(); e.stopPropagation(); PB.deleteUserTemplate(t); }
+      del.addEventListener('click', kill);
+      del.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') kill(e); });
+      card.appendChild(del);
+    }
     return card;
   };
   function renderTemplates() {
@@ -233,6 +242,9 @@
 
   PB.pageIsEmpty = function () { return canvas.getObjects().length === 0; };
   PB.applyTemplate = function (t) {
+    if (t.mine && t.pages && t.pages.length > 1 && state.pages.length === 1 && PB.pageIsEmpty() && PB.replaceDesignPages) {
+      PB.replaceDesignPages(t); return;
+    }
     var json = t.build(t.w, t.h);
     var same = t.w === PB.W() && t.h === PB.H();
     var designEmpty = state.pages.length === 1 && PB.pageIsEmpty();
@@ -749,8 +761,65 @@
   }
 
   /* ---------- Load stored brand kit and uploads ---------- */
+  /* ---------- Your templates: designs saved as templates, kept in this browser ---------- */
+  var MINE = 'mine';
+  function mineToTemplate(r) {
+    return { id: 'u_' + r.id, name: r.name, category: MINE, w: r.width, h: r.height, typeName: 'Your template',
+      tags: ('your template mine ' + r.name).toLowerCase(), thumb: r.thumb || null, mine: true, rec: r,
+      pages: r.pages, pageMeta: r.pageMeta || [], fonts: [], build: function () { return r.pages[0]; } };
+  }
+  function syncMine(list) {
+    var all = window.PIX_TEMPLATES, cats = window.PIX_TEMPLATE_CATS;
+    for (var i = all.length - 1; i >= 0; i--) if (all[i].mine) all.splice(i, 1);
+    list.slice().sort(function (a, b) { return (b.created || 0) - (a.created || 0); }).forEach(function (r, i) { all.splice(i, 0, mineToTemplate(r)); });
+    var has = cats.some(function (c) { return c.id === MINE; });
+    if (list.length && !has) cats.unshift({ id: MINE, name: 'Your templates' });
+    if (!list.length && has) cats.splice(cats.map(function (c) { return c.id; }).indexOf(MINE), 1);
+  }
+  PB.userTemplates = [];
+  PB.loadUserTemplates = function () {
+    return window.PB_STORE.getMeta('userTemplates', []).then(function (list) {
+      PB.userTemplates = Array.isArray(list) ? list : []; syncMine(PB.userTemplates);
+    });
+  };
+  function storeMine() {
+    syncMine(PB.userTemplates);
+    if (PB.currentPanel && PB.currentPanel() === 'templates') renderTemplates(); else $('#tplGrid').innerHTML = '';
+    if (PB.renderHomeTemplates) PB.renderHomeTemplates();
+    return window.PB_STORE.setMeta('userTemplates', PB.userTemplates);
+  }
+  PB.saveAsTemplate = function () {
+    PB.prompt('Name your template. It is saved in this browser and shows under Your templates.', state.name, 'Save template').then(function (name) {
+      if (!name) return;
+      var d = PB.designData();
+      var rec = { id: PB.uid(), name: name.slice(0, 80), width: d.width, height: d.height, pages: d.pages.slice(),
+        pageMeta: JSON.parse(JSON.stringify(d.pageMeta || [])), thumb: state.thumbs[0] || null, created: Date.now() };
+      PB.userTemplates.push(rec);
+      return storeMine().then(function () { PB.toast('Saved "' + rec.name + '" to Your templates.'); },
+        function () { PB.toast('Could not save the template to browser storage.'); });
+    });
+  };
+  // An empty design takes every page of your own template, at the template's size.
+  PB.replaceDesignPages = function (t) {
+    var d = PB.designData();
+    d.width = t.w; d.height = t.h; d.pages = t.pages.slice(); d.current = 0;
+    d.pageMeta = JSON.parse(JSON.stringify(t.pageMeta || []));
+    return PB.loadDesign(d).then(function () {
+      PB.emit('size'); PB.renderPageStrip(); PB.saveNow();
+      PB.toast('Template applied: ' + t.pages.length + ' pages.');
+    });
+  };
+  PB.deleteUserTemplate = function (t) {
+    return PB.confirm('Delete the template "' + t.name + '"? Designs you made from it stay as they are.', 'Delete template', true).then(function (ok) {
+      if (!ok) return false;
+      PB.userTemplates = PB.userTemplates.filter(function (r) { return 'u_' + r.id !== t.id; });
+      return storeMine().then(function () { PB.toast('Template deleted.'); return true; });
+    });
+  };
+
   PB.loadUserData = function () {
     return Promise.all([
+      PB.loadUserTemplates().catch(function () { /* ignore */ }),
       window.PB_STORE.getMeta('brand', null).then(function (b) { if (b) PB.brand = Object.assign({ colors: [], fonts: { heading: '', subheading: '', body: '' }, logos: [] }, b); }),
       window.PB_STORE.getMeta('uploads', null).then(function (u) {
         if (u) PB.uploads = u;

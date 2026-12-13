@@ -12,7 +12,7 @@
   // Custom properties kept when saving, copying and undoing.
   var EXTRA = PB.EXTRA = ['name', 'locked', 'lockMovementX', 'lockMovementY', 'lockScalingX', 'lockScalingY', 'lockRotation',
     'hasControls', 'editable', 'upperOn', 'originalText', 'pbType', 'pbData', 'pbClip', 'pbRadius', 'pbBoxW', 'pbBoxH', 'pbFit',
-    'pbEmpty', 'pbEffect', 'pbEffectOpts', 'pbCurve', 'pbList', 'anim', 'pbLink', 'pbAdjust', 'pbFilter', 'pbCredit', 'pbNote',
+    'pbEmpty', 'pbEffect', 'pbEffectOpts', 'pbCurve', 'pbWarp', 'pbList', 'anim', 'pbLink', 'pbAdjust', 'pbFilter', 'pbCredit', 'pbNote',
     'pbBaseFill', 'pbBg', 'selectable', 'evented', 'crossOrigin', 'pbIsBg', 'pbOrigSrc', 'pbOrigScale',
     'pbAuto', 'pbColorEdit', 'pbRegions', 'pbFx', 'pbMask', 'pbSubject', 'pbArea', 'pbStraighten', 'pbInvert', 'pbVideo', 'pbTime', 'pbUid'];
 
@@ -290,6 +290,53 @@
     return arcH;
   }
 
+  /* Warped text: one line whose letters follow a wave, rise, bulge or pinch. pbWarp = { type, amount (-100..100) }. */
+  var WARPS = PB.WARPS = ['wave', 'rise', 'bulge', 'pinch', 'flag'];
+  function warpOn(t) { return !!(t.pbWarp && t.pbWarp.type && WARPS.indexOf(t.pbWarp.type) > -1 && !t.pbCurve); }
+  PB.warpOn = warpOn;
+  // For a point u (0..1 along the line): baseline shift dy (in font sizes), tilt (radians) and height scale.
+  function warpAt(type, a, u) {
+    var x = 2 * u - 1;
+    if (type === 'wave') return { dy: a * 0.45 * Math.sin(u * Math.PI * 3), tilt: Math.atan(a * 0.45 * Math.PI * 3 * Math.cos(u * Math.PI * 3) / 6), sy: 1 };
+    if (type === 'flag') return { dy: a * 0.3 * Math.sin(u * Math.PI * 2), tilt: 0, sy: 1 + a * 0.25 * Math.cos(u * Math.PI * 2) };
+    if (type === 'rise') return { dy: -a * 0.6 * x, tilt: 0, sy: 1 + a * 0.35 * x };
+    if (type === 'bulge') return { dy: 0, tilt: 0, sy: Math.max(0.15, 1 + a * 0.8 * (1 - x * x)) };
+    if (type === 'pinch') return { dy: 0, tilt: 0, sy: Math.max(0.15, 1 - a * 0.6 * (1 - x * x)) };
+    return { dy: 0, tilt: 0, sy: 1 };
+  }
+  function warpMetrics(t, ctx) {
+    ctx.font = t._getFontDeclaration();
+    var spacing = (t.charSpacing || 0) / 1000 * t.fontSize;
+    var chars = Array.from((t.text || '').replace(/\n/g, ' ')), widths = chars.map(function (ch) { return ctx.measureText(ch).width + spacing; });
+    var total = widths.reduce(function (a, b) { return a + b; }, 0) || 1;
+    var a = Math.max(-1, Math.min(1, (t.pbWarp.amount == null ? 50 : t.pbWarp.amount) / 100));
+    var up = 0, down = 0, s = 0;
+    var pts = chars.map(function (ch, i) {
+      var u = (s + widths[i] / 2) / total; s += widths[i];
+      var w = warpAt(t.pbWarp.type, a, u), half = t.fontSize * 0.62 * Math.abs(w.sy);
+      up = Math.max(up, half - w.dy * t.fontSize); down = Math.max(down, half + w.dy * t.fontSize);
+      return { ch: ch, x: s - widths[i] / 2 - total / 2, w: w };
+    });
+    return { pts: pts, total: total, up: up, down: down };
+  }
+  function warpedText(t, ctx) {
+    ctx.save();
+    var m = warpMetrics(t, ctx), fs = t.fontSize, mid = (m.up - m.down) / 2;
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+    var fill = t.fill, stroke = t.stroke && t.strokeWidth ? t.stroke : null;
+    m.pts.forEach(function (p) {
+      ctx.save();
+      ctx.translate(p.x, mid + p.w.dy * fs);
+      if (p.w.tilt) ctx.rotate(p.w.tilt);
+      ctx.scale(1, p.w.sy);
+      if (stroke && t.paintFirst === 'stroke') { ctx.lineWidth = t.strokeWidth; ctx.strokeStyle = stroke; ctx.lineJoin = 'round'; ctx.strokeText(p.ch, 0, 0); }
+      if (fill) { ctx.fillStyle = typeof fill === 'string' ? fill : '#000'; ctx.fillText(p.ch, 0, 0); }
+      if (stroke && t.paintFirst !== 'stroke') { ctx.lineWidth = t.strokeWidth; ctx.strokeStyle = stroke; ctx.lineJoin = 'round'; ctx.strokeText(p.ch, 0, 0); }
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
   fabric.Text.prototype._render = function (ctx) {
     var t = this, e = t.pbEffect, o = effectOpts(t);
     if (t.pbNote) {
@@ -302,6 +349,7 @@
     if (e === 'background') drawLineBackgrounds(t, ctx, o);
     var renderMain = function () {
       if (t.pbCurve && !t.isEditing) { t._setTextStyles(ctx); curvedText(t, ctx); }
+      else if (warpOn(t) && !t.isEditing) { t._setTextStyles(ctx); warpedText(t, ctx); }
       else textRender.call(t, ctx);
     };
     var color = PB.textEffectColor(t);
@@ -327,12 +375,20 @@
   var shouldCache = fabric.Object.prototype.shouldCache;
   fabric.Text.prototype.shouldCache = function () {
     // A clip path (used by some animations) needs the cache, or it would erase the canvas behind the text.
-    if ((this.pbEffect || this.pbCurve || this.pbNote) && !this.clipPath) { this.ownCaching = false; return false; }
+    if ((this.pbEffect || this.pbCurve || warpOn(this) || this.pbNote) && !this.clipPath) { this.ownCaching = false; return false; }
     return shouldCache.call(this);
   };
   // Curved text: single line, box sized to the arc.
   var tbInit = fabric.Textbox.prototype.initDimensions;
   fabric.Textbox.prototype.initDimensions = function () {
+    if (warpOn(this) && !this.isEditing && !this.__skipDimension) {
+      var keep = this.width;
+      this.width = 100000; tbInit.call(this); this.width = keep;
+      var wm = warpMetrics(this, fabric.util.createCanvasElement().getContext('2d'));
+      this.width = wm.total + this.fontSize * 0.6;
+      this.height = wm.up + wm.down + this.fontSize * 0.2;
+      return;
+    }
     if (!this.pbCurve || this.isEditing || this.__skipDimension) return tbInit.call(this);
     var keepW = this.width;
     this.width = 100000; tbInit.call(this); this.width = keepW;
@@ -346,7 +402,7 @@
     this.width = chord + this.fontSize * 1.1;
     this.height = arcH + this.fontSize * 1.25;
   };
-  PB.textHasBox = function (t) { return !t.pbCurve; };
+  PB.textHasBox = function (t) { return !t.pbCurve && !warpOn(t); };
 
   /* ---------- Placeholder art for empty frames ---------- */
   PB.placeholderSrc = (function () {
@@ -840,7 +896,7 @@
   };
   var styleClip = null;
   var STYLE_PROPS = ['fill', 'stroke', 'strokeWidth', 'strokeDashArray', 'opacity', 'shadow', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle',
-    'underline', 'linethrough', 'textAlign', 'lineHeight', 'charSpacing', 'pbEffect', 'pbEffectOpts', 'pbBaseFill', 'rx', 'ry', 'pbRadius', 'filters'];
+    'underline', 'linethrough', 'textAlign', 'lineHeight', 'charSpacing', 'pbEffect', 'pbEffectOpts', 'pbCurve', 'pbWarp', 'pbBaseFill', 'rx', 'ry', 'pbRadius', 'filters'];
   var PHOTO_STYLE = ['pbAdjust', 'pbAuto', 'pbFilter', 'pbFx', 'pbInvert'];
   PB.copyStyle = function () {
     var a = PB.deepObjects()[0]; if (!a) return;
@@ -856,7 +912,7 @@
       STYLE_PROPS.forEach(function (k) {
         if (styleClip[k] === undefined) return;
         if (k === 'filters') { if (isImage(o) && isImage(styleClip) && !styleClip.photo) { o.filters = styleClip.filters.slice(); o.applyFilters(); } return; }
-        if (/^font|^textAlign|lineHeight|charSpacing|underline|linethrough|pbBaseFill/.test(k) && !isText(o)) return;
+        if (/^font|^textAlign|lineHeight|charSpacing|underline|linethrough|pbBaseFill|pbCurve|pbWarp/.test(k) && !isText(o)) return;
         if (/^pbEffect/.test(k) && !sameKind) return;
         if ((k === 'rx' || k === 'ry') && o.type !== 'rect') return;
         o.set(k, styleClip[k]);
@@ -1182,13 +1238,13 @@
   });
   canvas.on('text:editing:entered', function (e) {
     var t = e.target;
-    if (t && t.pbCurve) { t.initDimensions(); t.setCoords(); canvas.requestRenderAll(); }
+    if (t && (t.pbCurve || warpOn(t))) { t.initDimensions(); t.setCoords(); canvas.requestRenderAll(); }
   });
   canvas.on('text:editing:exited', function (e) {
     var t = e.target;
     if (t && !t.text.trim()) canvas.remove(t);
     if (t && t.upperOn) t.originalText = t.text;
-    if (t && t.pbCurve) { t.initDimensions(); t.setCoords(); }
+    if (t && (t.pbCurve || warpOn(t))) { t.initDimensions(); t.setCoords(); }
     commit();
   });
   canvas.on('text:changed', function () { scheduleThumb(); });

@@ -767,12 +767,18 @@
       root.appendChild(g);
       if (cur !== 'none') effectOptions(root, texts, cur);
       root.appendChild(h('h3', { text: 'Shape' }));
-      var sg = h('div', { class: 'effect-grid two' });
-      [['none', 'None'], ['curve', 'Curve']].forEach(function (s) {
-        var on = s[0] === 'curve' ? !!t.pbCurve : !t.pbCurve;
-        var b = h('button', { class: 'effect-tile' + (on ? ' on' : '') }, '<span class="fx-prev ' + (s[0] === 'curve' ? 'fx-curve' : '') + '">' + (s[0] === 'curve' ? 'ABCD' : 'ABCD') + '</span><span>' + s[1] + '</span>');
+      var sg = h('div', { class: 'effect-grid' });
+      var shapeNow = t.pbCurve ? 'curve' : PB.warpOn(t) ? t.pbWarp.type : 'none';
+      [['none', 'None'], ['curve', 'Curve'], ['wave', 'Wave'], ['flag', 'Flag'], ['rise', 'Rise'], ['bulge', 'Bulge'], ['pinch', 'Pinch']].forEach(function (s) {
+        var b = h('button', { class: 'effect-tile' + (shapeNow === s[0] ? ' on' : ''), title: s[1] },
+          '<span class="fx-prev fx-shape fx-' + s[0] + '">' + shapePreview(s[0]) + '</span><span>' + s[1] + '</span>');
         b.addEventListener('click', function () {
-          texts.forEach(function (x) { x.pbCurve = s[0] === 'curve' ? (x.pbCurve || 50) : 0; x.initDimensions(); x.setCoords(); x.dirty = true; });
+          texts.forEach(function (x) {
+            if (s[0] === 'curve') { x.pbCurve = x.pbCurve || 50; x.pbWarp = null; }
+            else if (s[0] === 'none') { x.pbCurve = 0; x.pbWarp = null; }
+            else { x.pbCurve = 0; x.pbWarp = { type: s[0], amount: x.pbWarp && x.pbWarp.amount != null ? x.pbWarp.amount : 50 }; }
+            x.initDimensions(); x.setCoords(); x.dirty = true;
+          });
           canvas.requestRenderAll(); PB.commit(); renderEffects();
         });
         sg.appendChild(b);
@@ -781,6 +787,10 @@
       if (t.pbCurve) {
         root.appendChild(slider('Curve', -100, 100, 1, t.pbCurve, function (v) {
           texts.forEach(function (x) { x.pbCurve = v || 1; x.initDimensions(); x.setCoords(); x.dirty = true; }); canvas.requestRenderAll();
+        }, function () { PB.commit(); }));
+      } else if (PB.warpOn(t)) {
+        root.appendChild(slider('Strength', -100, 100, 1, t.pbWarp.amount == null ? 50 : t.pbWarp.amount, function (v) {
+          texts.forEach(function (x) { if (x.pbWarp) { x.pbWarp = { type: x.pbWarp.type, amount: v }; x.initDimensions(); x.setCoords(); x.dirty = true; } }); canvas.requestRenderAll();
         }, function () { PB.commit(); }));
       }
       return;
@@ -794,6 +804,22 @@
       var eb = h('button', { class: 'btn ghost full', text: 'Edit image' }); eb.addEventListener('click', function () { PB.openPhoto('main'); });
       root.appendChild(eb);
     }
+  }
+  // A small drawing of each text shape: four letters set along the shape, in SVG.
+  function shapePreview(kind) {
+    if (kind === 'none') return 'ABCD';
+    var letters = 'ABCDE', out = '';
+    for (var i = 0; i < 5; i++) {
+      var u = (i + 0.5) / 5, x = 8 + u * 64, y = 20, r = 0, sy = 1, d = 2 * u - 1;
+      if (kind === 'curve') { var a = (u - 0.5) * 1.6; x = 40 + 34 * Math.sin(a); y = 36 - 30 * Math.cos(a); r = a * 57.3; }
+      else if (kind === 'wave') { y = 20 + 7 * Math.sin(u * Math.PI * 3); r = 25 * Math.cos(u * Math.PI * 3); }
+      else if (kind === 'flag') { y = 20 + 5 * Math.sin(u * Math.PI * 2); sy = 1 + 0.25 * Math.cos(u * Math.PI * 2); }
+      else if (kind === 'rise') { y = 20 - 7 * d; sy = 1 + 0.35 * d; }
+      else if (kind === 'bulge') sy = 1 + 0.6 * (1 - d * d);
+      else if (kind === 'pinch') sy = 1 - 0.45 * (1 - d * d);
+      out += '<text x="0" y="0" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + r.toFixed(1) + ') scale(1 ' + sy.toFixed(2) + ')">' + letters[i] + '</text>';
+    }
+    return '<svg viewBox="0 0 80 40" width="64" height="32" aria-hidden="true"><g font-size="13" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="currentColor">' + out + '</g></svg>';
   }
   function colorRow(label, value, onChange) {
     var row = h('label', { class: 'color-row' }, '<span></span>');

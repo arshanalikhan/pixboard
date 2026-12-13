@@ -1,10 +1,10 @@
 feature,area,priority,original,clone,notes
 Dashboard of designs with thumbnails search and stars,home,must,yes,yes,
-Folders to organize designs,home,should,yes,partial,store keeps a folder field but there is no folder UI
+Folders to organize designs,home,should,yes,yes,folder chips on home; move from the card menu or by dragging a card onto a folder
 Trash with restore,home,must,yes,yes,
 Start a design from preset sizes or custom size,home,must,yes,yes,27 sizes plus custom
 Template gallery with search and categories,templates,must,yes,yes,far smaller library (licensed volume cannot be matched)
-Save a design as your own template,templates,should,yes,no,
+Save a design as your own template,templates,should,yes,yes,File > Save as template; shows under Your templates on home and in the editor
 Bulk create designs from a CSV,templates,could,yes,no,fill text and photo slots from spreadsheet rows
 Pages: add duplicate reorder delete grid view notes,editor,must,yes,yes,
 Shapes lines arrows icons stickers frames grids,elements,must,yes,yes,
@@ -16,7 +16,7 @@ Lottie animated stickers,elements,could,yes,no,
 Fonts and font combinations,text,must,yes,yes,83 fonts and 16 combinations
 Text effects and curved text,text,must,yes,yes,
 3D text,text,could,yes,no,
-Warp and bend text,text,could,yes,no,arc only today
+Warp and bend text,text,could,yes,yes,curve plus wave, flag, rise, bulge and pinch with a strength slider
 Spell check,text,should,yes,partial,uses the browser spell checker
 Photo filters adjustments crop flip masks,photos,must,yes,yes,
 Background remover,photos,must,yes,yes,runs in the browser
@@ -49,7 +49,7 @@ Download PNG JPG PDF SVG,download,must,yes,yes,
 PDF print with bleed and crop marks,download,should,yes,yes,
 CMYK print export,download,could,yes,no,
 MP4 and GIF download,download,must,yes,yes,
-PowerPoint download,download,should,yes,no,PPTX writer
+PowerPoint download,download,should,yes,yes,PPTX writer: plain text stays editable; the rest is one picture per slide; speaker notes included
 Import PDF and PowerPoint as editable designs,import,should,yes,no,
 Share link view only,share,must,yes,yes,design travels inside the link
 Real-time co-editing and comments,collaboration,should,yes,no,needs a server; out of scope for a serverless app unless a backend is added
