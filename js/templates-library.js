@@ -10,7 +10,7 @@
   'use strict';
   var K = window.PIX_TPL_KIT;
   if (!K || window.PIX_TEMPLATE_LIBRARY) return;
-  var T = K.T, R = K.R, C = K.C, POLY = K.POLY, PATH = K.PATH, IMG = K.IMG, lin = K.lin, fit = K.fit, photo = K.photo, L0 = K.L;
+  var T = K.T, R = K.R, C = K.C, POLY = K.POLY, PATH = K.PATH, IMG = K.IMG, lin = K.lin, fit = fitW, photo = K.photo, L0 = K.L;
 
   /* ---------- Colors ---------- */
   function rgb(c) {
@@ -96,14 +96,31 @@
   /* ---------- Shared bits ---------- */
   function U(W, H) { return Math.min(W, H) / 1080; }
   function isLand(W, H) { return W > H * 1.2; }
+  // Like the kit's fit, but also checks word by word that the text really fits in the planned lines.
+  function fitW(str, w, max, f, n) {
+    n = n || 1;
+    var s = K.fit(str, w, max, f, n);
+    var k = f && (f.cond || f.script) ? 0.42 : f && f.serif ? 0.52 : 0.58, word = 0;
+    String(str).split(/\s+/).forEach(function (x) { word = Math.max(word, x.length); });
+    for (var i = 0; i < 16 && (textH(str, s, w, f, 1) > n * s * 1.001 || word * k * 1.05 * s > w); i++) s *= 0.93;
+    return K.fit(str, w, s, f, n);
+  }
   function isTall(W, H) { return H > W * 1.25; }
   function lines(W, H) { return isTall(W, H) ? 3 : 2; }
   function headLH(f) { return f.cond ? 0.92 : f.script ? 1.15 : 1.04; }
   // Rough height of a block of text, for stacking.
   function textH(str, size, width, f, lh) {
     var k = f && f.cond ? 0.42 : f && f.script ? 0.42 : f && f.serif ? 0.52 : 0.58;
-    var n = 0;
-    String(str || '').split('\n').forEach(function (l) { n += Math.max(1, Math.ceil(l.length * k * size / Math.max(1, width))); });
+    // Wrap word by word, so a long word that drops to the next line is counted.
+    var n = 0, cw = k * 1.05 * size, per = Math.max(1, Math.floor(Math.max(1, width) / cw));
+    String(str || '').split('\n').forEach(function (l) {
+      var len = 0, rows = 1;
+      l.split(' ').forEach(function (w) {
+        var add = (len ? 1 : 0) + w.length;
+        if (len && len + add > per) { rows++; len = w.length; } else len += add;
+      });
+      n += rows;
+    });
     return n * size * (lh || 1.16);
   }
   // Largest size (up to max) that fits the text in a box, trying up to maxLines lines.
@@ -165,7 +182,7 @@
     var u = U(W, H), o = [], g = 18 * u, cw = (W - g * 3) / 2, ch = (H - g * 3) / 2;
     var fills = [p.accent, p.bg2, p.bg2, p.accent2];
     for (var i = 0; i < 4; i++) o.push(R({ left: g + (i % 2) * (cw + g), top: g + Math.floor(i / 2) * (ch + g), width: cw, height: ch, rx: 28 * u, ry: 28 * u, fill: fills[i] }));
-    var pad = 44 * u, tw = cw - pad * 2, ts = fit(c.title, tw, 150 * u, f, 3);
+    var pad = 44 * u, tw = cw - pad * 2, ts = fitBox(c.title, tw, ch - pad * 2 - (c.kicker ? 60 * u : 0), 150 * u, f, 3);
     o.push(T(c.title, { left: g + pad, top: g + ch - textH(c.title, ts, tw, f, headLH(f)) - pad, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: on(p.accent), lineHeight: headLH(f) }));
     if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: g + pad, top: g + pad, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 24 * u, fill: on(p.accent), charSpacing: 250, opacity: 0.85 }));
     var r = Math.min(cw, ch) * 0.3;
@@ -380,12 +397,12 @@
   // Big circle rising from the bottom edge, photo or color.
   L.rise = function (W, H, p, f, c) {
     var u = U(W, H), o = [], land = isLand(W, H);
-    var r = land ? H * 0.62 : W * 0.56, cx = land ? W * 0.72 : W / 2, cy = land ? H * 0.62 : H - r * 0.62;
+    var r = land ? Math.min(H * 0.62, W * 0.22 - 24 * u) : isTall(W, H) ? W * 0.56 : W * 0.36, cx = land ? W * 0.72 : W / 2, cy = land ? H * 0.62 : H - r * 0.62;
     o.push(C({ left: cx - r - 24 * u, top: cy - r - 24 * u, radius: r + 24 * u, fill: p.accent }));
     if (c.photo) o.push(IMG(photo(c.photo, r * 2, r * 2), cx - r, cy - r, r * 2, r * 2, 'circle'));
     else o.push(C({ left: cx - r, top: cy - r, radius: r, fill: p.accent2 }));
     var tx = land ? W * 0.06 : W * 0.08, tw = land ? W * 0.42 : W * 0.84, ty = land ? H * 0.22 : H * 0.08;
-    var ts = fit(c.title, tw, 150 * u, f, 2);
+    var ts = land ? fit(c.title, tw, 150 * u, f, 2) : fitBox(c.title, tw, cy - r - 24 * u - ty - 80 * u, 150 * u, f, 2);
     if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: tx, top: ty, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: p.accent, textAlign: land ? 'left' : 'center', charSpacing: 300 }));
     o.push(T(c.title, { left: tx, top: ty + 54 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: land ? 'left' : 'center', lineHeight: headLH(f) }));
     var sy = ty + 54 * u + textH(c.title, ts, tw, f, headLH(f)) + 20 * u;
@@ -505,15 +522,48 @@
   };
 
   // Concentric rings with headline above and a line below; good for covers.
+  // Tall infographic: a header, then one big numbered step per row filling the page, then a call to action.
+  L.steps = function (W, H, p, f, c, alt) {
+    var u = W / 800, o = [], pad = 60 * u, tw = W - pad * 2, items = c.items || [];
+    var headH = H * 0.24;
+    o.push(R({ left: 0, top: 0, width: W, height: headH, fill: p.accent }));
+    var ink = on(p.accent), ts = fit(c.title, tw, 76 * u, f, 3), th = textH(c.title, ts, tw, f, headLH(f));
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: pad, top: 70 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 22 * u, fill: ink, charSpacing: 300, opacity: 0.85 }));
+    o.push(T(c.title, { left: pad, top: 120 * u, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: ink, lineHeight: headLH(f) }));
+    if (c.sub) o.push(T(c.sub, { left: pad, top: Math.min(headH - 70 * u, 130 * u + th * 1.2), width: tw, fontFamily: f.b, fontSize: fit(c.sub, tw, 26 * u, null, 2), fill: ink, opacity: 0.9, lineHeight: 1.3 }));
+    var top = headH + 60 * u, bottom = H - (c.cta ? 200 : 80) * u, n = Math.max(1, items.length), rowH = (bottom - top) / n;
+    var cols = [p.accent, p.accent2 === '#ffffff' || p.accent2 === p.ink ? p.accent : p.accent2];
+    items.forEach(function (it, i) {
+      var parts = it.split('|'), y = top + i * rowH, d = Math.min(110 * u, rowH * 0.55), col = cols[i % 2];
+      if (alt) {
+        o.push(R({ left: pad - 24 * u, top: y - 24 * u, width: tw + 48 * u, height: rowH - 24 * u, rx: 24 * u, ry: 24 * u, fill: p.bg2 }));
+        o.push(R({ left: pad, top: y, width: d, height: d, rx: 16 * u, ry: 16 * u, fill: col }));
+      } else {
+        if (i < n - 1) o.push(R({ left: pad + d / 2 - 3 * u, top: y + d, width: 6 * u, height: rowH - d, fill: col, opacity: 0.35 }));
+        o.push(C({ left: pad, top: y, radius: d / 2, fill: col }));
+      }
+      o.push(T(String(i + 1), { left: pad, top: y + d * 0.2, width: d, fontFamily: f.h, fontWeight: f.hw, fontSize: d * 0.5, fill: on(col), textAlign: 'center' }));
+      var x = pad + d + 36 * u, w = W - x - pad;
+      o.push(T(parts[0], { left: x, top: y + 6 * u, width: w, fontFamily: f.h, fontWeight: f.hw, fontSize: fit(parts[0], w, 56 * u, f, 2), fill: p.ink, lineHeight: 1.1 }));
+      if (parts[1]) o.push(T(parts[1], { left: x, top: y + 6 * u + textH(parts[0], fit(parts[0], w, 56 * u, f, 2), w, f, 1.1) + 14 * u, width: w, fontFamily: f.b, fontSize: 32 * u, fill: p.ink, opacity: 0.75, lineHeight: 1.3 }));
+    });
+    if (c.cta) button(o, c.cta, (W - btnW(c.cta, u)) / 2, H - 150 * u, btnW(c.cta, u), 84 * u, p.accent, f, u);
+    return { background: p.bg, objects: o };
+  };
+  L.steps2 = function (W, H, p, f, c) { return L.steps(W, H, p, f, c, true); };
   L.rings = function (W, H, p, f, c) {
-    var u = U(W, H), o = [], land = isLand(W, H), cx = land ? W * 0.75 : W / 2, cy = land ? H / 2 : H * 0.55, R0 = Math.min(W, H) * (land ? 0.42 : 0.36);
-    var cols = [p.accent, p.bg2, p.accent2 === '#ffffff' ? p.bg : p.accent2, p.bg];
-    for (var i = 0; i < 6; i++) { var r = R0 * (1 - i * 0.16); o.push(C({ left: cx - r, top: cy - r, radius: r, fill: cols[i % cols.length] })); }
+    var u = U(W, H), o = [], land = isLand(W, H);
     var tx = land ? W * 0.06 : W * 0.08, tw = land ? W * 0.44 : W * 0.84;
-    var ts = fit(c.title, tw, 170 * u, f, 2);
+    var ts = fit(c.title, tw, 170 * u, f, 2), th = textH(c.title, ts, tw, f, headLH(f));
+    // Rings sit beside the text on wide pages and below it on tall ones, never under it.
+    var textEnd = H * 0.07 + th + (c.kicker ? 70 * u : 0);
+    var R0 = land ? Math.min(W, H) * 0.42 : Math.min(W * 0.36, (H - textEnd - (c.sub ? 170 : 80) * u) / 2);
+    var cx = land ? W * 0.75 : W / 2, cy = land ? H / 2 : textEnd + 30 * u + R0;
+    var cols = [p.accent, p.bg2, p.accent2 === '#ffffff' ? p.bg : p.accent2, p.bg];
+    if (R0 > 40 * u) for (var i = 0; i < 6; i++) { var r = R0 * (1 - i * 0.16); o.push(C({ left: cx - r, top: cy - r, radius: r, fill: cols[i % cols.length] })); }
     o.push(T(c.title, { left: tx, top: land ? H * 0.25 : H * 0.07, width: tw, fontFamily: f.h, fontWeight: f.hw, fontSize: ts, fill: p.ink, textAlign: land ? 'left' : 'center', lineHeight: headLH(f) }));
-    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: tx, top: land ? H * 0.25 - 56 * u : H * 0.07 + textH(c.title, ts, tw, f, headLH(f)) + 20 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: p.accent, textAlign: land ? 'left' : 'center', charSpacing: 300 }));
-    if (c.sub) o.push(T(c.sub, { left: tx, top: land ? H * 0.7 : H - 120 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: fit(c.sub, tw, 34 * u, null, 1), fill: p.ink, textAlign: land ? 'left' : 'center', charSpacing: 100 }));
+    if (c.kicker) o.push(T(c.kicker.toUpperCase(), { left: tx, top: land ? H * 0.25 - 56 * u : H * 0.07 + th + 20 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: 26 * u, fill: p.accent, textAlign: land ? 'left' : 'center', charSpacing: 300 }));
+    if (c.sub) o.push(T(c.sub, { left: tx, top: land ? H * 0.25 + th + 40 * u : H - 120 * u, width: tw, fontFamily: f.b, fontWeight: 'bold', fontSize: fit(c.sub, tw, 34 * u, null, land ? 2 : 1), fill: p.ink, textAlign: land ? 'left' : 'center', charSpacing: 100 }));
     return { background: p.bg, objects: o };
   };
 
@@ -959,25 +1009,25 @@
   var D = window.PIX_TPL_DATA; if (!D) return;
   D.cats.push({ id: 'ig-post', name: 'Instagram posts', type: 'ig-post', tags: 'social square instagram',
     layouts: ['stripe', 'tiles', 'echo', 'arch', 'ribbon', 'sunburst', 'dots', 'glass', 'badge', 'gradient', 'brutal', 'rise', 'collage', 'magazine', 'initial', 'checklist'],
-    copy: D.social.slice(0, 24) });
+    copy: D.social });
 })();
 (function () {
   var D = window.PIX_TPL_DATA; if (!D) return;
   D.cats.push({ id: 'story', name: 'Stories', type: 'story', tags: 'social vertical reel story',
     layouts: ['stripe', 'arch', 'ribbon', 'sunburst', 'dots', 'glass', 'badge', 'gradient', 'brutal', 'rise', 'collage', 'magazine', 'initial'],
-    copy: D.social.slice(24, 42) });
+    copy: D.social.slice(24).concat(D.social.slice(0, 24)) });
   D.cats.push({ id: 'ig-portrait', name: 'Portrait posts', type: 'ig-portrait', tags: 'social portrait 4:5 instagram',
     layouts: ['stripe', 'tiles', 'echo', 'arch', 'sunburst', 'glass', 'badge', 'gradient', 'rise', 'magazine', 'initial', 'dots'],
-    copy: D.social.slice(42, 56) });
+    copy: D.social.slice(42).concat(D.social.slice(0, 42)) });
   D.cats.push({ id: 'fb-post', name: 'Facebook posts', type: 'fb-post', tags: 'social landscape facebook',
     layouts: ['stripe', 'arch', 'glass', 'badge', 'gradient', 'rise', 'collage', 'magazine', 'checklist', 'echo'],
-    copy: D.social.slice(56, 70) });
+    copy: D.social.slice(56).concat(D.social.slice(0, 56)) });
   D.cats.push({ id: 'x-post', name: 'X posts', type: 'x-post', tags: 'twitter social landscape',
     layouts: ['stripe', 'arch', 'ribbon', 'glass', 'badge', 'gradient', 'rise', 'magazine', 'echo'],
-    copy: D.social.slice(62, 72) });
+    copy: D.social.slice(62).concat(D.social.slice(0, 62)) });
   D.cats.push({ id: 'pin', name: 'Pinterest pins', type: 'pin', tags: 'social vertical pinterest',
     layouts: ['stripe', 'arch', 'sunburst', 'glass', 'badge', 'gradient', 'collage', 'magazine', 'timeline', 'initial'],
-    copy: D.social.slice(16, 28) });
+    copy: D.social.slice(16).concat(D.social.slice(0, 16)) });
 })();
 (function () {
   var D = window.PIX_TPL_DATA; if (!D) return;
@@ -1055,7 +1105,7 @@
     'nature|Research|Protecting Wetlands|Field study results from two seasons|||lake|Environmental science'
   ];
   D.cats.push({ id: 'presentation', name: 'Presentations', type: 'presentation', tags: 'slides deck presentation landscape 16:9', fillNum: false,
-    layouts: ['slide', 'stripe', 'magazine', 'gradient', 'arch', 'glass', 'rise', 'timeline', 'checklist', 'corners', 'collage', 'initial', 'tiles'],
+    layouts: ['slide', 'stripe', 'gradient', 'glass', 'rise', 'timeline', 'checklist', 'corners', 'collage', 'initial', 'dots'],
     copy: D.deck });
 })();
 (function () {
@@ -1110,7 +1160,7 @@
     'holiday|Garden party|Midsummer Picnic|Lemonade, lawn games and sunshine|Bring a blanket|JUN 21|nature|The Meadow'
   ];
   D.cats.push({ id: 'invite', name: 'Invitations', type: 'invite', tags: 'print invitation invite card wedding party', fillNum: false,
-    layouts: ['arch', 'corners', 'initial', 'rings', 'glass', 'stripe', 'gradient', 'dots', 'seal', 'magazine', 'ribbon'],
+    layouts: ['corners', 'initial', 'rings', 'glass', 'stripe', 'gradient', 'dots', 'seal', 'magazine', 'ribbon'],
     copy: D.invite });
 })();
 (function () {
@@ -1166,6 +1216,7 @@
     'education||Noah Kim|Recent Graduate|||people||Research;Writing;Teamwork;Excel;Spanish|Curious graduate in economics, ready to learn fast and contribute.'
   ];
   D.cats.push({ id: 'resume', name: 'Resumes', type: 'resume', tags: 'resume cv job document', fillNum: false,
+    pals: ['paper', 'cream', 'sky', 'mint', 'ice', 'sand', 'sage', 'denim', 'terracotta', 'spruce', 'lilac', 'mono'],
     layouts: ['resume', 'resume2'], copy: D.resumes });
 
   // Certificates.
@@ -1200,7 +1251,7 @@
     'wellness|Juice bar|Green Room|Cold pressed and fresh|||fruit|Add protein $2|Green glow/7;Berry boost/7;Carrot ginger/6;Acai bowl/10;Energy bites/4'
   ];
   D.cats.push({ id: 'menu', name: 'Menus', type: 'menu', tags: 'print menu restaurant cafe food', fillNum: false,
-    layouts: ['menu2', 'list', 'corners', 'stripe'], copy: D.menus });
+    layouts: ['menu2', 'list'], copy: D.menus });
 })();
 (function () {
   var D = window.PIX_TPL_DATA; if (!D) return;
@@ -1303,7 +1354,7 @@
     'education|Study guide|How to Remember More|Science backed tips for students|Save this||books||Space it out/Review over days;Test yourself/Not just reread;Sleep/Memory sets overnight;Teach it/Explain to a friend'
   ]);
   D.cats.push({ id: 'infographic', name: 'Infographics', type: 'infographic', tags: 'infographic steps tall chart', fillNum: false,
-    layouts: ['timeline', 'checklist', 'list', 'cards'], copy: D.info });
+    layouts: ['steps', 'steps2'], copy: D.info });
   D.walls = [
     'quotes||Stay Curious', 'nature||Go Outside', 'quotes||One Day at a Time', 'wellness||Breathe', 'tech||Focus Mode',
     'quotes||Make It Happen', 'nature||Wild and Free', 'holiday||Let It Snow', 'kids||Dream Big', 'music||Turn It Up'
@@ -1312,6 +1363,200 @@
     layouts: ['wallpaper', 'gradient', 'rings', 'dots', 'sunburst', 'echo'], copy: D.walls });
   D.cats.push({ id: 'desktop-wallpaper', name: 'Desktop wallpapers', type: 'desktop-wallpaper', tags: 'wallpaper desktop background', fillNum: false,
     layouts: ['wallpaper', 'gradient', 'rings', 'dots', 'sunburst'], copy: D.walls });
+})();
+(function () {
+  var D = window.PIX_TPL_DATA; if (!D) return;
+  // More posters and flyers.
+  var more = [
+    'music|Battle of the bands|Loud and Local|Six bands, one trophy, all ages|Get tickets|MAR 8|music|The Warehouse',
+    'event|Trivia night|Think You Know It All?|Teams of four, prizes for the top three|Sign up at the bar|WED 7PM|people|The Fox and Hound',
+    'food|Chili cook-off|Bring the Heat|Taste twenty recipes and vote for the best|Entry $5|$5|food|Fire Station 9',
+    'kids|Family fun day|Bounce, Paint and Play|Face painting, games and a petting zoo|Free entry|SUN 11AM|flowers|Maple Park',
+    'education|Book club|Read With Us|This month: a mystery set by the sea|All welcome|LAST THU|books|Corner Bookshop',
+    'nonprofit|Food drive|Fill the Shelves|Drop off canned goods all week|Donate today|1,000 CANS|people|City Hall Lobby',
+    'fitness|Bootcamp|Sweat in the Sun|Outdoor training for every level|First class free|6 AM|road|Beach Park',
+    'wellness|Health fair|Feel Good Saturday|Free checks, talks and healthy snacks|Walk in|FREE|plant|Community Center',
+    'tech|Workshop|Build Your First Website|Two hours, no experience needed|Bring a laptop|SAT 10AM|laptop|Public Library Lab',
+    'sale|Clearance|Everything Half Price|Final days before we move|Shop now|50%|fashion|Main Street Boutique',
+    'event|Car show|Classics on Main|Vintage cars, music and food trucks|Free to look|JUN 1|road|Main Street',
+    'music|Choir concert|Voices of Spring|An afternoon of songs old and new|Tickets $10|$10|music|St. Mary Hall',
+    'holiday|Halloween|Spooky Street Party|Costume contest, treats and a haunted maze|Come dressed up|OCT 31|forest|Elm Street',
+    'holiday|Fireworks|Light Up the Sky|Family picnic and fireworks at dusk|Free event|JUL 4|sky|River Park',
+    'nature|Bird walk|Early Birds Club|Guided walk for beginners, binoculars provided|Meet at the gate|7 AM|forest|Wetland Reserve',
+    'education|Spelling bee|Spell It Out|Grades 3 to 8, prizes for every winner|Register by Friday|APR 12|books|Lincoln School Gym',
+    'pets|Dog show|Best in Park|Fun categories for every pup|Enter your dog|SAT 1PM|nature|Willow Park',
+    'food|Bake sale|Sweet Treats for a Cause|Cakes, cookies and pies, all homemade|Every bite helps|SAT 9AM|food|School Entrance',
+    'business|Job fair|Find Your Next Job|Thirty local employers hiring now|Bring your resume|30 EMPLOYERS|people|Convention Hall',
+    'event|Poetry night|Open Words|Read your own or just listen|Free entry|FRI 7PM|books|The Ink Cafe',
+    'sale|Plant swap|Swap a Plant, Take a Plant|Bring cuttings, leave with something new|Free|SUN 10AM|plant|Greenhouse Garden',
+    'fitness|Charity walk|Walk for Hope|Five kilometers to raise money for research|Join a team|5K|road|Lakeshore Path',
+    'kids|Lego club|Build It Big|Weekly build challenges for ages 6 to 12|Free|TUE 4PM|books|Library Kids Room',
+    'music|DJ night|Midnight Groove|House and disco until late|Tickets $15|SAT 10PM|music|Club Neon',
+    'wellness|Meditation|Sit, Breathe, Rest|Free guided sessions every Monday|Drop in|MON 6PM|lake|The Quiet Room',
+    'education|Language exchange|Speak and Learn|Practice a new language over coffee|All levels|THU 6PM|coffee|Global Cafe',
+    'nonprofit|Town meeting|Have Your Say|Plans for the new park, open to all residents|Join us|MAY 20|architecture|Town Hall',
+    'event|Craft fair|Handmade Market|Fifty local makers under one roof|Free entry|DEC 2|flowers|Old Mill',
+    'travel|Travel talk|Around the World on a Budget|Tips from a year on the road|Free talk|7 PM|beach|Library Auditorium',
+    'food|Wine tasting|Taste of the Valley|Six local wineries, one evening|Tickets $25|$25|food|Vineyard Barn'
+  ];
+  D.poster2 = more;
+  D.cats.push({ id: 'poster-more', name: 'Posters', type: 'poster', tags: 'print poster event portrait',
+    layouts: ['stripe', 'arch', 'ribbon', 'sunburst', 'dots', 'glass', 'badge', 'gradient', 'brutal', 'rise', 'magazine', 'echo', 'tiles', 'rings', 'corners'],
+    copy: more, catId: 'poster' });
+  D.cats.push({ id: 'flyer-more', name: 'Flyers', type: 'flyer', tags: 'print flyer letter handout',
+    layouts: ['stripe', 'arch', 'glass', 'badge', 'gradient', 'rise', 'magazine', 'tiles', 'sunburst', 'collage', 'tags', 'dots', 'corners'],
+    copy: more.slice(15).concat(more.slice(0, 15)), catId: 'flyer' });
+
+  // More professional posts.
+  var pro = [
+    'business|Promotion|New Chapter|Excited to start as head of product|Say hello|NEW ROLE|workspace',
+    'business|Event recap|Thank You, Summit Crowd|Slides and recordings are now online|Watch now|500|people',
+    'tech|Open source|We Just Open Sourced It|Our design system is free for everyone|Star the repo|FREE|laptop',
+    'business|Partnership|Better Together|Proud to partner with a great team|Read more|NEW|city',
+    'education|Scholarship|Applications Are Open|Twenty awards for first year students|Apply now|20|books',
+    'business|Award|Best Place to Work|Voted by our team for the second year|See why|2027|people',
+    'tech|Funding|We Raised Our Seed Round|Thank you to everyone who believed early|Read the news|$4M|workspace',
+    'business|Tip|Say No More Often|Protect your time for the work that matters|Read the post|NO|desk||Know your goals/Write them down;Check the ask/Does it fit?;Offer another time/Not now is fine',
+    'business|Interview|Five Questions With Our CEO|On growth, culture and what comes next|Watch|5|people',
+    'tech|Status|All Systems Running|Monthly uptime report for our customers|See details|99.9%|laptop',
+    'business|Free guide|The Hiring Playbook|How small teams find great people|Download|FREE|desk||Write a clear role/Outcomes, not lists;Ask for work samples/Real tasks;Move fast/Reply within days',
+    'education|Alumni|Where Are They Now?|Stories from our class of 2017|Read stories|10 YEARS|books',
+    'nonprofit|Volunteer spotlight|Meet Priya|Three years of Saturday mornings at the shelter|Read her story|3 YEARS|people',
+    'business|Survey|Tell Us What You Think|Five minutes to help us improve|Take the survey|5 MIN|laptop',
+    'business|Announcement|We Are Moving|New office, same great team|See the space|NEW|architecture',
+    'tech|Beta|Try It Before Anyone Else|Join the beta for our mobile app|Sign up|BETA|laptop',
+    'business|Culture|Four Day Work Week|What we learned after one year|Read the report|4 DAYS|workspace',
+    'business|Webinar|Pitch Like a Pro|Practice tips from experienced investors|Register|FREE|people',
+    'education|Workshop|Public Speaking Basics|Feel calm and clear in front of a room|Book a seat|3 HRS|people',
+    'business|Year in review|What a Year|Our biggest wins and lessons from 2027|Read the recap|2027|city',
+    'wellness|Workplace|Mental Health Day|Every employee gets a day to rest|Learn more|1 DAY|lake',
+    'business|Thank you|To Our First 100 Clients|We could not have done it without you|Celebrate|100|people',
+    'tech|Guide|Keep Your Data Safe|Simple habits for small teams|Read the guide|5 TIPS|laptop||Use a password manager/One strong vault;Turn on 2FA/Everywhere;Back up weekly/Two copies;Update software/Do not wait',
+    'business|Opening|Now Hiring Interns|Summer roles in design and marketing|Apply now|SUMMER|workspace',
+    'business|Milestone|One Million Downloads|Thank you for every review and share|Download|1M|laptop',
+    'education|Course launch|Excel in One Weekend|Formulas, charts and pivot tables|Enroll|2 DAYS|desk',
+    'business|Advice|How to Ask for a Raise|Prepare, practice and pick the moment|Read tips|5 STEPS|desk||List your wins/With numbers;Check the market/Know the range;Pick the time/After a win;Ask clearly/Name a number;Follow up/In writing',
+    'nonprofit|Report|Our Climate Pledge|Net zero operations by 2030|See the plan|2030|nature',
+    'business|Behind the scenes|How We Plan Our Week|A peek at our Monday ritual|See the board|MON|desk',
+    'tech|Launch|API Version Two|Faster, simpler and fully documented|Read the docs|v2|laptop'
+  ];
+  D.cats.push({ id: 'li-post-more', name: 'LinkedIn posts', type: 'li-post', tags: 'social professional business linkedin square',
+    layouts: ['stripe', 'tiles', 'arch', 'glass', 'badge', 'gradient', 'rise', 'magazine', 'checklist', 'corners', 'initial', 'tags', 'dots'],
+    copy: pro, catId: 'li-post' });
+
+  // More video thumbnails.
+  var yt = [
+    'food|Taste test|Cheap vs Fancy Chocolate|Can you tell the difference?|Watch|$1 VS $20|food',
+    'travel|Road trip|Coast to Coast in 10 Days|Every stop, every cost|Watch|10 DAYS|road',
+    'tech|Unboxing|What Is Inside the Box?|First look at the new tablet|Watch|NEW|camera',
+    'fitness|Challenge|100 Pushups a Day|What happened after a month|Watch|100|people',
+    'education|History|The Lost City|A story buried for a thousand years|Watch|1000 YRS|architecture',
+    'kids|Science|Make a Volcano|Easy kitchen experiment|Watch|BOOM|fruit',
+    'business|Side hustle|I Tried Selling Online|My first month of real numbers|Watch|$500|laptop',
+    'music|Reaction|First Time Hearing This|Is it as good as they say?|Watch|WOW|music',
+    'wellness|Declutter|Clean With Me|One room, one hour|Watch|1 HOUR|plant',
+    'food|Street food|Best Noodles in the City|Five stalls, one winner|Watch|TOP 5|food',
+    'travel|Hotel review|Worst Rated Hotel|Is it really that bad?|Watch|1 STAR|city',
+    'tech|Tips|Ten Phone Tricks|You will use every day|Watch|10 TIPS|camera',
+    'nature|Survival|Build a Shelter|With only what the forest gives|Watch|NO TOOLS|forest',
+    'fashion|Makeover|Ten Dollar Outfit|Styled three ways|Watch|$10|fashion',
+    'pets|Funny pets|Cats vs Cucumbers|The internet was right|Watch|LOL|nature',
+    'education|Study with me|Three Hour Focus|Lo-fi music and timers|Study now|3 HRS|desk',
+    'fitness|Diet|What I Eat in a Day|Simple meals for busy people|Watch|DAY 1|fruit',
+    'business|Interview|Ask a Millionaire|Ten questions, honest answers|Watch|10 Q|city',
+    'music|Tutorial|Beat in Five Minutes|Beginner friendly production|Watch|5 MIN|music',
+    'tech|Build|I Built a Robot|From scrap parts to rolling|Watch|DIY|desk',
+    'travel|Food tour|Eating Only Street Food|For a whole week|Watch|7 DAYS|food',
+    'kids|Story time|The Sleepy Dragon|A bedtime story read aloud|Listen|STORY|sky',
+    'wellness|Yoga|Morning Stretch|Ten minutes to wake up|Start now|10 MIN|nature',
+    'nature|Timelapse|A Year in One Minute|The same tree, every season|Watch|365|forest',
+    'education|Language|Learn 50 Words Fast|Spanish for travelers|Watch|50|books',
+    'food|Baking|Perfect Bread at Home|No mixer needed|Watch|EASY|food',
+    'tech|Gaming|Can We Beat It?|The hardest level ever made|Watch|LVL 99|camera',
+    'business|Money tips|Budget Like a Pro|The simple rule I use|Watch|50/30/20|desk',
+    'fashion|Get ready|Night Out Look|Hair, makeup and outfit|Watch|GRWM|woman',
+    'pets|Rescue|From Shelter to Home|A puppy story|Watch|HOME|nature'
+  ];
+  D.cats.push({ id: 'yt-thumb-more', name: 'Video thumbnails', type: 'yt-thumb', tags: 'youtube video thumbnail landscape',
+    layouts: ['thumb', 'stripe', 'brutal', 'badge', 'gradient', 'rise', 'collage', 'glass', 'magazine', 'echo'],
+    copy: yt, catId: 'yt-thumb' });
+})();
+(function () {
+  var D = window.PIX_TPL_DATA; if (!D) return;
+  var deck = [
+    'business|Monthly update|April at a Glance|Numbers, wins and next steps|||desk|Team meeting',
+    'tech|Architecture review|Moving to the Cloud|Plan, risks and timeline|||laptop|Engineering',
+    'education|Lesson 1|The Water Cycle|Evaporation, clouds and rain|||sky|Grade 5 science||Evaporate/Sun warms water;Condense/Clouds form;Fall/Rain and snow;Collect/Rivers and seas',
+    'business|Marketing plan|Launch Plan for Spring|Goals, channels and budget|||people|Marketing team',
+    'nonprofit|Grant proposal|Books for Every Child|A reading program for rural schools|||books|Funding request',
+    'business|Customer research|What Our Users Told Us|Twenty interviews, five big themes|||people|Research team',
+    'education|Thesis defense|Urban Heat Islands|Causes and cooling solutions|||city|Department of Geography',
+    'tech|Demo day|Meet Our New App|A quick walk through the features|||laptop|Product demo',
+    'business|Budget review|Spending Plan 2028|Where the money goes and why|||desk|Finance',
+    'wellness|Team training|Healthy Habits at Work|Small changes, big energy|||plant|People team||Move hourly/Short walks;Drink water/Keep a bottle;Eat lunch away/From the desk',
+    'event|Event plan|Company Retreat 2028|Venue, agenda and travel|||mountain|Planning committee',
+    'education|Class project|Life in the Ocean|Our group research on coral reefs|||sea|Team 3',
+    'business|Pitch|A Better Way to Rent|Simple, fair rentals for students|||architecture|Pre-seed',
+    'tech|Postmortem|What Went Wrong on Tuesday|Timeline, cause and fixes|||laptop|Incident review||Detect/Alerts fired late;Respond/Team on call;Fix/Rolled back;Prevent/New checks',
+    'food|Menu proposal|Our New Summer Menu|Fresh dishes and pricing|||food|Kitchen team',
+    'realestate|Market report|Housing Trends 2028|Prices, demand and outlook|||architecture|Quarterly brief',
+    'business|Training|Customer Service Basics|Listen, solve and follow up|||people|New hire training',
+    'education|Book talk|Why We Read|A short talk on stories and empathy|||books|Library series',
+    'nature|Field trip|Exploring the Forest|What we saw and learned|||forest|Class 4A',
+    'business|Board update|Six Month Progress|Goals met and goals ahead|||city|Board of directors',
+    'tech|Roadmap|AI in Our Product|Where it helps and where it does not|||laptop|Strategy session',
+    'education|Orientation|Welcome to University|Everything for your first week|||books|Student services',
+    'business|Workshop|Writing Clear Reports|Structure, style and examples|||desk|Writing lab',
+    'kids|Show and tell|My Favorite Animal|All about the red panda|||nature|By Emma, age 8'
+  ];
+  D.cats.push({ id: 'presentation-more', name: 'Presentations', type: 'presentation', tags: 'slides deck presentation landscape 16:9', fillNum: false,
+    layouts: ['slide', 'stripe', 'gradient', 'glass', 'rise', 'timeline', 'checklist', 'corners', 'collage', 'initial', 'dots'],
+    copy: deck, catId: 'presentation' });
+
+  var inv = [
+    'wedding|Join us for the wedding of|Elena and Marco|Dinner and dancing to follow|RSVP by August 1|09.14|flowers|Villa Serena, 5 PM',
+    'birthday|You are invited|Jake Turns Ten|Laser tag, pizza and cake|RSVP to Dad|10|people|Saturday, 3 PM',
+    'kids|Gender reveal|Boy or Girl?|Come find out with us|Wear pink or blue|REVEAL|flowers|Sunday, 2 PM',
+    'event|Book launch|Small Lights, the Party|Readings, wine and signed copies|Free entry|7 PM|books|Corner Bookshop',
+    'holiday|New Year party|Ring in the New Year|Bubbles, music and a midnight toast|Dress sparkly|DEC 31|sky|Rooftop, 9 PM',
+    'wedding|Rehearsal dinner|An Evening Before|Join us the night before the big day|Kindly reply|FRI 7PM|food|Harbor Grill',
+    'birthday|Tea party|Afternoon Tea for Grace|Celebrating 80 wonderful years|RSVP to June|80|flowers|The Rose Room, 3 PM',
+    'event|Open studio|Come See Our Work|Art, snacks and good company|All welcome|SAT 4PM|architecture|Studio 12',
+    'kids|Christening|Welcome Baby Theo|Join us for his christening|Lunch to follow|SUN 11AM|flowers|St. Anne Church',
+    'event|Game night|Board Games and Pizza|Bring your favorite game|Just show up|FRI 7PM|people|Our place',
+    'holiday|Cookie swap|Bake, Swap, Repeat|Bring a dozen, take a dozen home|RSVP by Dec 10|DEC 14|food|Maria\'s kitchen',
+    'wedding|Elopement party|We Got Married!|Celebrate with us, a little late|No gifts please|OCT 5|lake|Lakeside Lodge',
+    'birthday|Disco party|Groovy at Thirty|Wear your best seventies look|RSVP|30|music|The Velvet Room, 8 PM',
+    'event|Farewell party|So Long, Sam|Send off before the big move|Bring a card|THU 6PM|city|Park Tavern',
+    'kids|Camp out|Backyard Camp Night|Tents, stories and marshmallows|Bring a flashlight|SAT 6PM|forest|The Lee backyard',
+    'holiday|Spring brunch|Easter Brunch and Egg Hunt|Food, games and a basket for every child|RSVP|APR 5|flowers|Garden at noon',
+    'wedding|Bridal shower|Showering the Bride|Brunch in honor of Priya|RSVP to Anna|MAY 3|flowers|The Garden Cafe, 11 AM',
+    'birthday|Pool party|Splash into Summer|Swimming, games and ice cream|Bring a towel|JUL 12|beach|Community Pool, 2 PM',
+    'event|Retirement party|Cheers to Linda|Thirty years of great work|RSVP to HR|FRI 5PM|people|Main office lounge',
+    'kids|Slumber party|Pajamas and Movies|Popcorn, pillows and a late night|Bring a sleeping bag|SAT 7PM|people|The Park house',
+    'event|Housewarming|Our New Home|Come see the place and stay for dinner|Bring a plant|SUN 4PM|architecture|12 Elm Street',
+    'holiday|Harvest dinner|Gather at Our Table|A fall feast with friends|Bring a side dish|NOV 22|food|The Barn, 6 PM'
+  ];
+  D.cats.push({ id: 'invite-more', name: 'Invitations', type: 'invite', tags: 'print invitation invite card wedding party', fillNum: false,
+    layouts: ['corners', 'initial', 'rings', 'glass', 'stripe', 'gradient', 'dots', 'seal', 'magazine', 'ribbon'],
+    copy: inv, catId: 'invite' });
+
+  var pc = [
+    'travel|Greetings from|The Island|Sun, sand and slow mornings|||beach', 'nature|Hello from|The Forest Cabin|No signal, all peace|||forest',
+    'travel|Postcard|Old Town Streets|Coffee on every corner|||city', 'holiday|Happy holidays|Snowy Wishes|Warmth to you and yours|||forest',
+    'event|Save the date|Reunion 2028|Class of 2018 gets together|||people', 'business|Thank you|For Shopping Local|Your support means the world|||coffee',
+    'travel|Greetings from|The Vineyards|Tasting our way through the valley|||nature', 'kids|Hello|From Grandma\'s House|We baked cookies today|||flowers',
+    'travel|Postcard|Northern Lights|The sky danced all night|||sky', 'nature|Greetings from|The Mountains|Above the clouds today|||mountain',
+    'wedding|Just married|Thank You for the Love|We will treasure your gift|||flowers', 'realestate|Moving announcement|We Have a New Address|Our door is always open|||architecture',
+    'travel|Greetings from|The Desert Road|Red rocks and open skies|||road', 'nature|Hello from|The Lake House|Swimming before breakfast|||lake',
+    'travel|Postcard|Market Day|Fresh fruit and loud music|||fruit', 'food|Greetings from|The Bakery Tour|Six towns, twelve pastries|||food',
+    'holiday|Season\'s greetings|Peace and Cocoa|Wishing you a slow, cozy winter|||coffee', 'event|Thank you|For Coming to Our Party|It was better because you were there|||people',
+    'travel|Hello from|The Coast Path|Every bend a new view|||sea', 'kids|Hi from|Summer Camp|Canoes, crafts and new friends|||forest',
+    'travel|Postcard|Rooftops at Dusk|The city glows at night|||city', 'nature|Greetings from|The Tulip Fields|Rows of color for miles|||flowers',
+    'business|Welcome|To the Neighborhood|Stop by for a free coffee|||coffee', 'event|You are invited|Our Garden Open Day|Plants, tea and tours|||plant'
+  ];
+  D.cats.push({ id: 'postcard-more', name: 'Postcards', type: 'postcard', tags: 'print postcard landscape mail', fillNum: false,
+    layouts: ['stripe', 'arch', 'rise', 'collage', 'magazine', 'slide', 'minimal', 'initial'], copy: pc, catId: 'postcard' });
 })();
 /* @@CATEGORIES@@ */
 
@@ -1367,17 +1612,19 @@
         seen[id] = true;
         var name = (c.title || c.sub || cat.name).replace(/\n/g, ' ');
         list.push({
-          id: id, name: name, category: cat.id, theme: c.theme, w: t.w, h: t.h, typeName: t.name, typeId: t.id, lib: true,
+          id: id, name: name, category: cat.catId || cat.id, theme: c.theme, w: t.w, h: t.h, typeName: t.name, typeId: t.id, lib: true,
           tags: [cat.name, cat.tags || '', th.name, t.name, t.group, lname, c.kicker || '', c.sub || '', c.cta || ''].join(' ').toLowerCase(),
           fonts: [font.h, font.b],
           build: (function (fn, pal, font, c) { return function (W, H) { return fn(W, H, pal, font, c); }; })(L[lname], pal, font, c)
         });
-        byCat[cat.id] = (byCat[cat.id] || 0) + 1;
+        byCat[cat.catId || cat.id] = (byCat[cat.catId || cat.id] || 0) + 1;
       }
     }
   });
 
-  var cats = D.cats.map(function (c) { return { id: c.id, name: c.name }; });
+  // Extra blocks can add to an existing category (catId), so list each category once.
+  var cats = [], catSeen = {};
+  D.cats.forEach(function (c) { var id = c.catId || c.id; if (!catSeen[id]) { catSeen[id] = true; cats.push({ id: id, name: c.name }); } });
   var themes = Object.keys(THEMES).map(function (k) { return { id: k, name: THEMES[k].name }; });
   window.PIX_TEMPLATE_LIBRARY = { list: list, cats: cats, themes: themes, counts: byCat };
 })();
