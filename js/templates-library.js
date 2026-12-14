@@ -3776,6 +3776,7 @@
         var name = (c.title || c.sub || cat.name).replace(/\n/g, ' ');
         list.push({
           id: id, name: name, category: cat.catId || cat.id, theme: c.theme, w: t.w, h: t.h, typeName: t.name, typeId: t.id, lib: true,
+          topic: c.tags ? String(c.tags).split(/\s+/)[0].toLowerCase() : '',
           tags: [cat.name, cat.tags || '', th.name, t.name, t.group, lname, c.kicker || '', c.sub || '', c.cta || '', c.tags || ''].join(' ').toLowerCase(),
           fonts: [font.h, font.b],
           build: (function (fn, pal, font, c, mark) {

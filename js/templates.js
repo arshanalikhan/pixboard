@@ -712,10 +712,12 @@
     });
   };
 
-  /* Search results: your own templates first, then the photo templates, then the rest, each in library order. */
+  /* Search results: your own templates first, then the photo templates (the ones made for that word first), then the rest, each in library order. */
   window.PIX_TPL_RANK = function (items, q) {
     if (!q || !String(q).trim()) return items;
-    function rank(t) { return t.mine ? 0 : /^lib-photo\d/.test(t.id) ? 1 : 2; }
+    var words = String(q).toLowerCase().split(/\s+/).filter(Boolean);
+    /* A photo template made for the word itself (jungle for "jungle") comes before photo templates that only mention it. */
+    function rank(t) { return t.mine ? 0 : /^lib-photo\d/.test(t.id) ? (t.topic && words.indexOf(t.topic) >= 0 ? 1 : 2) : 3; }
     return items.map(function (t, i) { return [rank(t), i, t]; })
       .sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; })
       .map(function (x) { return x[2]; });
