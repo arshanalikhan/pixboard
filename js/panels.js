@@ -170,7 +170,9 @@
   PB.renderTemplateThumb = function (t, img) {
     if (t.thumb) tplThumbs[t.id] = t.thumb;
     if (tplThumbs[t.id]) { img.src = tplThumbs[t.id]; img.classList.add('ready'); return; }
-    var json = t.build(t.w, t.h);
+    // Photo templates ask for small photos while a thumbnail is drawn.
+    var json; window.PIX_THUMB = true;
+    try { json = t.build(t.w, t.h); } finally { window.PIX_THUMB = false; }
     PB.loadFontsFor([json]).then(function () {
       return PB.withStatic(json, t.w, t.h, function (sc) {
         PB.refreshTextMetrics(sc); sc.renderAll();

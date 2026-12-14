@@ -27,6 +27,8 @@ Pixboard uses the following open source software and content. Each keeps its own
 
 Stock photos come from Openverse (each photo keeps its own Creative Commons license; Pixboard stores the credit line with the photo) and from Picsum, which serves photos under the Unsplash License.
 
+The photo templates use photos from Pexels under the Pexels License (https://www.pexels.com/license/), which allows free use and changes without attribution. Pixboard credits them anyway: PHOTO_CREDITS.md lists the Pexels page of every photo used. The photos load from the Pexels image CDN and are not stored in this repository.
+
 ## MIT License text
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
