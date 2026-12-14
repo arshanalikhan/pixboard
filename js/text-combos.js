@@ -65,7 +65,7 @@
       t('night', 'Yellowtail', 90, '#ff2e93', 90, 70, { a: -8 })] },
     { name: 'Glow up', tags: 'party glow neon beauty dark', l: [
       box(520, 320, '#111827', 0, 0, { r: 160 }),
-      t('GLOW UP', 'Righteous', 100, '#ffffff', 0, 0, { fx: ['glow', { color: '#ff2ecf', size: 70, transparency: 10 }] })] },
+      t('GLOW UP', 'Righteous', 100, '#ffd6f5', 0, 0, { fx: ['glow', { color: '#ff2ecf', size: 45, transparency: 0 }] })] },
     { name: 'Best day ever', tags: 'party fun cute labels best day celebrate', l: [
       t('BEST', 'Fredoka', 80, '#111111', -90, -85, { w: '700', a: -7, fx: label('#ffbe0b', 30, 40) }),
       t('DAY', 'Fredoka', 80, '#ffffff', 70, 0, { w: '700', a: 5, fx: label('#3a86ff', 30, 40) }),
@@ -331,7 +331,7 @@
         if (L.fx && PB.applyTextEffect) PB.applyTextEffect(o, L.fx[0], L.fx[1]);
         if (L.c && L.c.g && !(L.fx && (L.fx[0] === 'hollow' || L.fx[0] === 'splice'))) { o.set('fill', fillOf(L.c)); o.pbBaseFill = firstColor(L.c); }
       }
-      if (L.sh) o.set('shadow', new fabric.Shadow({ color: L.sh[0], blur: L.sh[1] * k, offsetX: L.sh[2] * k, offsetY: L.sh[3] * k }));
+      if (L.sh) o.set('shadow', new fabric.Shadow({ color: L.sh[0], blur: L.sh[1] * k, offsetX: L.sh[2] * k, offsetY: L.sh[3] * k, affectStroke: true }));
       o.set({ angle: L.a || 0 });
       o.setPositionByOrigin(new fabric.Point(L.x * k, L.y * k), 'center', 'center');
       o.setCoords();
