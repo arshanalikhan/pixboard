@@ -304,7 +304,297 @@
       box(260, 140, '#ffbe0b', -70, -30, { a: -6 }),
       box(260, 140, '#3a86ff', 70, 30, { a: 4 }),
       t('MAKE IT', 'Archivo Black', 44, '#111111', -60, -35, { a: -6 }),
-      t('POP', 'Archivo Black', 90, '#ffffff', 70, 30, { a: 4 })] }
+      t('POP', 'Archivo Black', 90, '#ffffff', 70, 30, { a: 4 })] },
+    /* ---- Social media ---- */
+    { name: 'Follow us', tags: 'social media follow us instagram profile', l: [
+      t('follow', 'Damion', 80, '#ff006e', -70, -60, { a: -8 }),
+      t('US!', 'Rammetto One', 130, '#ffffff', 30, 35, { fx: line('#ff006e', 45), sh: ['#3d0019', 0, 6, 8] })] },
+    { name: 'Link in bio', tags: 'social media link in bio profile shop', l: [
+      t('LINK IN BIO', 'Paytone One', 70, '#111111', 0, -10, { fx: label('#c6ff00', 100, 50) }),
+      t('tap to shop', 'Gochi Hand', 44, '#111111', 120, 70, { a: -6 })] },
+    { name: 'New post', tags: 'social media new post alert update', l: [
+      t('NEW', 'Rubik Mono One', 46, '#ffffff', -100, -70, { a: -6, fx: label('#ff3b30', 100, 50) }),
+      t('POST', 'Rubik Mono One', 120, '#111111', 0, 20, { sh: ['#ffd60a', 0, 8, 8] }),
+      t('swipe for more', 'Caveat', 46, '#ff3b30', 80, 105, { w: '700', a: -4 })] },
+    { name: 'Subscribe', tags: 'social media subscribe youtube channel video', l: [
+      t('SUBSCRIBE', 'Passion One', 110, '#ffffff', 0, -10, { w: '700', fx: label('#ff0033', 25, 40) }),
+      t('for more videos', 'Montserrat', 26, '#ff0033', 0, 80, { w: '800', cs: 200 })] },
+    { name: 'Giveaway', tags: 'social media giveaway contest win prize free', l: [
+      t('win', 'Damion', 70, '#7b2cff', -120, -70, { a: -10 }),
+      t('GIVEAWAY', 'Bowlby One', 100, grad('h', '#7b2cff', '#ff2e93'), 0, 10, { fx: line('#ffffff', 40), sh: ['#2b0a3d', 0, 6, 8] }),
+      t('ENTER NOW', 'Montserrat', 26, '#ffffff', 90, 95, { w: '800', cs: 200, a: -3, fx: label('#2b0a3d', 100) })] },
+    { name: 'Tag a friend', tags: 'social media tag a friend share comment', l: [
+      t('tag a', 'Gluten', 70, '#ff7a00', -70, -55, { w: '800', a: -6 }),
+      t('FRIEND', 'Londrina Solid', 130, '#111111', 0, 35, { w: '900', fx: ['echo', { color: '#ff7a00', offset: 30 }] })] },
+    { name: 'Behind the scenes', tags: 'social media behind the scenes bts video vlog', l: [
+      t('behind the', 'Homemade Apple', 50, '#111111', 0, -75),
+      t('SCENES', 'Staatliches', 140, '#ffffff', 0, 20, { fx: label('#111111', 0, 30) }),
+      t('EP. 04', 'Space Mono', 30, '#ff3b30', 0, 115, { w: '700', cs: 200 })] },
+    { name: 'Stay tuned', tags: 'social media stay tuned coming soon teaser', l: [
+      t('STAY', 'Audiowide', 100, '#00e5ff', 0, -50, { fx: ['glitch', { offset: 14 }] }),
+      t('TUNED', 'Audiowide', 100, '#111111', 0, 55)] },
+
+    /* ---- Beauty and wellness ---- */
+    { name: 'Self care', tags: 'wellness self care beauty relax spa pastel', l: [
+      box(240, 240, '#ffd6e0', -40, -10, { r: 120 }),
+      t('self', 'Damion', 100, '#c9184a', -40, -55),
+      t('CARE', 'Comfortaa', 90, '#590d22', 20, 50, { w: '700', cs: 300 })] },
+    { name: 'Yoga flow', tags: 'wellness yoga flow fitness calm class', l: [
+      t('yoga', 'Yeseva One', 120, '#386641', 0, -30),
+      t('MORNING FLOW', 'Montserrat', 28, '#ffffff', 0, 60, { w: '700', cs: 400, fx: label('#6a994e', 100) })] },
+    { name: 'Glow skin', tags: 'beauty skincare glow skin serum cosmetics', l: [
+      t('GLOW', 'Syne', 130, grad('d', '#f9a03f', '#e5446d'), 0, -35, { w: '800', sh: ['#ffd6a5', 0, 6, 6] }),
+      t('your skin deserves it', 'Playfair Display', 40, '#7f2d3f', 0, 60, { it: 1 })] },
+    { name: 'Spa day', tags: 'wellness spa day relax massage beauty', l: [
+      t('Spa', 'Allura', 140, '#5e8b7e', -30, -30),
+      t('DAY', 'Cinzel', 60, '#2f5d50', 90, 50, { w: '700', cs: 500 })] },
+    { name: 'Breathe', tags: 'wellness breathe calm mindful meditation quote', l: [
+      t('breathe', 'Poiret One', 120, '#4361ee', 0, -15, { cs: 200 }),
+      t('in . out', 'Caveat', 50, '#7209b7', 0, 65, { w: '700' })] },
+    { name: 'Clean beauty', tags: 'beauty clean natural organic cosmetics', l: [
+      t('CLEAN', 'Bodoni Moda', 110, '#111111', 0, -40, { w: '900', cs: 150 }),
+      t('beauty', 'Parisienne', 80, '#b56576', 40, 40, { a: -4 }),
+      t('NEW IN', 'Montserrat', 22, '#ffffff', -185, -115, { w: '800', cs: 300, a: -8, fx: label('#b56576', 100) })] },
+
+    /* ---- Fashion ---- */
+    { name: 'Style edit', tags: 'fashion style edit outfit lookbook magazine', l: [
+      t('the', 'Playfair Display', 44, '#e63946', -185, -95, { it: 1 }),
+      t('STYLE', 'Bodoni Moda', 130, '#111111', 0, -10, { w: '900' }),
+      t('EDIT', 'Bodoni Moda', 130, '#e63946', 0, 90, { w: '900', fx: ['hollow', { thickness: 45 }] })] },
+    { name: 'Sold out', tags: 'fashion sold out shop drop stamp', l: [
+      t('SOLD', 'Staatliches', 120, '#e63946', 0, -45, { a: -8, fx: ['hollow', { thickness: 70 }] }),
+      t('OUT', 'Staatliches', 120, '#e63946', 0, 60, { a: -8, fx: ['hollow', { thickness: 70 }] })] },
+    { name: 'Limited drop', tags: 'fashion limited drop streetwear sneakers release', l: [
+      t('LIMITED', 'Rubik Mono One', 60, '#ffffff', 0, -60, { cs: 200, fx: label('#111111', 0, 40) }),
+      t('DROP', 'Rubik Mono One', 140, '#ff4d00', 0, 40, { fx: deep('#111111', 22) })] },
+    { name: 'Fall collection', tags: 'fashion autumn fall collection season', l: [
+      t('fall', 'Damion', 140, '#bc6c25', -30, -50, { a: -6 }),
+      t('COLLECTION', 'Montserrat', 40, '#283618', 0, 50, { w: '800', cs: 500 }),
+      t('2027', 'Yeseva One', 40, '#dda15e', 150, -80)] },
+    { name: 'Street wear', tags: 'fashion street wear urban graffiti hype', l: [
+      t('street', 'Sedgwick Ave Display', 110, '#ff006e', -20, -40, { a: -6, fx: line('#111111', 35) }),
+      t('WEAR', 'Bebas Neue', 120, '#111111', 30, 55, { cs: 300 })] },
+
+    /* ---- Music ---- */
+    { name: 'Mixtape', tags: 'music mixtape retro cassette playlist', l: [
+      t('MIXTAPE', 'Bungee Inline', 100, '#ff6b35', 0, -20, { fx: deep('#2b2d42', 20) }),
+      t('vol. 2', 'Permanent Marker', 48, '#2b2d42', 140, 70, { a: -6 })] },
+    { name: 'Open mic', tags: 'music open mic night comedy poetry event', l: [
+      t('OPEN', 'Ultra', 110, '#ffd60a', 0, -50, { fx: line('#111111', 35), sh: ['#111111', 0, 6, 8] }),
+      t('MIC', 'Ultra', 110, '#ffffff', -40, 55, { fx: line('#111111', 35), sh: ['#111111', 0, 6, 8] }),
+      t('night', 'Damion', 64, '#e63946', 175, 110, { a: -10 })] },
+    { name: 'Beat drop', tags: 'music beat drop dj edm party dark neon', l: [
+      box(560, 320, '#0b0b1f', 0, 0, { r: 28 }),
+      t('BEAT', 'Audiowide', 100, '#ffffff', 0, -45, { fx: ['echo', { color: '#7b2cff', offset: 30 }] }),
+      t('DROP', 'Audiowide', 100, '#00e5ff', 0, 55, { fx: ['neon', { intensity: 55 }] })] },
+    { name: 'Acoustic', tags: 'music acoustic guitar cafe live session', l: [
+      t('acoustic', 'Homemade Apple', 70, '#6f4e37', 0, -40),
+      t('SESSIONS', 'Teko', 90, '#6f4e37', 0, 40, { w: '700', cs: 400 })] },
+    { name: 'Vinyl night', tags: 'music vinyl records retro night', l: [
+      box(220, 220, '#111111', -200, 0, { r: 110 }),
+      box(70, 70, '#e63946', -200, 0, { r: 35 }),
+      t('VINYL', 'Limelight', 80, '#111111', 100, -30),
+      t('night', 'Yellowtail', 64, '#e63946', 110, 45)] },
+
+    /* ---- Nature and eco ---- */
+    { name: 'Go green', tags: 'nature eco go green environment earth', l: [
+      t('GO', 'Rammetto One', 90, '#2d6a4f', -70, -50),
+      t('GREEN', 'Rammetto One', 110, '#95d5b2', 0, 45, { fx: line('#2d6a4f', 40) })] },
+    { name: 'Plant lover', tags: 'nature plants plant lover garden cute', l: [
+      t('plant', 'Gluten', 100, '#40916c', -30, -40, { w: '800', a: -5, fx: line('#ffffff', 50), sh: ['#1b4332', 0, 5, 7] }),
+      t('LOVER', 'Fredoka', 70, '#ffffff', 60, 55, { w: '700', a: -3, fx: label('#f28482', 100, 50) })] },
+    { name: 'Stay wild', tags: 'nature wild outdoor adventure quote forest', l: [
+      t('STAY', 'Teko', 70, '#283618', 0, -75, { w: '700', cs: 700 }),
+      t('wild', 'Sedgwick Ave Display', 150, '#bc6c25', 0, 20)] },
+    { name: 'Ocean love', tags: 'nature ocean sea beach water blue', l: [
+      t('OCEAN', 'Passion One', 140, grad('v', '#90e0ef', '#0077b6'), 0, -25, { w: '700' }),
+      t('protect it', 'Caveat', 50, '#03045e', 80, 65, { w: '700', a: -5 })] },
+    { name: 'Earth day', tags: 'nature earth day planet eco environment holiday', l: [
+      box(220, 220, '#4cc9f0', -210, 0, { r: 110 }),
+      box(120, 80, '#52b788', -235, -25, { r: 40, a: -20 }),
+      t('EARTH', 'Paytone One', 90, '#2d6a4f', 90, -40),
+      t('DAY', 'Paytone One', 90, '#4361ee', 90, 50, { fx: line('#ffffff', 30), sh: ['#03045e', 0, 5, 6] })] },
+
+    /* ---- Kids ---- */
+    { name: 'Playdate', tags: 'kids playdate fun play children cute', l: [
+      t('PLAY', 'Rammetto One', 90, '#ff595e', -60, -45, { a: -6, fx: line('#ffffff', 45), sh: ['#6a040f', 0, 5, 7] }),
+      t('DATE', 'Rammetto One', 90, '#1982c4', 60, 45, { a: 4, fx: line('#ffffff', 45), sh: ['#03045e', 0, 5, 7] })] },
+    { name: 'Snack time', tags: 'kids snack time food fun cute lunch', l: [
+      t('snack', 'Chewy', 110, '#ffca3a', 0, -40, { fx: line('#ff595e', 40), sh: ['#6a040f', 0, 5, 7] }),
+      t('TIME!', 'Fredoka', 60, '#ffffff', 60, 55, { w: '700', a: -5, fx: label('#8ac926', 100, 50) })] },
+    { name: 'ABC', tags: 'kids abc school learn letters colorful', l: [
+      t('A', 'Titan One', 140, '#ff595e', -130, 0, { a: -8, sh: ['#6a040f', 0, 5, 7] }),
+      t('B', 'Titan One', 140, '#ffca3a', 0, -15, { a: 4, sh: ['#9a5b00', 0, 5, 7] }),
+      t('C', 'Titan One', 140, '#1982c4', 130, 5, { a: -4, sh: ['#03045e', 0, 5, 7] })] },
+    { name: 'Super kid', tags: 'kids super hero comic fun birthday', l: [
+      t('SUPER', 'Bangers', 110, '#ffd60a', 0, -45, { a: -5, fx: deep('#e63946', 22) }),
+      t('KID', 'Bangers', 130, '#1982c4', 0, 60, { a: -5, fx: line('#ffffff', 40), sh: ['#03045e', 0, 6, 8] })] },
+    { name: 'Story time', tags: 'kids story time books reading library', l: [
+      t('story', 'Gochi Hand', 90, '#6a4c93', -40, -40, { a: -5 }),
+      t('TIME', 'Londrina Solid', 120, '#ff924c', 30, 45, { w: '900' })] },
+
+    /* ---- Comic and pop art ---- */
+    { name: 'Boom', tags: 'comic boom pop art explosion loud', l: [
+      box(380, 260, '#ffd60a', 0, 0, { a: -6, r: 30 }),
+      t('BOOM!', 'Bangers', 140, '#e63946', 0, 0, { a: -8, fx: line('#111111', 35), sh: ['#111111', 0, 8, 8] })] },
+    { name: 'Zap', tags: 'comic zap pop art lightning electric', l: [
+      t('ZAP!', 'Luckiest Guy', 160, '#00e5ff', 0, 0, { a: -10, fx: deep('#3a0ca3', 28) })] },
+    { name: 'Oh no', tags: 'comic oh no oops reaction meme', l: [
+      t('oh', 'Luckiest Guy', 80, '#ffffff', -90, -50, { a: -8, fx: label('#ff006e', 30, 40) }),
+      t('NO!', 'Luckiest Guy', 140, '#ffbe0b', 40, 35, { a: 4, fx: line('#111111', 35), sh: ['#111111', 0, 6, 8] })] },
+    { name: 'Wow', tags: 'comic wow amazing pop art reaction', l: [
+      t('WOW', 'Fascinate', 150, '#ff006e', 0, 0, { fx: ['splice', { color: '#3a86ff', offset: 35, thickness: 60 }] })] },
+    { name: 'Pop art', tags: 'comic pop art retro color loud', l: [
+      box(220, 150, '#ff006e', -110, -20, { a: -4 }),
+      box(220, 150, '#3a86ff', 110, 20, { a: 4 }),
+      t('POP', 'Bowlby One', 80, '#ffd60a', -110, -20, { a: -4 }),
+      t('ART', 'Bowlby One', 80, '#ffffff', 110, 20, { a: 4 })] },
+
+    /* ---- Trendy ---- */
+    { name: 'Main character', tags: 'trendy main character energy gen z y2k', l: [
+      t('MAIN', 'Syne', 120, '#111111', 0, -70, { w: '800' }),
+      t('character', 'Damion', 100, '#ff70a6', 20, 15, { a: -5 }),
+      t('ENERGY', 'Syne', 36, '#ffffff', 0, 105, { w: '800', cs: 300, fx: label('#111111', 100) })] },
+    { name: 'Bestie', tags: 'trendy bestie friends cute y2k', l: [
+      t('bestie', 'Gluten', 130, grad('h', '#ff70a6', '#ffd670', '#70d6ff'), 0, 0, { w: '800', fx: line('#ffffff', 45), sh: ['#7b2cff', 0, 6, 8] })] },
+    { name: 'Vibe check', tags: 'trendy vibe check fun mood y2k', l: [
+      t('VIBE', 'Rubik Mono One', 90, '#c6ff00', 0, -45, { fx: line('#111111', 40) }),
+      t('CHECK', 'Rubik Mono One', 90, '#111111', 0, 50, { fx: label('#c6ff00', 15, 30) })] },
+    { name: 'Hot take', tags: 'trendy hot take opinion podcast talk', l: [
+      t('HOT', 'Ultra', 120, '#ff4d00', -40, -40, { a: -6, fx: ['echo', { color: '#ffbe0b', offset: 30 }] }),
+      t('take', 'Pacifico', 80, '#111111', 90, 55, { a: -8 })] },
+    { name: 'Not sorry', tags: 'trendy not sorry bold attitude quote', l: [
+      t('NOT', 'Anton', 80, '#ffffff', -60, -60, { a: -4, fx: label('#111111', 0, 35) }),
+      t('sorry', 'Yellowtail', 120, '#ff006e', 20, 30, { a: -6 })] },
+
+    /* ---- Festivals ---- */
+    { name: 'Happy Diwali', tags: 'festival diwali holiday lights india gold', l: [
+      t('Happy', 'Great Vibes', 90, '#ff9e00', -110, -80, { a: -6 }),
+      t('DIWALI', 'Cinzel', 110, GOLD, 0, 25, { w: '900', fx: ['glow', { color: '#ff9e00', size: 30, transparency: 40 }] }),
+      t('FESTIVAL OF LIGHTS', 'Montserrat', 22, '#7b2cff', 0, 100, { w: '700', cs: 400 })] },
+    { name: 'Holi colors', tags: 'festival holi colors colours spring india', l: [
+      t('HOLI', 'Bagel Fat One', 150, grad('h', '#ff006e', '#ffbe0b', '#3a86ff', '#8338ec'), 0, -20, { fx: line('#ffffff', 40), sh: ['#3d0019', 0, 6, 8] }),
+      t('play with colours', 'Gochi Hand', 46, '#8338ec', 40, 80, { a: -4 })] },
+    { name: 'Eid Mubarak', tags: 'festival eid mubarak holiday gold greeting', l: [
+      t('Eid', 'Great Vibes', 120, GOLD, 0, -40, { sh: ['rgba(0,0,0,0.25)', 4, 2, 3] }),
+      t('MUBARAK', 'Cinzel', 56, '#1b4332', 0, 55, { w: '700', cs: 500 })] },
+    { name: 'Valentine', tags: 'holiday valentine love heart romance february', l: [
+      t('be mine', 'Damion', 110, '#e63946', 0, -25, { fx: line('#ffffff', 50), sh: ['#ffb3c1', 0, 5, 7] }),
+      t('VALENTINE', 'Montserrat', 30, '#ffffff', 0, 65, { w: '800', cs: 400, fx: label('#ff8fab', 100) })] },
+    { name: 'Hello spring', tags: 'holiday spring season flowers fresh pastel', l: [
+      t('hello', 'Playball', 90, '#f28482', -90, -70, { a: -6 }),
+      t('SPRING', 'Rammetto One', 100, '#84a59d', 0, 35, { fx: line('#ffffff', 40), sh: ['#f6bd60', 0, 5, 7] })] },
+    { name: 'Thanksgiving', tags: 'holiday thanksgiving autumn grateful family dinner', l: [
+      t('give', 'Yellowtail', 90, '#bc6c25', -90, -70, { a: -6 }),
+      t('THANKS', 'Alfa Slab One', 100, '#6f1d1b', 0, 40, { fx: deep('#dda15e', 16) })] },
+
+    /* ---- Real estate and shops ---- */
+    { name: 'Just listed', tags: 'real estate just listed home house property', l: [
+      t('JUST', 'Montserrat', 40, '#ffffff', -120, -70, { w: '800', cs: 300, fx: label('#1d3557', 0, 45) }),
+      t('LISTED', 'Playfair Display', 110, '#1d3557', 0, 10, { w: '900' }),
+      t('3 BED . 2 BATH', 'Montserrat', 24, '#e63946', 0, 85, { w: '700', cs: 300 })] },
+    { name: 'Open house', tags: 'real estate open house home tour sunday', l: [
+      t('open', 'Damion', 90, '#2a9d8f', -60, -50, { a: -6 }),
+      t('HOUSE', 'Staatliches', 120, '#264653', 20, 40, { cs: 200 })] },
+    { name: 'Now open', tags: 'shop now open store opening business', l: [
+      t('NOW', 'Paytone One', 80, '#ffffff', -60, -55, { a: -5, fx: label('#00a86b', 30, 45) }),
+      t('OPEN', 'Paytone One', 140, '#00a86b', 20, 40, { fx: line('#ffffff', 35), sh: ['#004d33', 0, 6, 8] })] },
+    { name: 'Coming soon', tags: 'shop coming soon teaser launch store', l: [
+      t('coming', 'Poiret One', 80, '#111111', 0, -50, { cs: 300 }),
+      t('SOON', 'Syne', 130, '#111111', 0, 40, { w: '800', fx: ['echo', { color: '#7b2cff', offset: 25 }] })] },
+    { name: 'Best seller', tags: 'shop best seller badge product top', l: [
+      box(260, 260, '#ffd60a', 0, 0, { r: 130 }),
+      t('BEST', 'Bowlby One', 60, '#111111', 0, -40),
+      t('SELLER', 'Bowlby One', 50, '#e63946', 0, 25),
+      t('TOP PICK', 'Montserrat', 18, '#111111', 0, 80, { w: '800', cs: 300 })] },
+    { name: 'Handmade', tags: 'shop handmade craft small business artisan', l: [
+      t('handmade', 'Homemade Apple', 70, '#9c6644', 0, -30),
+      t('WITH LOVE', 'Special Elite', 40, '#7f5539', 0, 50, { cs: 300 })] },
+
+    /* ---- Quotes ---- */
+    { name: 'Dream big', tags: 'quote dream big motivation inspire', l: [
+      t('dream', 'Damion', 100, '#7b2cff', -40, -45, { a: -6 }),
+      t('BIG', 'Rubik Mono One', 140, '#ff2e93', 30, 45, { fx: ['echo', { color: '#7b2cff', offset: 30 }] })] },
+    { name: 'You got this', tags: 'quote you got this motivation encourage', l: [
+      t('you got', 'Caveat', 70, '#111111', -60, -55, { w: '700', a: -5 }),
+      t('THIS!', 'Lilita One', 130, '#ffbe0b', 30, 35, { a: -4, fx: line('#111111', 35), sh: ['#111111', 0, 6, 8] })] },
+    { name: 'Keep going', tags: 'quote keep going motivation fitness', l: [
+      t('KEEP', 'Teko', 120, '#111111', 0, -50, { w: '700', cs: 300 }),
+      t('GOING', 'Teko', 120, '#3a86ff', 0, 50, { w: '700', cs: 300, sh: ['#ffd60a', 0, 6, 6] })] },
+    { name: 'Less is more', tags: 'quote less is more minimal simple', l: [
+      t('less is', 'Cormorant Garamond', 70, '#333333', 0, -40, { it: 1 }),
+      t('MORE', 'Montserrat', 90, '#333333', 0, 40, { w: '500', cs: 800 })] },
+    { name: 'Good things take time', tags: 'quote good things take time patience', l: [
+      t('good things', 'Yeseva One', 70, '#6d3b47', 0, -45),
+      t('take time', 'Damion', 80, '#b5838d', 30, 40, { a: -4 })] },
+
+    /* ---- Tech ---- */
+    { name: 'Ship it', tags: 'tech ship it startup launch developer code', l: [
+      t('SHIP', 'Space Grotesk', 130, '#111111', -70, -40, { w: '700' }),
+      t('IT', 'Space Grotesk', 130, '#ffffff', 175, -40, { w: '700', fx: label('#3a86ff', 20, 25) }),
+      t('// v2.0 is live', 'JetBrains Mono', 32, '#3a86ff', 20, 60, { w: '700' })] },
+    { name: 'AI powered', tags: 'tech ai powered smart future gradient', l: [
+      t('AI', 'Syne', 160, grad('d', '#7b2cff', '#00c2ff'), -170, 0, { w: '800' }),
+      t('POWERED', 'Space Grotesk', 46, '#111111', 110, -20, { w: '700', cs: 200 }),
+      t('smarter tools', 'Caveat', 44, '#7b2cff', 110, 40, { w: '700' })] },
+    { name: 'Hackathon', tags: 'tech hackathon coding event developer dark neon', l: [
+      box(600, 300, '#0d1117', 0, 0, { r: 20 }),
+      t('<HACK>', 'Space Mono', 80, '#39ff14', 0, -40, { w: '700', fx: ['neon', { intensity: 45 }] }),
+      t('48 HOURS', 'Audiowide', 44, '#ffffff', 0, 55, { cs: 300 })] },
+    { name: 'Cyber week', tags: 'tech cyber week sale deals dark glitch', l: [
+      box(560, 300, '#10002b', 0, 0, { r: 20 }),
+      t('CYBER', 'Orbitron', 90, '#ff2ecf', 0, -40, { w: '900', fx: ['glitch', { offset: 16 }] }),
+      t('WEEK', 'Orbitron', 70, '#00e5ff', 0, 55, { w: '700', cs: 500 })] },
+
+    /* ---- Art deco and night ---- */
+    { name: 'Jazz night', tags: 'art deco jazz night music club elegant dark gold', l: [
+      box(520, 340, '#111111', 0, 0, { r: 8 }),
+      t('JAZZ', 'Limelight', 120, GOLD, 0, -35),
+      t('night', 'Parisienne', 70, '#ffffff', 60, 60, { a: -5 })] },
+    { name: 'Cocktail hour', tags: 'art deco cocktail hour bar drinks happy hour', l: [
+      t('cocktail', 'Poiret One', 90, '#2a9d8f', 0, -40, { cs: 200 }),
+      t('HOUR', 'Limelight', 100, '#e76f51', 0, 45)] },
+    { name: 'The grand', tags: 'art deco grand hotel elegant gold classic', l: [
+      t('THE', 'Poiret One', 40, '#111111', 0, -85, { cs: 800 }),
+      t('GRAND', 'Yeseva One', 120, GOLD, 0, -5, { sh: ['rgba(0,0,0,0.3)', 3, 2, 3] }),
+      t('EST. 1925', 'Poiret One', 30, '#111111', 0, 75, { cs: 600 })] },
+
+    /* ---- Pets ---- */
+    { name: 'Adopt me', tags: 'pets adopt me dog cat rescue shelter', l: [
+      t('ADOPT', 'Titan One', 110, '#ff924c', 0, -40, { fx: line('#ffffff', 45), sh: ['#7f2704', 0, 6, 8] }),
+      t('me!', 'Gochi Hand', 80, '#6a4c93', 120, 50, { a: -8 })] },
+    { name: 'Good boy', tags: 'pets good boy dog puppy cute', l: [
+      t('good', 'Pacifico', 80, '#3a86ff', -60, -50, { a: -8 }),
+      t('BOY', 'Bagel Fat One', 140, '#ffbe0b', 20, 35, { fx: line('#3a86ff', 40), sh: ['#03045e', 0, 6, 8] })] },
+    { name: 'Cat cafe', tags: 'pets cat cafe coffee cute', l: [
+      t('cat', 'Chewy', 120, '#6d597a', -50, -35, { a: -6 }),
+      t('CAFE', 'Comfortaa', 70, '#ffffff', 60, 55, { w: '700', cs: 300, fx: label('#e56b6f', 100, 50) })] },
+
+    /* ---- Sport extra ---- */
+    { name: 'Game day', tags: 'sport game day team match basketball', l: [
+      t('GAME', 'Teko', 140, '#ff6b00', 0, -50, { w: '700', fx: deep('#111111', 18) }),
+      t('DAY', 'Teko', 140, '#111111', 0, 60, { w: '700', cs: 300 })] },
+    { name: 'Finish line', tags: 'sport finish line marathon race run', l: [
+      t('FINISH', 'Racing Sans One', 100, '#111111', 0, -40, { a: -5 }),
+      t('LINE', 'Racing Sans One', 100, '#ffffff', 40, 50, { a: -5, fx: label('#00a86b', 10, 35) })] },
+    { name: 'Champions', tags: 'sport champions winners trophy gold', l: [
+      t('2027', 'Teko', 60, '#111111', 0, -90, { w: '700', cs: 600 }),
+      t('CHAMPIONS', 'Passion One', 100, GOLD, 0, -5, { w: '700', fx: line('#111111', 25) }),
+      t('WE DID IT', 'Montserrat', 26, '#ffffff', 0, 80, { w: '800', cs: 300, fx: label('#111111', 100) })] },
+
+    /* ---- Typewriter and minimal ---- */
+    { name: 'Dear diary', tags: 'typewriter dear diary journal notes vintage', l: [
+      t('Dear diary,', 'Special Elite', 70, '#333333', 0, -30),
+      t('today was good', 'Homemade Apple', 40, '#e63946', 40, 50, { a: -3 })] },
+    { name: 'Top secret', tags: 'typewriter top secret stamp spy confidential', l: [
+      t('TOP SECRET', 'Special Elite', 70, '#ffffff', 0, -20, { a: -6, fx: label('#c1121f', 6, 30) }),
+      t('file no. 27', 'Special Elite', 32, '#333333', 60, 60)] },
+    { name: 'Minimal studio', tags: 'minimal studio clean simple brand logo', l: [
+      t('studio', 'Syne', 100, '#111111', 0, -15, { w: '800' }),
+      t('DESIGN . BRAND . WEB', 'Montserrat', 20, '#777777', 0, 55, { w: '600', cs: 500 })] },
+    { name: 'Note to self', tags: 'minimal note to self reminder highlighter', l: [
+      t('note to self:', 'Gochi Hand', 60, '#111111', -40, -40),
+      t('drink water', 'Patrick Hand', 70, '#111111', 20, 35, { fx: label('#a0e7e5', 0, 25) })] }
   ];
 
   function fillOf(c) {
