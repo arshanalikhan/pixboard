@@ -90,10 +90,27 @@
     });
   };
   function renderCombos() {
-    var cg = $('#comboGrid'), q = ($('#textSearch').value || '').toLowerCase();
+    var cg = $('#comboGrid'), q = ($('#textSearch').value || '').toLowerCase().trim();
     cg.innerHTML = '';
-    PB_FONTS.pairs.forEach(function (c) {
-      if (q && (c.a[0] + ' ' + c.b[0] + ' ' + c.name).toLowerCase().indexOf(q) === -1) return;
+    var shown = 0;
+    // Styled combinations first: layered, colourful text drawn as a picture of the real result.
+    if (window.PB_COMBOS) PB_COMBOS.list.forEach(function (c) {
+      if (!PB_COMBOS.matches(c, q)) return;
+      shown++;
+      var b = h('button', { class: 'combo-card styled', title: c.name });
+      var cap = h('span', { class: 'combo-wait', text: c.name });
+      b.appendChild(cap);
+      PB_COMBOS.thumbnail(c).then(function (src) {
+        var img = new Image(); img.alt = c.name; img.src = src; img.draggable = false;
+        cap.replaceWith(img);
+      }).catch(function () {});
+      b.addEventListener('click', function () { PB_COMBOS.add(c); });
+      cg.appendChild(b);
+    });
+    var pairs = PB_FONTS.pairs.filter(function (c) { return !q || (c.a[0] + ' ' + c.b[0] + ' ' + c.name + ' ' + c.a[2] + ' ' + c.b[2]).toLowerCase().indexOf(q) > -1; });
+    if (pairs.length) cg.appendChild(h('h4', { class: 'combo-sub', text: 'Simple font pairings' }));
+    pairs.forEach(function (c) {
+      shown++;
       var b = h('button', { class: 'combo-card', title: c.a[0] + ' and ' + c.b[0] });
       var w1 = c.a[1] === 'normal' ? '400' : c.a[1] === 'bold' ? '700' : c.a[1];
       b.innerHTML = '<div class="c1"></div><div class="c2"></div>';
@@ -103,12 +120,16 @@
       cg.appendChild(b);
     });
     if (q) {
-      PB_FONTS.list.filter(function (f) { return f[0].toLowerCase().indexOf(q) > -1; }).slice(0, 12).forEach(function (f) {
+      var fonts = PB_FONTS.list.filter(function (f) { return f[0].toLowerCase().indexOf(q) > -1; }).slice(0, 12);
+      if (fonts.length) cg.appendChild(h('h4', { class: 'combo-sub', text: 'Fonts' }));
+      fonts.forEach(function (f) {
+        shown++;
         var b = h('button', { class: 'combo-card font-only' });
         b.textContent = f[0]; b.style.fontFamily = '"' + f[0] + '"';
         b.addEventListener('click', function () { PB.addTextPreset('subheading', f[0]); });
         cg.appendChild(b);
       });
+      if (!shown) cg.appendChild(h('p', { class: 'muted small combo-sub', text: 'No combinations or fonts match "' + q + '".' }));
     }
   }
   $('#textSearch').addEventListener('input', renderCombos);
