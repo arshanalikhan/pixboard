@@ -531,13 +531,19 @@
     if (q && window.PIX_TPL_RANK) items = window.PIX_TPL_RANK(items, q);
     $('#tplCount').textContent = items.length.toLocaleString() + ' template' + (items.length === 1 ? '' : 's');
     var grid = $('#homeTplGrid'); grid.innerHTML = '';
-    if (!items.length) { grid.appendChild(h('p', { class: 'muted', text: 'No templates match. Try another word or clear a filter.' })); return; }
+    if (!items.length) { grid.classList.remove('masonry'); grid.appendChild(h('p', { class: 'muted', text: 'No templates match. Try another word or clear a filter.' })); return; }
+    grid.classList.add('masonry');
+    homeCols = homeColumns();
     PB.renderInChunks(grid, items, function (t) {
       var card = PB.templateCard(t, function () { nav('#/template/' + t.id); });
       card.appendChild(h('span', { class: 'tc-type', text: t.typeName }));
       return card;
-    }, { size: 30 });
+    }, { size: 30, masonry: homeCols, extra: 0.3 });
   }
+  // Columns for the home template grid: about 216px each, two to five.
+  var homeCols = 0;
+  function homeColumns() { var w = $('#homeTplGrid').clientWidth || window.innerWidth; return w < 560 ? 2 : Math.max(2, Math.min(5, Math.floor((w + 16) / 216))); }
+  window.addEventListener('resize', PB.debounce(function () { if (mode === 'home' && homeCols && homeColumns() !== homeCols) renderHomeTemplates(); }, 250));
   PB.renderHomeTemplates = function () { if (mode === 'home') renderHomeTemplates(); else $('#homeTplGrid').innerHTML = ''; };
   $('#homeSearch').addEventListener('input', PB.debounce(function () { renderDesigns(); renderHomeTemplates(); }, 180));
   $('#homeTplSize').addEventListener('change', function () { renderHomeTemplates(); });
