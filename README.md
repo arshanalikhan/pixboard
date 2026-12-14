@@ -17,7 +17,7 @@ Live: https://arshanalikhan.github.io/pixboard/
 - Pages: add, duplicate, reorder by dragging, delete, page titles, speaker notes, grid view
 - Templates for every size, applied to the current page and fitted to your size
 - Elements: shapes, lines and arrows, about 2,000 icons, emoji stickers, photo frames, photo grids, charts, tables and QR codes
-- Text: 83 fonts, 16 font combinations, brand fonts, size, color, bold, italic, underline, strikethrough, uppercase, alignment, lists, spacing, curved and warped text (wave, flag, rise, bulge, pinch) and effects (shadow, lift, hollow, splice, outline, echo, glitch, neon, background, glow)
+- Text: 103 fonts, 79 colorful text combinations (layered words with labels, outlines, 3D, neon, gradients and color blocks, all still editable) plus 16 simple font pairings, brand fonts, size, color, bold, italic, underline, strikethrough, uppercase, alignment, lists, spacing, curved and warped text (wave, flag, rise, bulge, pinch) and effects (shadow, lift, hollow, splice, outline, echo, glitch, neon, background, glow)
 - Photos: free stock photo search, uploads (drag and drop or paste), replace a photo in place, crop with ratios and straighten, flip, shape masks, rounded corners and set as background
 - Edit image: 23 filters with intensity; adjustments for white balance, light, color and texture (temperature, tint, brightness, contrast, highlights, shadows, whites, blacks, vibrance, saturation, hue, clarity, sharpness, vignette); auto adjust; color edit for the photo's main colors; invert
 - Selective edits: adjust only the foreground, only the background, or an area you brush
