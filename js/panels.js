@@ -238,15 +238,19 @@
   // Show templates in pages of 40, adding more as the list scrolls into view.
   PB.renderInChunks = function (grid, items, makeCard, opts) {
     opts = opts || {};
-    var i = 0, size = opts.size || 40, cols = null, hts = [0, 0];
+    var i = 0, size = opts.size || 40, cols = null, hts = [], extra = opts.extra || 0.15;
     if (grid._chunkObs) { grid._chunkObs.disconnect(); grid._chunkObs = null; }
-    if (opts.masonry) { cols = [h('div', { class: 'tcol' }), h('div', { class: 'tcol' })]; grid.appendChild(cols[0]); grid.appendChild(cols[1]); }
+    // Masonry fills the shortest column next, so the first row holds the first results in order.
+    if (opts.masonry) {
+      cols = [];
+      for (var n = opts.masonry === true ? 2 : opts.masonry, k = 0; k < n; k++) { cols.push(h('div', { class: 'tcol' })); hts.push(0); grid.appendChild(cols[k]); }
+    }
     var sentinel = h('div', { class: 'tpl-more', 'aria-hidden': 'true' });
     function more() {
       var end = Math.min(items.length, i + size);
       for (; i < end; i++) {
         var t = items[i], card = makeCard(t);
-        if (cols) { var c = hts[0] <= hts[1] ? 0 : 1; cols[c].appendChild(card); hts[c] += t.h / t.w + 0.15; }
+        if (cols) { var c = 0; for (var m = 1; m < hts.length; m++) if (hts[m] < hts[c]) c = m; cols[c].appendChild(card); hts[c] += t.h / t.w + extra; }
         else grid.insertBefore(card, sentinel.parentNode === grid ? sentinel : null);
       }
       if (i >= items.length) { obs.disconnect(); if (sentinel.parentNode) sentinel.parentNode.removeChild(sentinel); }

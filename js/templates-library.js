@@ -3680,7 +3680,333 @@
   /* Photo templates for every other topic: each topic's own words over free Pexels photos (credits in PHOTO_CREDITS.md). */
   var D = window.PIX_TPL_DATA; if (!D || !D.photoKit || !D.topicLog) return;
   var PK = D.photoKit, ST = PK.styles; /* SPORTY, FESTIVE, PARTY, CALM, PRO */
-  var PX = {"jungle forest":[12273085,16628652,12186850,34854628,14013575,2336788,13803167,8387277,35930887,36523817],"school schools":[33415745,29659894,37476309,8617765,8141591,8423020,5212703,8923036,27093999,8423431],"volleyball beach":[14953188,12169045,30155568,6180430,6180399,17969765,19760805,6180392,22636435,27965328],"baseball softball":[26890858,12783350,163390,5184706,11901412,11901406,26890866,5184676],"hockey field":[6469035,6468928,6468923,6847602,6468938,6468601,38553413,34383777,13978860,35280848],"rugby american":[13142768,40515607,39704273,39703728,8530366,23947874,35102692,39829513,41018255],"table tennis":[38446271,40213154,40213147,38446229,33844643,33063727,709134,29548834,187329,13793163],"swimming swim":[18092431,36018788,6011880,8688609,18353095,40719514,30191394,30191397,14761078],"cycling cycle":[4758574,26726124,32884236,20500968,5807683,38393026,22765381,5807751,21588830,13358009],"yoga meditation":[15641820,3822454,35630584,13173120,29490926,14133435,10112444,8939959,36715238,40213768],"boxing boxer":[31403621,8745178,27302386,6740342,5424583,6699106,5535931,6456308],"martial arts":[6005463,6005459,8042000,9651851,10655527,10655516,15937400,8038507,33396517],"golf golfer":[7758348,38893195,38893196,37825484,9207749,36818362,6573260,11789585,137523,15877103],"chess board":[5960157,6202994,7021075,30182768,13799330,4800923,7416846,957312,136351,9501388],"esports gaming":[7862493,19012057,7858742,9072216,28993069,28993061,28993064,33888375,30469973],"kabaddi raid":[5217416,5217422,10228030,10019595,10347115,10079143,33227831,33531982],"athletics track":[8533636,8533779,18502968,8454925,37718513,8533790,10516108,34985567,10023188],"skating roller":[36678661,34402745,30933662,16767210,8734242,8733442,36678658,4737507,40431257],"surfing surf":[37606687,4591899,5007332,4591948,8799442,15875334,30158537,4611990,36428080],"archery bow":[16561360,6669224,6669227,33658887,6540679,6655613,6540726,6540729,6669394],"tournament championship":[6532380,6565248,38249219,6345327,31825809,38155492,35018096,6250930,34922072,29037243],"coaching coach":[6767224,8941569,39423323,38761310,15018955,7847888,32101180,6767336,32688082],"ramadan ramzan":[30313020,7956579,37115811,37115828,30859026,8758367,30868033,9127571,16067094,7427845],"halloween spooky":[18676949,28870076,5859785,5859782,29209410,5859586,5859584,5859561,9147706],"thanksgiving autumn":[11436366,701762,28881582,29029217,29007988,6073197,5876728,28561927,30240710,6554663],"lunar new":[19121466,30125651,16133738,37272344,6747363,7364211,34443046,5982949,15168451,32432993],"navratri garba":[17264037,18983063,29492764,18983041,34783845,8819317,29403685,39636556],"onam pongal":[38783396,34065634,31154802,18289217,8566097,38783573,33639630,38783483,33744275],"makar sankranti":[31358776,36676545,40441765,37264428,37512022,37033097,36985951,36676524,40441768],"easter bunny":[20821490,4108646,16153977,23512305,31444855,36861029,6598528,11940316,31155558],"independence day":[11958963,30649312,33468572,30476773,13225044,30475948,8489798,4108429,4108497],"hanukkah chanukah":[4038237,6150917,4033480,712325,6184953,6115298,6114560,6115925,6184489,6115924],"raksha bandhan":[38036019,13180094,13182150,12992568,18231728,18231729,7686386,27892245,18231731],"ganesh chaturthi":[33643802,28206212,10702312,29761594,38296716,40476728,28304899,9506889,10703196],"winter holidays":[5469778,41471357,35467173,35020768,35212374,5725836,19678620,35096937,34919459],"summer holidays":[324574,36838581,8455817,14368911,37870954,18353021,8455963,9259588,1712854],"festival greetings":[36513643,36651887,31559552,35093628,39493986,3810885,8887296,36950762,15302990,634618],"christmas gift":[6102142,29463054,34932733,5469794,34944548,6087540,14669206,6334621,5469753],"graduation graduate":[8106623,7972742,7713518,8106665,7944181,7713343,8106627,38846536,9829305,38846535],"back to":[8500353,37098586,37580640,13198519,5445616,8499594,16613920,5124906],"hiring job":[5439379,5439152,7644081,5439455,5439368,4225927,7643739,36733328,4226120],"webinar online":[8512178,3783110,5486096,7807108,7681019,6414713,6193572,5956918],"podcast episode":[31213674,31236103,5399014,27869524,39023274,33923585,6892700,5399030],"bakery cake":[39353245,38959004,3341067,38456849,30510114,28826563,14774815,3082785,10513887],"salon hair":[8867400,3993320,23349912,20046793,7195805,6487888,35844833,10028673,3993308],"clinic doctor":[32115957,7578811,19963167,6749778,5214965,6749773,32115962,5214968,27666717,7446987],"charity donate":[6646926,6646918,6646916,7156162,6646952,6646941,36713461,7156163,36713467],"photography photographer":[39283772,13827131,10972243,2505377,3584932,35270215,14122231,17728531,16135635,7205938],"real estate":[20296321,18078684,6342356,11014232,16370153,1438832,40319252,33213827,3958954],"pets dog":[32106865,9428235,8434696,38325079,8434605,5264088,29932030,20329050,32679682,16395147],"workshop class":[39722525,40573912,9850083,36979662,5531634,9853459,7181107,17315935],"car sale":[8498039,5731332,26834313,33253286,17342616,28287484,3753039,2810267,31175534,4827666],"farmers market":[868110,12956002,2924427,27173521,12969053,12394062,1635330,9127141,27052301,2383315],"shop sale":[31266794,30294811,38171767,9659846,3294472,37713979,14534753,40987873,33701974,41322509],"garden gardening":[38658640,6231862,7656453,7156439,4920272,5218004,38673905,5622467,12143081,36812098],"announcement news":[8898861,17619961,5935755,20081477,12357435,12984940,8638302,27427564],"tips ideas":[9040482,15483356,7718656,7439131,15483499,5712576,12561284,7583440,346731],"art class":[19598121,5756952,15685987,5757076,5757080,6925325,39178048,34721291,39205323,36764907],"cooking class":[32809021,6287459,36874496,6294463,8629103,6910727,3785706,5446785,6294418,36904788],"building buildings":[17729218,33410957,3882638,3137050,31500951,3137038,3137047,39228741,31012625,15290455],"college colleges":[5537996,5537982,7972354,6147143,7972544,5538000,6684600,6146977,7972542],"city cities":[5058118,16827297,2246476,7282788,10302423,15829235,18893526,373912,5132764],"memories memory":[1989747,3617568,17951025,17950967,19040558,1596882,3617531,1581711,17881206,10759013],"happy happiness":[30682919,40688414,819844,6786671,15463925,19236771,22303853],"sad sadness":[6669802,8973200,4447119,5202552,3209136,8727461,9902137,8588905,33265481,8071309],"rain rainy":[25961352,12542146,37557215,13594133,10593524,12348815,19116705,15033902,11585797,15034052],"animals animal":[26727614,20053492,12792487,19289098,35652350,28614276,30070549,32932231,10863273,29795332],"birds bird":[34589996,14865936,30177995,5116569,6819011,18631735,30102895,41334137,33693481,36039219],"flowers flower":[40234150,8920389,36778679,16997489,11729586,28954309,35678159,31739469,783413,38524143],"plants plant":[9507280,9412363,9414322,9414403,4505164,9724431,14534666,10894356,4503867,9413697],"mountains mountain":[33999682,19961158,14074626,14593926,10757816,3218443,18297445,34448034,15277972,33603099],"earth environment":[30596291,30596303,30596223,30596225,30596214,30596239,30596246,30596237],"space rocket":[13344256,18507018,956999,38337913,33630927,38565212,16002199,11748527,27103771,27414216],"friends friendship":[27869785,3764547,5663138,5506092,29334169,5449172,29563013,5506091,2612836,12807372],"family families":[32842395,40462717,38809379,38407506,35245328,5640438,18857314,31156736,37409074,25695907],"boy boys":[19017275,32272131,32330792,31994652,38245944,41014468,12809509,12943586,38915548],"girl girls":[7139042,11369561,670244,40702411,27467920,11472101,37653534,2491110,37629591,8227991],"love romance":[29377845,13989549,34193922,29382406,4148975,6712046,12163465,1927242,38048311,32439850],"summer summertime":[38259971,8531053,36468248,38787572,13270762,38259969,4577018,30363420,8658637],"winter cold":[19390783,20318968,20281802,6633884,6671840,35713204,37080318,11456670,29957326,35894522],"spring springtime":[16819443,20800356,20248901,32100132,37669998,12046870,8918294,35579199,36401260,31914266],"autumn fall":[19032913,34318891,20680807,28846992,19036207,29201444,18148208,34613874,6540763,1587280],"roads road":[12676275,18048834,16982346,9687802,8860492,8381615,11373628,12377553,13178602,7381786],"infrastructure bridge":[11579004,16309117,28674737,27018689,21273650,31626587,17886383,32821664],"construction builder":[32716845,4170184,37687676,15545122,3818947,6309085,36096169,12314551,30832160,14546924],"transport bus":[30405834,7065563,28537128,39794255,15687687,28757904,35041939,14567020,35778900,16469994],"hospital clinic":[31499386,33812025,6129152,6129232,6129234,4421486,6129691,6010928],"union unions":[11293626,901941,34670929,11757184,31090812,33694026,36574302,5667685,15393153,8058969,4630678,8008669],"partnership deal":[33175650,8112186,9870223,13116381,7792841,9951885,6773517,8441789,7979601,9301860],"teacher teachers":[8423069,8617627,5212340,4173338,22616347,8423062,5212350,8423011,6981004,5212342]};
+  var PX = {"jungle forest":[12273085,16628652,12186850,34854628,14013575,2336788,13803167,8387277,35930887,36523817],"school schools":[33415745,29659894,37476309,8617765,8141591,8423020,5212703,8923036,27093999,8423431],"volleyball beach":[14953188,12169045,30155568,6180430,6180399,17969765,19760805,6180392,22636435,27965328],"baseball softball":[26890858,12783350,163390,5184706,11901412,11901406,26890866,5184676],"hockey field":[6469035,6468928,6468923,6847602,6468938,6468601,38553413,34383777,13978860,35280848],"rugby american":[13142768,40515607,39704273,39703728,8530366,23947874,35102692,39829513,41018255],"table tennis":[38446271,40213154,40213147,38446229,33844643,33063727,709134,29548834,187329,13793163],"swimming swim":[18092431,36018788,6011880,8688609,18353095,40719514,30191394,30191397,14761078],"cycling cycle":[4758574,26726124,32884236,20500968,5807683,38393026,22765381,5807751,21588830,13358009],"yoga meditation":[15641820,3822454,35630584,13173120,29490926,14133435,10112444,8939959,36715238,40213768],"boxing boxer":[31403621,8745178,27302386,6740342,5424583,6699106,5535931,6456308],"martial arts":[6005463,6005459,8042000,9651851,10655527,10655516,15937400,8038507,33396517],"golf golfer":[7758348,38893195,38893196,37825484,9207749,36818362,6573260,11789585,137523,15877103],"chess board":[5960157,6202994,7021075,30182768,13799330,4800923,7416846,957312,136351,9501388],"esports gaming":[7862493,19012057,7858742,9072216,28993069,28993061,28993064,33888375,30469973],"kabaddi raid":[5217416,5217422,10228030,10019595,10347115,10079143,33227831,33531982],"athletics track":[8533636,8533779,18502968,8454925,37718513,8533790,10516108,34985567,10023188],"skating roller":[36678661,34402745,30933662,16767210,8734242,8733442,36678658,4737507,40431257],"surfing surf":[37606687,4591899,5007332,4591948,8799442,15875334,30158537,4611990,36428080],"archery bow":[16561360,6669224,6669227,33658887,6540679,6655613,6540726,6540729,6669394],"tournament championship":[6532380,6565248,38249219,6345327,31825809,38155492,35018096,6250930,34922072,29037243],"coaching coach":[6767224,8941569,39423323,38761310,15018955,7847888,32101180,6767336,32688082],"ramadan ramzan":[30313020,7956579,37115811,37115828,30859026,8758367,30868033,9127571,16067094,7427845],"halloween spooky":[18676949,28870076,5859785,5859782,29209410,5859586,5859584,5859561,9147706],"thanksgiving autumn":[11436366,701762,28881582,29029217,29007988,6073197,5876728,28561927,30240710,6554663],"lunar new":[19121466,30125651,16133738,37272344,6747363,7364211,34443046,5982949,15168451,32432993],"navratri garba":[17264037,18983063,29492764,18983041,34783845,8819317,29403685,39636556],"onam pongal":[38783396,34065634,31154802,18289217,8566097,38783573,33639630,38783483,33744275],"makar sankranti":[31358776,36676545,40441765,37264428,37512022,37033097,36985951,36676524,40441768],"easter bunny":[20821490,4108646,16153977,23512305,31444855,36861029,6598528,11940316,31155558],"independence day":[11958963,30649312,33468572,30476773,13225044,30475948,8489798,4108429,4108497],"hanukkah chanukah":[4038237,6150917,4033480,712325,6184953,6115298,6114560,6115925,6184489,6115924],"raksha bandhan":[38036019,13180094,13182150,12992568,18231728,18231729,7686386,27892245,18231731],"ganesh chaturthi":[33643802,28206212,10702312,29761594,38296716,40476728,28304899,9506889,10703196],"winter holidays":[5469778,41471357,35467173,35020768,35212374,5725836,19678620,35096937,34919459],"summer holidays":[324574,36838581,8455817,14368911,37870954,18353021,8455963,9259588,1712854],"festival greetings":[36513643,36651887,31559552,35093628,39493986,3810885,8887296,36950762,15302990,634618],"christmas gift":[6102142,29463054,34932733,5469794,34944548,6087540,14669206,6334621,5469753],"graduation graduate":[8106623,7972742,7713518,8106665,7944181,7713343,8106627,38846536,9829305,38846535],"back to":[8500353,37098586,37580640,13198519,5445616,8499594,16613920,5124906],"hiring job":[5439379,5439152,7644081,5439455,5439368,4225927,7643739,36733328,4226120],"webinar online":[8512178,3783110,5486096,7807108,7681019,6414713,6193572,5956918],"podcast episode":[31213674,31236103,5399014,27869524,39023274,33923585,6892700,5399030],"bakery cake":[39353245,38959004,3341067,38456849,30510114,28826563,14774815,3082785,10513887],"salon hair":[8867400,3993320,23349912,20046793,7195805,6487888,35844833,10028673,3993308],"clinic doctor":[32115957,7578811,19963167,6749778,5214965,6749773,32115962,5214968,27666717,7446987],"charity donate":[6646926,6646918,6646916,7156162,6646952,6646941,36713461,7156163,36713467],"photography photographer":[39283772,13827131,10972243,2505377,3584932,35270215,14122231,17728531,16135635,7205938],"real estate":[20296321,18078684,6342356,11014232,16370153,1438832,40319252,33213827,3958954],"pets dog":[32106865,9428235,8434696,38325079,8434605,5264088,29932030,20329050,32679682,16395147],"workshop class":[39722525,40573912,9850083,36979662,5531634,9853459,7181107,17315935],"car sale":[8498039,5731332,26834313,33253286,17342616,28287484,3753039,2810267,31175534,4827666],"farmers market":[868110,12956002,2924427,27173521,12969053,12394062,1635330,9127141,27052301,2383315],"shop sale":[31266794,30294811,38171767,9659846,3294472,37713979,14534753,40987873,33701974,41322509],"garden gardening":[38658640,6231862,7656453,7156439,4920272,5218004,38673905,5622467,12143081,36812098],"announcement news":[8898861,17619961,5935755,20081477,12357435,12984940,8638302,27427564],"tips ideas":[9040482,15483356,7718656,7439131,15483499,5712576,12561284,7583440,346731],"art class":[19598121,5756952,15685987,5757076,5757080,6925325,39178048,34721291,39205323,36764907],"cooking class":[32809021,6287459,36874496,6294463,8629103,6910727,3785706,5446785,6294418,36904788],"building buildings":[17729218,33410957,3882638,3137050,31500951,3137038,3137047,39228741,31012625,15290455],"college colleges":[5537996,5537982,7972354,6147143,7972544,5538000,6684600,6146977,7972542],"city cities":[5058118,16827297,2246476,7282788,10302423,15829235,18893526,373912,5132764],"memories memory":[1989747,3617568,17951025,17950967,19040558,1596882,3617531,1581711,17881206,10759013],"happy happiness":[30682919,40688414,819844,6786671,15463925,19236771,22303853],"sad sadness":[6669802,8973200,4447119,5202552,3209136,8727461,9902137,8588905,33265481,8071309],"rain rainy":[25961352,12542146,37557215,13594133,10593524,12348815,19116705,15033902,11585797,15034052],"animals animal":[26727614,20053492,12792487,19289098,35652350,28614276,30070549,32932231,10863273,29795332],"birds bird":[34589996,14865936,30177995,5116569,6819011,18631735,30102895,41334137,33693481,36039219],"flowers flower":[40234150,8920389,36778679,16997489,11729586,28954309,35678159,31739469,783413,38524143],"plants plant":[9507280,9412363,9414322,9414403,4505164,9724431,14534666,10894356,4503867,9413697],"mountains mountain":[33999682,19961158,14074626,14593926,10757816,3218443,18297445,34448034,15277972,33603099],"earth environment":[30596291,30596303,30596223,30596225,30596214,30596239,30596246,30596237],"space rocket":[13344256,18507018,956999,38337913,33630927,38565212,16002199,11748527,27103771,27414216],"friends friendship":[27869785,3764547,5663138,5506092,29334169,5449172,29563013,5506091,2612836,12807372],"family families":[32842395,40462717,38809379,38407506,35245328,5640438,18857314,31156736,37409074,25695907],"boy boys":[19017275,32272131,32330792,31994652,38245944,41014468,12809509,12943586,38915548],"girl girls":[7139042,11369561,670244,40702411,27467920,11472101,37653534,2491110,37629591,8227991],"love romance":[29377845,13989549,34193922,29382406,4148975,6712046,12163465,1927242,38048311,32439850],"summer summertime":[38259971,8531053,36468248,38787572,13270762,38259969,4577018,30363420,8658637],"winter cold":[19390783,20318968,20281802,6633884,6671840,35713204,37080318,11456670,29957326,35894522],"spring springtime":[16819443,20800356,20248901,32100132,37669998,12046870,8918294,35579199,36401260,31914266],"autumn fall":[19032913,34318891,20680807,28846992,19036207,29201444,18148208,34613874,6540763,1587280],"roads road":[12676275,18048834,16982346,9687802,8860492,8381615,11373628,12377553,13178602,7381786],"infrastructure bridge":[11579004,16309117,28674737,27018689,21273650,31626587,17886383,32821664],"construction builder":[32716845,4170184,37687676,15545122,3818947,6309085,36096169,12314551,30832160,14546924],"transport bus":[30405834,7065563,28537128,39794255,15687687,28757904,35041939,14567020,35778900,16469994],"hospital clinic":[31499386,33812025,6129152,6129232,6129234,4421486,6129691,6010928],"union unions":[11293626,901941,34670929,11757184,31090812,33694026,36574302,5667685,15393153,8058969,4630678,8008669],"partnership deal":[33175650,8112186,9870223,13116381,7792841,9951885,6773517,8441789,7979601,9301860],"teacher teachers":[8423069,8617627,5212340,4173338,22616347,8423062,5212350,8423011,6981004,5212342],"exam exams":[40490251,7092579,7092593,7092581,771317,31155018,3807755,34526411,35545648,7683732,40259576,7092334],"library reading":[41514628,9572540,30484324,31390421,6549588,6549372,6281132,14917166],"math maths":[39190845,6325941,6238050,39191009,6238030,8197538,3781338,6325944,6256253,6256258],"mental health":[5979734,6669935,6669924,3958401,7176137,7176298,9064327,8559997,5336886,7579189,7579187,37331936,6888687,31112509,9032520,6707086],"pharmacy medicine":[9629685,16051964,19471014,14797864,31406904,19471016,7659891,14797855,3850712],"mothers day":[69104,4589461,18332326,5789190,32878346,38409254,40592839,27087130,7880815,7879460],"skincare skin":[12115040,6925496,7020247,5468646,30809943,7019484,3851665,8076231,6417924,17891765,3762890],"motivation success":[6120395,7793999,6250975,3779409,3799806,3778966,6668815,5286746,7793634],"fathers day":[37680736,4259702,34188868,105952,6624455,37792723,7322201,35688948,34146084,8573550,27177666],"children child":[5275834,3661452,8544494,8535146,36590336,10044349,39485366,19230217,17408540,5278823,19928160,29214469],"teen teens":[10505795,10484489,7236409,7236165,4127410,7243959,7243765],"men mens":[39559269,32329615,33448216,9992819,10123244,4625626,35157693,16997937,3998407],"elderly seniors":[41491930,10427839,37185455,11890769,33080796,37860614,13600750,40678540,17787672,23995605],"anniversary love":[15198293,7910654,6532979,7911316,7867767,6030172,10075092,29823308],"engagement engaged":[40559683,35218299,40436101,38274758,28491852,15445086,35315663,9451085,3244413],"wine winery":[17313073,7282898,11851422,19721743,7282942,7282899,21967056,7282935,14465764,7270545,33166888],"burger burgers":[33502810,36007382,15010285,5374420,40294660,4628466,2299981,34407507,31148909,4253700,4749403,8162589],"juice smoothie":[12119029,16096610,18286721,6990114,28117065,7303426,5912010,7656388],"vegan plant":[6327125,19647374,9218610,6327537,38972076,5182123,69482,6805066,27534737,29138860],"hotel resort":[34496701,36916378,39894364,14750394,39894362,39894345,7745929,28962539,34496702,7722164],"lake lakes":[27786306,17789895,36292272,36103492,17863811,5236230,37796954,16257101,12810456,7504909],"desert sand":[11377054,28911994,2106194,4405243,13118525,31415631,9968067,29147668,16908866,8227510,29147670],"horse horses":[13340063,13340061,15383579,13340057,13340069,10823059,13340068,13340067,13340074,27740073],"fish fishing":[15543254,27465442,39894309,33646306,10922532,27947011,28207764,294674,37634247],"agriculture farm":[41369948,29294526,34411687,25945334,16947354,18431220,35505766,38712514,11678442,8542956],"shoes sneakers":[5560288,4901935,30063866,15398044,5037306,13450843,11962269,9333372],"jewelry jewellery":[29043373,5301351,12753202,13155693,13340660,7314466,7314460,28933801,29013500,8886925,14587263,28933799],"india incredible":[33448397,8973669,37248607,6522109,29231350,17802005,8840836,37907473],"perfume fragrance":[10873814,9790391,23230653,15096784,1666405,40479988,13875783,36389336,31707005],"interior design":[32579238,9757618,33685860,35189707,33685863,38310837,41389841,37930117,12379606,39733041],"leadership leader":[7644016,8463151,684387,9034228,7433929,6285113,7643753,4872020,8730270,4872019,5647566,1367275],"election vote":[5926417,8846714,8846070,5926402,5926278,1550337,7103201,8847039,5926265,5935749,8846310],"law legal":[7781900,34817073,5668806,8112112,8111876,34078745,7876197,7876144,8112198,7876094],"police safety":[15476182,7714668,7714736,7714710,7714678,38339137,7714732,7714700],"army military":[19343572,17446392,12337624,41180655,33482336,33451097,34563452,12357501],"firefighter fire":[19487945,21838999,2030190,20659632,41210022,34136296,19832609,8215955,7039939,34136293],"pollution plastic":[15060366,16884368,27798146,9034663,27798144,9034661,12788174,12050526,19660768,9034664],"electric vehicle":[24376862,9799991,33508511,9799740,28851165,9799992,4678065,9800006,3846205,37576219],"ai artificial":[8566521,8294792,35280153,8566470,29054364,8386437,8438972,8439093,40793083,8439064],"computer computers":[34804001,4218883,9553905,9553909,4974920,12902862,6805152,6805148,12899149,7988086,7988089],"phone mobile":[4910129,9366612,7278805,39853321,8217298,11285682,6611926,8276190,26772287,8217290,10225663,7970825],"cyber security":[5483248,5474024,3949101,5203849,4373997,3520679,7241421,34054502],"data analytics":[6248959,8204311,7693218,7693745,8837507,6476261,6248987,6829536,7876664,7691759,7794050],"sunset sunrise":[34234384,30876682,30876679,33926926,34638990,7822341,33057232,8763752,40036829,17725058,39621554,29355703],"fashion clothing":[11844304,8676432,28698700,29980468,5673958,12008287,29271917,907670],"technology tech":[6913227,6913311,8439002,8438995,5203849,3520679,34054502,4373997,4955393,7241421]};
+  /* New photo topics: tags (first two words are the photo key), theme, and six lines of original copy each.
+     Line: kicker|title|sub|cta|num|foot|items (items as Label/detail;...) */
+  var EXTRA = [
+    { tags: 'skincare skin care beauty glow routine serum facial spa makeup cosmetics', theme: 'fashion', lines: [
+      'Glow up|Your Skin, Simplified|A three step routine that actually works|Shop the set|3 STEPS|Free shipping over $40',
+      'New launch|Meet Our Daily Serum|Light, fast to absorb and kind to every skin type|Try it now|NEW|',
+      'Self care Sunday|Facial and Chill|A calm hour for you and your skin|Book a slot|SUN 11AM|Studio Bloom',
+      'Routine|Morning Skin Routine|Four steps before your coffee|Save this|4 STEPS||Cleanse/Gentle wash;Tone/Balance and prep;Serum/Vitamin C;Protect/SPF 30 or more',
+      'Spa day|Treat Your Skin|Twenty percent off all facials this week|Book now|20% OFF|Ends Friday',
+      'Tip of the day|Never Skip Sunscreen|Even on cloudy days, your skin will thank you|Learn more|SPF 30|' ] },
+    { tags: 'motivation success inspiration motivational goals mindset hustle dream quote positive', theme: 'quotes', lines: [
+      'Monday mindset|Start Before You Feel Ready|Small steps every day add up to big change||DAY 1|',
+      'Keep going|Progress Over Perfection|You are further along than you think||',
+      'Daily reminder|Your Only Limit Is You|Wake up, show up and never give up||',
+      'Goal setting|Dream It. Plan It. Do It.|Write down three goals for this month|Start today|3 GOALS|',
+      'Success habits|Five Habits of Achievers|Small routines, big results|Save this|5 HABITS||Wake early/Own your morning;Plan/Three tasks a day;Read/Ten pages daily;Move/Thirty minutes;Reflect/Review each night',
+      'Mindset|Work Hard in Silence|Let your success make the noise||' ] },
+    { tags: 'exam exams test study revision board results preparation tips students marks', theme: 'education', lines: [
+      'Exam season|You\'ve Got This|Good luck to everyone writing exams this week||ALL THE BEST|',
+      'Study smart|Exam Prep Plan|Thirty days to your best score|Download now|30 DAYS|',
+      'Revision tips|How to Revise Better|Simple tricks that really work|Save this|4 TIPS||Plan/Make a timetable;Break/Study in short blocks;Test/Practise old papers;Rest/Sleep eight hours',
+      'Results day|Results Are Out|Check your marks on the student portal|Check now|TODAY|',
+      'Free session|Exam Stress Workshop|Stay calm and focused when it matters|Register|FRI 4PM|Room 204',
+      'Crash course|Final Revision Classes|Last minute help for every subject|Enroll now|7 DAYS|Bright Minds Academy' ] },
+    { tags: 'library reading books read book club reader bookstore literature novel', theme: 'education', lines: [
+      'Book club|This Month We Read|Join us for coffee and great conversation|Join the club|LAST THU|City Library',
+      'Library week|Find Your Next Story|Thousands of books, all free with a library card|Get a card|FREE|',
+      'Reading challenge|Read 12 Books This Year|One book a month, one big habit|Join now|12 BOOKS|',
+      'New arrivals|Fresh Off the Shelf|The newest titles are waiting for you|Visit us|NEW|Open daily 9 to 8',
+      'Quiet corner|Read. Relax. Repeat.|Your favourite seat is waiting||',
+      'Kids hour|Story Time at the Library|Stories, songs and crafts for little readers|Sign up|SAT 10AM|Children\'s wing' ] },
+    { tags: 'math maths mathematics numbers algebra geometry tuition olympiad calculus', theme: 'education', lines: [
+      'Math club|Numbers Are Fun|Puzzles, games and brain teasers every Friday|Join us|FRI 3PM|Room 12',
+      'Tuition|Master Math This Term|Small groups, patient teachers, real progress|Book a trial|GRADES 6 TO 12|',
+      'Olympiad|Math Olympiad 2027|Test your skills against the best young minds|Register|JAN 18|',
+      'Formula sheet|Algebra Essentials|The formulas you need most|Save this|4 RULES||Square/(a+b)² expands out;Difference/a²-b² factors;Slope/Rise over run;Area/πr² for circles',
+      'Free workshop|Beat Math Anxiety|Learn to love numbers with simple methods|Register|SAT 11AM|',
+      'Did you know|Math Is Everywhere|From music to money, numbers shape our world|Learn more|' ] },
+    { tags: 'mental health wellbeing mindfulness anxiety stress therapy counselling calm selfcare', theme: 'wellness', lines: [
+      'Mental health matters|It\'s Okay Not to Be Okay|Talking helps. Reach out to someone you trust|Find support|',
+      'Check in|How Are You, Really?|Take a moment to ask a friend today||',
+      'Free sessions|Talk to a Counsellor|Confidential support for students and staff|Book a session|MON TO FRI|Wellness Centre',
+      'Self care|Small Ways to Feel Better|Simple habits for calmer days|Save this|4 HABITS||Breathe/Slow deep breaths;Walk/Ten minutes outside;Sleep/Same time each night;Share/Talk it out',
+      'Workshop|Managing Stress at Work|Practical tools for busy minds|Register|WED 5PM|Online',
+      'Awareness week|Mind Matters Week|Events, talks and support all week long|Join in|OCT 10|' ] },
+    { tags: 'pharmacy medicine medical chemist pharmacist drugstore prescription health tablets', theme: 'wellness', lines: [
+      'Your local pharmacy|Care You Can Count On|Prescriptions, advice and more, open late|Visit us|OPEN TILL 10PM|',
+      'Flu season|Get Your Flu Shot|Quick, walk-in vaccinations this month|Walk in today|NO APPOINTMENT|',
+      'Free check|Free Health Checkup|Blood pressure and sugar tests this weekend|Book now|SAT AND SUN|',
+      'Home delivery|Medicines at Your Door|Order on the phone, delivered the same day|Order now|SAME DAY|',
+      'Ask your pharmacist|Know Your Medicines|Simple tips for taking them safely|Learn more|4 TIPS||Read/Check the label;Time/Take on schedule;Store/Cool and dry;Ask/Any side effects',
+      'Health week|Healthy Habits Sale|Fifteen percent off vitamins and wellness|Shop now|15% OFF|' ] },
+    { tags: 'mothers day mother mom mum maa motherhood mama love', theme: 'holiday', lines: [
+      'Happy Mother\'s Day|For the Best Mom Ever|Thank you for everything you do||MAY 10|',
+      'Mother\'s Day brunch|Treat Mom to Brunch|A special menu for the special one|Reserve a table|SUN 11AM|The Garden Cafe',
+      'Gift guide|Gifts Mom Will Love|Thoughtful picks for every kind of mom|Shop now|UP TO 30% OFF|',
+      'Mom, you are|Our Everyday Hero|Strong, kind and always there||',
+      'Celebrate mom|Love You, Mom|Today and every day||',
+      'Photo day|Mom and Me Portraits|Mini photo sessions this weekend|Book a slot|SAT 10AM|Lumen Studio' ] },
+    { tags: 'fathers day father dad papa daddy fatherhood love', theme: 'holiday', lines: [
+      'Happy Father\'s Day|To the World\'s Best Dad|Thanks for every lesson and every laugh||JUNE 21|',
+      'Gift guide|Gifts for Dad|From grills to gadgets, find the perfect pick|Shop now|20% OFF|',
+      'Dad, you are|My First Hero|Happy Father\'s Day||',
+      'Father\'s Day special|Dinner for Dad|A hearty menu he\'ll love|Book a table|SUN 7PM|The Oak Grill',
+      'Celebrate dad|Like Father, Like Son|Cheers to the man who taught us everything||',
+      'Weekend plan|Dad and Kids Day Out|Games, food and fun for the whole family|Join us|SUN 10AM|Riverside Park' ] },
+    { tags: 'children child kids childhood play care daycare playschool nursery', theme: 'kids', lines: [
+      'Now enrolling|Little Steps Playschool|Where learning feels like play|Enroll now|AGES 2 TO 5|',
+      'Summer camp|Fun Summer Camp for Kids|Art, games, sports and new friends|Register|4 WEEKS|',
+      'Children\'s Day|Every Child Is a Star|Let them dream, play and grow||NOV 14|',
+      'Daycare|Safe, Happy, Cared For|A warm home away from home|Book a visit|7AM TO 7PM|Sunny Days Daycare',
+      'Play date|Kids Play Day|Bouncy castle, face paint and snacks|Join us|SAT 3PM|Community Park',
+      'Parent tips|Screen Time Tips|Healthy habits for growing minds|Save this|4 TIPS||Limit/Set daily times;Together/Watch with them;Outside/Play every day;Bedtime/No screens late' ] },
+    { tags: 'teen teens teenager youth young teenage college students hangout', theme: 'event', lines: [
+      'Youth night|Teens Only Hangout|Music, games and free pizza|Join us|FRI 6PM|Youth Centre',
+      'Summer program|Teen Leadership Camp|Learn, lead and make new friends|Apply now|AGES 13 TO 17|',
+      'Open mic|Youth Open Mic|Sing, rap or read. The stage is yours|Sign up|SAT 5PM|',
+      'Career talk|What Will You Be?|Meet people from twenty different careers|Register|THU 4PM|Main Hall',
+      'Teen fitness|Get Moving Together|After school fitness for teens|Join free|MON WED FRI|',
+      'Volunteer|Teens Who Give Back|Spend your weekend helping your community|Sign up|SUN 9AM|' ] },
+    { tags: 'men mens grooming barber beard menswear gentleman style fashion', theme: 'fashion', lines: [
+      'Barber shop|Sharp Cuts, Clean Fades|Walk in or book your chair today|Book now|FROM $15|Kings Barber',
+      'Grooming|Beard Care 101|Keep it neat, soft and healthy|Save this|4 STEPS||Wash/Gentle beard wash;Oil/A few drops daily;Brush/Shape and tame;Trim/Every two weeks',
+      'New season|Menswear Collection|Smart looks for every occasion|Shop now|NEW IN|',
+      'Style tip|Dress Sharp, Feel Sharp|Five pieces every man needs||5 ESSENTIALS|',
+      'Men\'s health|Check Yourself, Brother|Regular checkups save lives|Learn more|NOVEMBER|',
+      'Grooming sale|Look Your Best|Thirty percent off all grooming kits|Shop now|30% OFF|' ] },
+    { tags: 'elderly seniors senior grandparents aged elders old age care retirement', theme: 'nonprofit', lines: [
+      'Senior care|Caring for Our Elders|Gentle, trusted care at home|Learn more|24/7 CARE|',
+      'Grandparents Day|Thank You, Grandma and Grandpa|For the stories, hugs and wisdom||SEP 8|',
+      'Seniors club|Golden Years Club|Tea, games and good company every week|Join us|TUE 3PM|Community Hall',
+      'Health camp|Free Senior Health Camp|Eye, heart and bone checkups|Register|SAT 9AM|',
+      'Stay active|Gentle Yoga for Seniors|Easy moves for strength and balance|Join free|MON AND THU|',
+      'Volunteer|Spend Time With Seniors|A little company means a lot|Sign up|WEEKENDS|' ] },
+    { tags: 'anniversary love couple years together celebration wedding milestone', theme: 'wedding', lines: [
+      'Happy anniversary|Forever and Always|Celebrating another year of love||10 YEARS|',
+      'Anniversary dinner|A Night for Two|Candlelight dinner with a special menu|Reserve now|FRI 8PM|Rosewood Bistro',
+      'Our story|Ten Years of Us|And still choosing each other every day||10 YEARS|',
+      'Save the date|25th Anniversary Party|Join us as we celebrate silver years|RSVP|DEC 12|The Grand Hall',
+      'Happy anniversary|To My Best Friend|Thank you for every single day||',
+      'Gift ideas|Anniversary Gift Guide|Ideas by year, from paper to diamond|Explore|5 IDEAS||1st/Paper;5th/Wood;10th/Tin;25th/Silver;50th/Gold' ] },
+    { tags: 'engagement engaged proposal ring fiance couple love wedding', theme: 'wedding', lines: [
+      'She said yes|We\'re Engaged!|The adventure of a lifetime begins||',
+      'Engagement party|Celebrate With Us|Join us for the ring ceremony|RSVP|SAT 6PM|Lotus Banquet',
+      'Save the date|Ananya and Rohan|are getting engaged|RSVP|FEB 14|',
+      'Proposal ideas|Plan the Perfect Proposal|Simple ideas they\'ll never forget|Save this|4 IDEAS||Sunset/A quiet view;Picnic/Their favourite food;Home/Candles and music;Trip/Somewhere new',
+      'Ring collection|Find the One|Engagement rings for every story|Shop now|NEW|',
+      'Engaged|Two Hearts, One Promise|Thank you for all your love||' ] },
+    { tags: 'wine winery vineyard tasting drinks cellar bar sommelier', theme: 'food', lines: [
+      'Wine tasting|An Evening of Fine Wine|Six wines, small bites and good company|Book a seat|FRI 7PM|The Cellar Room',
+      'Vineyard tour|From Vine to Glass|Walk the vineyard and taste the harvest|Book a tour|WEEKENDS|',
+      'Wine night|Wine Down Wednesday|Half price bottles all evening|Reserve|WED 6PM|',
+      'Pairing guide|Wine and Food Pairing|Simple rules to get it right|Save this|4 PAIRS||Red/Steak and lamb;White/Fish and chicken;Rose/Salads and pizza;Sparkling/Snacks and cheese',
+      'New vintage|Fresh From the Cellar|Our new collection has arrived|Shop now|NEW|',
+      'Celebrate|Cheers to Good Times|Raise a glass with friends||' ] },
+    { tags: 'burger burgers fast food fries grill diner combo meal takeaway', theme: 'food', lines: [
+      'New on the menu|The Double Stack|Two patties, melted cheese, all the flavour|Order now|$9.99|',
+      'Combo deal|Burger, Fries and Drink|The full meal for one low price|Order now|$12|Today only',
+      'Burger night|Two for Tuesday|Buy one burger, get one free|Order now|TUE|Grill House',
+      'Grand opening|Your New Burger Spot|Free fries for the first 100 guests|Visit us|SAT 12PM|',
+      'Build your own|Make It Your Way|Pick your bun, patty and toppings|Order now|20+ TOPPINGS|',
+      'Late night|Midnight Cravings?|We\'re open until 2 AM|Order now|TILL 2AM|' ] },
+    { tags: 'juice smoothie juices fresh healthy drink detox fruit cafe shake', theme: 'food', lines: [
+      'Fresh pressed|Drink Your Fruits|Cold pressed juice made every morning|Order now|100% FRESH|',
+      'Smoothie bowl|Start Your Day Bright|Packed with fruit, seeds and goodness|Order now|$6|',
+      'Summer special|Beat the Heat|Any two juices for the price of one|Grab yours|2 FOR 1|Juice Bar',
+      'Detox plan|Three Day Juice Cleanse|Feel lighter and fresher|Learn more|3 DAYS|',
+      'Recipe|Green Morning Smoothie|Five ingredients, two minutes|Save this|4 ITEMS||Spinach/One handful;Banana/One ripe;Apple/Half, chopped;Water/One cup',
+      'Now open|Your New Juice Spot|Fresh, healthy and made to order|Visit us|OPEN DAILY|' ] },
+    { tags: 'vegan plant based vegetarian veggie salad healthy greens food', theme: 'food', lines: [
+      'Plant powered|Eat More Plants|Fresh vegan meals full of flavour|Order now|100% VEGAN|',
+      'New menu|Our Vegan Menu Is Here|Bowls, wraps and desserts without the dairy|Try it now|NEW|',
+      'Recipe|Easy Vegan Buddha Bowl|Ready in twenty minutes|Save this|4 ITEMS||Base/Brown rice;Greens/Spinach and kale;Protein/Chickpeas;Dressing/Tahini lemon',
+      'Veganuary|Try Vegan for a Month|Join thousands going plant based this January|Take the pledge|31 DAYS|',
+      'Cooking class|Vegan Cooking Basics|Learn simple, tasty plant based dishes|Book a seat|SAT 11AM|Green Kitchen',
+      'Salad bar|Fresh Greens Daily|Build your bowl with twenty toppings|Visit us|20+ TOPPINGS|' ] },
+    { tags: 'hotel resort stay booking rooms hospitality luxury vacation getaway', theme: 'travel', lines: [
+      'Book direct|Your Stay, Your Way|Best rates when you book on our site|Book now|SAVE 15%|',
+      'Weekend getaway|Escape for the Weekend|Two nights with breakfast and spa access|Book now|FROM $199|Palm Grove Resort',
+      'Luxury suite|Wake Up to the View|Ocean facing suites now open|Reserve|NEW|',
+      'Staycation|Stay Close, Feel Far|A city break without the travel|Book now|25% OFF|',
+      'Hotel perks|Why Stay With Us|Everything you need for a perfect stay|Learn more|4 PERKS||Pool/Rooftop infinity pool;Food/All day dining;Spa/Massage and sauna;Wifi/Fast and free',
+      'Now hiring|Join Our Hotel Team|Front desk, kitchen and housekeeping roles|Apply now|10 ROLES|' ] },
+    { tags: 'lake lakes lakeside water calm kayak boating shore', theme: 'nature', lines: [
+      'Lakeside|Life Is Better at the Lake|Slow mornings and still waters||',
+      'Kayak day|Paddle the Lake|Kayak rentals by the hour|Book now|FROM $10|Blue Lake Dock',
+      'Retreat|Lakeside Cabin Retreat|Unplug for a weekend by the water|Book now|2 NIGHTS|',
+      'Clean lakes|Save Our Lakes|Join the shoreline cleanup this Sunday|Volunteer|SUN 8AM|',
+      'Weekend plan|Lake Day Checklist|Pack these for a perfect day|Save this|4 ITEMS||Sun/Hat and sunscreen;Snacks/Picnic basket;Water/Stay hydrated;Camera/Catch the sunset',
+      'Sunset cruise|Golden Hour on the Water|A calm boat ride as the sun goes down|Book a seat|7PM|' ] },
+    { tags: 'desert sand dunes safari camel arid sahara thar', theme: 'travel', lines: [
+      'Desert safari|Ride the Dunes|Camel rides, campfires and starry skies|Book now|OVERNIGHT|',
+      'Into the desert|Where the Sand Meets the Sky|A journey like no other||',
+      'Desert camp|Nights Under the Stars|Luxury tents in the heart of the dunes|Reserve|2 NIGHTS|Golden Dunes Camp',
+      'Travel tips|Desert Trip Essentials|What to pack for the dunes|Save this|4 ITEMS||Scarf/Sun and sand;Water/Lots of it;Shoes/Closed and light;Layers/Cold nights',
+      'Festival|Desert Music Festival|Three nights of music in the sand|Get tickets|FEB 5 TO 7|',
+      'Explore|Golden Hour in the Dunes|Sunset tours every evening|Book now|5PM|' ] },
+    { tags: 'horse horses riding equestrian pony stable ranch rider', theme: 'pets', lines: [
+      'Riding school|Learn to Ride|Lessons for beginners of all ages|Book a lesson|FROM $25|Willow Stables',
+      'Trail ride|Ride Into the Hills|Guided horse trails every weekend|Book now|2 HOURS|',
+      'Pony camp|Kids Pony Camp|Ride, groom and care for ponies|Enroll now|AGES 6 TO 12|',
+      'Horse show|Spring Horse Show|Jumping, dressage and family fun|Get tickets|APR 20|',
+      'Care guide|Horse Care Basics|Daily care for a happy horse|Save this|4 TASKS||Feed/Hay and fresh water;Groom/Brush every day;Hooves/Clean and check;Exercise/Ride or walk',
+      'Free spirit|Wild and Free||' ] },
+    { tags: 'fish fishing angler aquarium boat catch sea river tackle', theme: 'nature', lines: [
+      'Fishing trip|Gone Fishing|A full day on the water with a local guide|Book now|FULL DAY|',
+      'Fishing contest|Annual Fishing Derby|Biggest catch wins. All ages welcome|Register|SAT 6AM|Pine Lake',
+      'Aquarium|Discover the Deep|Meet hundreds of colourful fish|Get tickets|OPEN DAILY|',
+      'Fresh catch|Today\'s Fresh Fish|Straight from the boat to your plate|Order now|FRESH|Harbour Fish Market',
+      'Beginner tips|How to Start Fishing|Easy steps for your first catch|Save this|4 STEPS||Rod/A simple starter rod;Bait/Worms work well;Spot/Calm, shady water;Patience/Wait and enjoy',
+      'Weekend|Reel Life Starts Here||' ] },
+    { tags: 'agriculture farm farming farmer harvest crops tractor field village rural organic', theme: 'nature', lines: [
+      'Farm fresh|From Our Fields to Your Table|Organic vegetables picked this morning|Order now|ORGANIC|',
+      'Harvest festival|Celebrate the Harvest|Food, music and farm games for all|Join us|OCT 5|Green Acres Farm',
+      'Farm visit|A Day on the Farm|Feed animals, pick fruit and ride a tractor|Book now|WEEKENDS|',
+      'Thank a farmer|No Farmers, No Food|Honouring the hands that feed us||',
+      'Farming tips|Healthy Soil Basics|Simple steps for better crops|Save this|4 TIPS||Compost/Feed the soil;Rotate/Change crops;Water/Early morning;Cover/Mulch the beds',
+      'Workshop|Modern Farming Workshop|Learn drip irrigation and organic methods|Register|MAR 2|' ] },
+    { tags: 'india incredible indian tourism heritage culture travel taj monuments', theme: 'travel', lines: [
+      'Incredible journeys|Discover India|Ancient forts, busy markets and endless colour|Plan your trip|14 DAYS|',
+      'Heritage walk|Walk Through History|Guided tours of the old city|Book a tour|SAT 7AM|',
+      'Tour package|Golden Triangle Tour|Delhi, Agra and Jaipur in one trip|Book now|6 DAYS|',
+      'Culture|Unity in Diversity|Many languages, one proud nation||',
+      'Travel tips|First Trip to India?|Know these before you go|Save this|4 TIPS||Dress/Light cotton layers;Food/Try street snacks;Travel/Book trains early;Cash/Carry small notes',
+      'Taste of India|Flavours of Every State|A food festival from north to south|Join us|DEC 10|' ] },
+    { tags: 'shoes sneakers footwear shoe boots heels running kicks store', theme: 'fashion', lines: [
+      'New drop|Step Into Style|The new sneaker collection is here|Shop now|NEW IN|',
+      'Shoe sale|Up to 50% Off Footwear|Sneakers, boots and heels on sale|Shop the sale|50% OFF|This week only',
+      'Running shoes|Built for Every Mile|Lightweight comfort for daily runs|Shop now|FROM $49|',
+      'Style guide|One Outfit, Four Shoes|Change your shoes, change your look|Save this|4 LOOKS||Sneakers/Casual day;Loafers/Smart office;Boots/Weekend out;Heels/Night out',
+      'Back in stock|Your Favourites Are Back|Classic white sneakers in every size|Shop now|ALL SIZES|',
+      'Store opening|Our New Shoe Store|Free socks with every pair this weekend|Visit us|SAT 10AM|' ] },
+    { tags: 'jewelry jewellery gold diamond rings necklace earrings silver bridal', theme: 'fashion', lines: [
+      'New collection|Made to Shine|Handcrafted pieces for every moment|Shop now|NEW|',
+      'Gold sale|Festive Gold Offer|No making charges this weekend|Visit store|0% CHARGES|Aurum Jewellers',
+      'Bridal|Bridal Jewellery Collection|Timeless designs for your big day|Book a viewing|BRIDAL|',
+      'Gift idea|Gift Something That Lasts|Rings, chains and pendants she\'ll love|Shop gifts|FROM $59|',
+      'Care tips|How to Clean Silver|Keep your jewellery bright|Save this|4 STEPS||Soak/Warm soapy water;Brush/Soft toothbrush;Rinse/Clean water;Dry/Lint free cloth',
+      'Everyday luxury|Little Things That Sparkle||' ] },
+    { tags: 'perfume fragrance scent cologne attar luxury beauty gift', theme: 'fashion', lines: [
+      'New fragrance|Find Your Signature Scent|Fresh, warm and unforgettable|Shop now|NEW|',
+      'Gift set|The Perfect Gift|Perfume gift sets for every budget|Shop gifts|FROM $35|',
+      'Scent guide|Which Scent Are You?|Four moods, four fragrances|Save this|4 NOTES||Fresh/Citrus and mint;Floral/Rose and jasmine;Woody/Cedar and oud;Sweet/Vanilla and amber',
+      'Sale|Fragrance Week Sale|Twenty five percent off all perfumes|Shop now|25% OFF|',
+      'Luxury|Leave a Lasting Impression||',
+      'Launch event|Scent Launch Evening|Be the first to try our new perfume|RSVP|THU 7PM|Maison Store' ] },
+    { tags: 'interior design furniture decor home sofa living room makeover decorate', theme: 'realestate', lines: [
+      'Interior design|Spaces That Feel Like You|Thoughtful design for every room|Book a consult|FREE CONSULT|',
+      'Furniture sale|Big Furniture Sale|Sofas, beds and tables up to 40% off|Shop now|40% OFF|',
+      'Room makeover|Before and After|A small living room, totally transformed|See more|',
+      'Decor tips|Make a Small Room Feel Big|Simple tricks that work|Save this|4 TIPS||Light/Use light colours;Mirror/Hang one big mirror;Legs/Furniture on legs;Clear/Keep floors open',
+      'New collection|Modern Living Collection|Clean lines, warm woods and soft fabrics|Shop now|NEW|',
+      'Design studio|Your Dream Home Starts Here|Full home interiors, from plan to finish|Contact us|' ] },
+    { tags: 'leadership leader management manager team coaching growth executive', theme: 'business', lines: [
+      'Leadership summit|Lead With Purpose|Two days of talks from top leaders|Register|MAR 12 TO 13|Grand Convention Centre',
+      'Workshop|First Time Manager|Everything they didn\'t tell you about leading a team|Sign up|FRI 10AM|',
+      'Leadership tip|Great Leaders Listen First||',
+      'Habits|Five Habits of Great Leaders|Small things that build trust|Save this|5 HABITS||Listen/Hear every voice;Clarity/Set clear goals;Credit/Share the wins;Feedback/Give it often;Learn/Keep growing',
+      'Coaching|Executive Coaching|One to one sessions for senior leaders|Book a call|',
+      'Team culture|Build a Team That Wins|How strong leaders create strong teams|Watch now|WEBINAR|' ] },
+    { tags: 'election vote voting voter democracy ballot civic register citizens', theme: 'nonprofit', lines: [
+      'Your voice matters|Every Vote Counts|Make sure you are registered to vote|Register now|',
+      'Voter drive|Voter Registration Drive|Help is available at the community centre|Visit us|SAT 10AM|Community Centre',
+      'Election day|Go Vote Today|Polls are open from 7 AM to 7 PM|Find your booth|7AM TO 7PM|',
+      'First time voter|Your First Vote|A simple guide for new voters|Save this|4 STEPS||Register/Before the deadline;Check/Your polling booth;Carry/Your ID card;Vote/On election day',
+      'Debate night|Meet the Candidates|An open discussion for every voter|Join us|THU 6PM|Town Hall',
+      'Civic duty|Be Heard. Vote.||' ] },
+    { tags: 'law legal lawyer attorney advocate court justice firm rights', theme: 'business', lines: [
+      'Legal services|Trusted Legal Advice|Family, property and business law|Book a consult|FREE FIRST CALL|',
+      'Know your rights|Your Rights at Work|A quick guide for every employee|Learn more|4 RIGHTS||Pay/Fair and on time;Hours/Reasonable limits;Safety/A safe workplace;Leave/Paid time off',
+      'Law firm|Experience You Can Trust|Twenty years of results for our clients|Contact us|20 YEARS|Mehta and Partners',
+      'Free clinic|Free Legal Aid Day|Get advice from volunteer lawyers|Walk in|SAT 10AM|City Library',
+      'Webinar|Contracts Made Simple|What to check before you sign|Register|WED 6PM|',
+      'Justice|Equal Before the Law||' ] },
+    { tags: 'police safety security cop officers community patrol law', theme: 'nonprofit', lines: [
+      'Community safety|Here to Help, Day and Night|Call us anytime you need support|Learn more|24/7|',
+      'Safety tips|Stay Safe Online|Simple ways to avoid scams|Save this|4 TIPS||Passwords/Make them strong;Links/Don\'t click strangers;Codes/Never share OTPs;Report/Tell someone fast',
+      'Open day|Meet Your Local Officers|Tours, demos and free snacks for families|Join us|SAT 11AM|',
+      'Road safety|Drive Safe, Arrive Safe|Wear your seatbelt every single trip||',
+      'Thank you|Thank You for Keeping Us Safe||',
+      'Recruitment|Serve Your Community|Join the force. Applications now open|Apply now|' ] },
+    { tags: 'army military soldiers defence forces veterans salute heroes armed', theme: 'holiday', lines: [
+      'Salute our heroes|Thank You for Your Service|Honouring the brave who protect us||',
+      'Armed Forces Day|Proud of Our Forces|Join the parade and celebrations|Join us|10AM|Central Square',
+      'Veterans|Remember. Respect. Honour.|Standing with those who served||',
+      'Join the forces|A Career With Purpose|Discover roles in the armed forces|Learn more|',
+      'Fitness challenge|Train Like a Soldier|A tough morning workout for all|Sign up|SAT 6AM|',
+      'Tribute|Brave Hearts, Strong Nation||' ] },
+    { tags: 'firefighter fire firefighters rescue safety emergency fireman brigade', theme: 'nonprofit', lines: [
+      'Fire safety|Be Fire Smart at Home|Check your smoke alarms today|Learn more|',
+      'Safety tips|What to Do in a Fire|Know these steps before you need them|Save this|4 STEPS||Alert/Shout and warn others;Low/Stay low under smoke;Exit/Use stairs not lifts;Call/Emergency services',
+      'Open house|Fire Station Open Day|Meet the crew and see the trucks|Join us|SAT 10AM|Station 7',
+      'Thank you|Heroes Run Toward Danger||',
+      'Join us|Become a Volunteer Firefighter|Training starts next month|Apply now|',
+      'Fire drill|Fire Drill Today|Please follow the exit signs calmly||11AM|' ] },
+    { tags: 'pollution plastic air waste clean environment smog litter trash', theme: 'nonprofit', lines: [
+      'Say no to plastic|Ditch the Plastic|One reusable bag can save hundreds a year|Take the pledge|',
+      'Clean air|Every Breath Matters|Fight air pollution in our city|Learn more|',
+      'Cleanup drive|Beach Cleanup Day|Gloves and bags provided|Volunteer|SUN 7AM|North Beach',
+      'Simple swaps|Cut Plastic at Home|Easy swaps for everyday life|Save this|4 SWAPS||Bags/Cloth not plastic;Bottles/Refill steel;Straws/Skip them;Wraps/Beeswax wraps',
+      'Wake up call|There Is No Planet B||',
+      'Awareness|Stop Pollution Today|Small changes, big impact|Join us|JUNE 5|' ] },
+    { tags: 'electric vehicle ev car charging green battery mobility scooter', theme: 'tech', lines: [
+      'Go electric|Drive the Future|Test drive our new electric car|Book a test drive|0 EMISSIONS|',
+      'Charging|Charge in 30 Minutes|Fast chargers now open across the city|Find a station|30 MIN|',
+      'Electric scooter|Zip Through the City|Rent an e-scooter by the minute|Ride now|FROM $1|',
+      'EV facts|Why Go Electric?|Four reasons to switch|Save this|4 REASONS||Save/Lower fuel costs;Quiet/Smooth ride;Clean/Zero tailpipe;Easy/Charge at home',
+      'Auto expo|Electric Vehicle Expo|See the latest EVs in one place|Get tickets|MAR 8|',
+      'Clean ride|Plug In. Drive On.||' ] },
+    { tags: 'ai artificial intelligence robot robots machine learning automation chatbot future', theme: 'tech', lines: [
+      'AI workshop|AI for Beginners|Learn what AI can do for you, no code needed|Register|SAT 11AM|Online',
+      'Future of work|Humans and AI, Together|How smart tools are changing every job|Watch now|WEBINAR|',
+      'Robotics club|Build Your First Robot|Hands on robotics for curious minds|Join now|AGES 10+|',
+      'AI tips|Use AI Like a Pro|Simple habits for better results|Save this|4 TIPS||Clear/Be specific;Context/Share the details;Check/Verify the facts;Edit/Make it yours',
+      'Tech summit|AI Innovation Summit|Talks, demos and startups shaping tomorrow|Get tickets|APR 15|',
+      'Think ahead|The Future Is Now||' ] },
+    { tags: 'computer computers laptop coding programming software developer it digital', theme: 'tech', lines: [
+      'Coding bootcamp|Learn to Code in 12 Weeks|From zero to job ready|Apply now|12 WEEKS|',
+      'Computer classes|Computer Basics for All|Email, internet and office tools|Enroll now|MON TO FRI|Skill Centre',
+      'Hackathon|48 Hour Hackathon|Build, pitch and win prizes|Register|NOV 2 TO 4|',
+      'Dev tips|Write Cleaner Code|Habits every developer needs|Save this|4 HABITS||Names/Clear and simple;Small/Short functions;Tests/Write them early;Review/Ask for feedback',
+      'Laptop sale|Back to Work Laptop Deals|Up to 30% off top laptops|Shop now|30% OFF|',
+      'Repair|Laptop Running Slow?|Quick repairs and upgrades in a day|Book a repair|SAME DAY|' ] },
+    { tags: 'phone mobile smartphone iphone android gadgets apps cell screen', theme: 'tech', lines: [
+      'New phone|Say Hello to the Future|The latest smartphones now in store|Shop now|NEW|',
+      'Exchange offer|Trade In Your Old Phone|Get up to $200 off a new one|Trade in now|UP TO $200|',
+      'Phone repair|Cracked Screen? Fixed Today|Screen repairs in under an hour|Visit us|1 HOUR|',
+      'Digital detox|Put Your Phone Down|Try one screen free hour a day||1 HOUR|',
+      'Phone tips|Make Your Battery Last|Simple tricks for longer life|Save this|4 TIPS||Brightness/Turn it down;Apps/Close unused ones;Mode/Use battery saver;Heat/Keep it cool',
+      'Accessories|Cases, Chargers and More|Twenty percent off all accessories|Shop now|20% OFF|' ] },
+    { tags: 'cyber security cybersecurity hacking password privacy online scam data', theme: 'tech', lines: [
+      'Cyber safety|Think Before You Click|Phishing emails look real. Stay alert|Learn more|',
+      'Awareness month|Cyber Security Month|Simple habits to protect your accounts|Join in|OCTOBER|',
+      'Password tips|Build a Strong Password|Keep hackers out|Save this|4 TIPS||Length/12 or more characters;Mix/Words and symbols;Unique/One per account;Extra/Turn on two step',
+      'Workshop|Protect Your Business Online|A practical session for small teams|Register|THU 3PM|',
+      'Alert|Never Share Your OTP|Your bank will never ask for it||',
+      'Careers|Become an Ethical Hacker|Start a career in cyber security|Apply now|6 MONTHS|' ] },
+    { tags: 'data analytics data science dashboard statistics insights charts reports', theme: 'business', lines: [
+      'Data course|Learn Data Analytics|Excel, SQL and dashboards in eight weeks|Enroll now|8 WEEKS|',
+      'Insight|Data Tells a Story|Learn to read it and share it||',
+      'Annual report|Our Year in Numbers|Growth, impact and what comes next|Read the report|2026|',
+      'Data tips|Better Charts in Minutes|Make your numbers easy to read|Save this|4 TIPS||Simple/One idea per chart;Label/Name your axes;Colour/Use it with purpose;Sort/Order your bars',
+      'Webinar|From Data to Decisions|How teams use data to grow faster|Register|WED 4PM|',
+      'Careers|Data Analyst Wanted|Join our insights team|Apply now|REMOTE|' ] },
+    { tags: 'sunset sunrise golden hour evening sky dusk dawn horizon', theme: 'nature', lines: [
+      'Golden hour|Chasing Sunsets||',
+      'Good morning|Rise and Shine|Every sunrise is a fresh start||',
+      'Sunset session|Golden Hour Photo Walk|Learn to shoot the perfect sunset|Join us|6PM|Hilltop Point',
+      'Daily reminder|End Every Day Grateful||',
+      'Rooftop|Sunset Rooftop Party|Music, drinks and the best view in town|Get passes|SAT 5PM|Sky Deck',
+      'Yoga|Sunrise Yoga by the Beach|Start the weekend with calm|Join free|SUN 6AM|' ] },
+    { tags: 'fashion clothing style outfit clothes boutique wardrobe trends apparel', theme: 'fashion', lines: [
+      'New season|The New Collection|Fresh looks for the season ahead|Shop now|NEW IN|',
+      'Style guide|Five Outfits, One Week|Mix and match with ten pieces|Save this|5 LOOKS||Mon/Shirt and chinos;Tue/Knit and jeans;Wed/Dress and flats;Thu/Blazer and tee;Fri/Linen set',
+      'Boutique opening|Our Boutique Is Open|Ten percent off your first visit|Visit us|SAT 11AM|Thread and Co',
+      'End of season|Final Sale|Up to 60% off everything|Shop the sale|60% OFF|',
+      'Trend alert|Soft Colours Are Back||',
+      'Fashion show|Runway Night|See the new collection live|Get passes|FRI 8PM|' ] },
+    { tags: 'technology tech innovation gadgets startup digital future smart devices', theme: 'tech', lines: [
+      'Tech meetup|Tech Talks Tonight|Lightning talks, demos and pizza|RSVP|THU 7PM|Hub Space',
+      'Innovation|Build the Future|Ideas that change how we live and work||',
+      'Gadget launch|Smart Home Made Simple|Control lights, music and more with your voice|Shop now|NEW|',
+      'Tech tips|Speed Up Your Laptop|Simple fixes that help|Save this|4 TIPS||Restart/Once a week;Clean/Delete old files;Update/Keep software new;Startup/Fewer apps at boot',
+      'Expo|Tech Expo 2027|Two hundred exhibitors, one big show|Get tickets|MAY 3 TO 5|',
+      'Hiring|We\'re Hiring Engineers|Build products used by millions|Apply now|15 ROLES|' ] }
+  ];
   var STYLE = { sports: 0, festival: 1, holiday: 1, event: 2, kids: 2, wedding: 2, birthday: 2, music: 2, party: 2,
     education: 4, business: 4, tech: 4, realestate: 4, nonprofit: 4, wellness: 4, sale: 4, fashion: 2 };
   var seen = {}, topics = [];
@@ -3690,10 +4016,16 @@
     seen[key] = 1;
     topics.push({ theme: tp.theme, style: STYLE[tp.theme] != null ? STYLE[tp.theme] : 3, tags: tp.tags + ' photo real', px: PX[key], lines: tp.lines });
   });
+  EXTRA.forEach(function (tp) {
+    var key = tp.tags.split(/\s+/).slice(0, 2).join(' ');
+    if (!PX[key] || seen[key]) return;
+    seen[key] = 1;
+    topics.push({ theme: tp.theme, style: STYLE[tp.theme] != null ? STYLE[tp.theme] : 3, tags: tp.tags + ' photo real', px: PX[key], lines: tp.lines });
+  });
   PK.formats.forEach(function (fm, fi) {
     var copy = [];
     topics.forEach(function (tp) {
-      var n = tp.lines.length, take = Math.min(3, n), np = tp.px.length;
+      var n = tp.lines.length, take = n, np = tp.px.length; /* every title in every size */
       tp.lines.forEach(function (s, j) {
         if ((j - fi % n + n) % n >= take) return;
         var a = s.split('|').map(function (x) { return x.trim(); });
