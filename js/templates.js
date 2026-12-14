@@ -657,7 +657,7 @@
     gym: 'fitness workout', workout: 'fitness gym', fitness: 'gym workout', exercise: 'fitness workout gym', training: 'workout coaching',
     pingpong: 'table tennis ping pong', tt: 'table tennis', game: 'match sports gaming', games: 'match sports gaming', match: 'versus game',
     gaming: 'esports game', gamer: 'esports gaming', esport: 'esports', marathon: 'running run', jog: 'running', jogging: 'running',
-    bike: 'cycling', bicycle: 'cycling', biking: 'cycling', swim: 'swimming', karate: 'martial', judo: 'martial', taekwondo: 'martial',
+    bicycle: 'cycling', biking: 'cycling', swim: 'swimming', karate: 'martial', judo: 'martial', taekwondo: 'martial',
     xmas: 'christmas', bday: 'birthday', bdays: 'birthday', deepavali: 'diwali', ramzan: 'ramadan', eid: 'ramadan',
     party: 'birthday event celebration', celebration: 'party festival', festival: 'festivals holiday', festivals: 'festival holiday', holiday: 'festival season',
     school: 'education class', class: 'education lesson', teacher: 'education school', study: 'education', college: 'education university',
@@ -672,7 +672,20 @@
     memory: 'memories', memories: 'memory throwback', animal: 'animals wildlife', animals: 'animal wildlife pets', plant: 'plants gardening', plants: 'plant gardening',
     kid: 'kids', kids: 'kid children', child: 'kids children', children: 'kids', son: 'boy', daughter: 'girl', friend: 'friends friendship', friends: 'friendship',
     happy: 'happiness', happiness: 'happy', sad: 'sadness', road: 'roads', roads: 'road highway', autumn: 'fall', monsoon: 'rain', university: 'college',
-    concert: 'music live', dj: 'music party', travel: 'trip holiday tour', trip: 'travel', tour: 'travel trip', vacation: 'travel holiday'
+    concert: 'music live', dj: 'music party', travel: 'trip holiday tour', trip: 'travel', tour: 'travel trip', vacation: 'travel holiday',
+    film: 'movie cinema', films: 'movie film cinema', movie: 'film cinema', movies: 'movie film cinema', cinema: 'movie film', bollywood: 'movie dance',
+    hollywood: 'movie', theater: 'theatre', drama: 'theatre', icecream: 'ice', gelato: 'icecream ice', bbq: 'barbecue', grill: 'barbecue',
+    ramen: 'noodles', noodle: 'noodles', whisky: 'cocktail', whiskey: 'cocktail', cocktails: 'cocktail', mocktail: 'cocktail', pub: 'beer',
+    tokyo: 'japan', kyoto: 'japan', rome: 'italy', venice: 'italy', bangkok: 'thailand', seoul: 'korea', nyc: 'newyork', bombay: 'mumbai',
+    jaipur: 'rajasthan', srinagar: 'kashmir', athens: 'greece', santorini: 'greece', cairo: 'egypt', pyramids: 'egypt', uae: 'dubai',
+    rap: 'hiphop', rapper: 'hiphop', sax: 'jazz', saxophone: 'jazz', orchestra: 'classical', symphony: 'classical', vocals: 'singing',
+    sari: 'saree', purse: 'handbag', bag: 'handbag', bags: 'handbag', doughnut: 'donut', doughnuts: 'donut', idli: 'dosa', pulao: 'biryani',
+    momo: 'momos', dumplings: 'momos', dimsum: 'momos', taco: 'tacos', tea: 'chai', biscuits: 'cookies', bike: 'cycling motorcycle',
+    motorbike: 'motorcycle', biker: 'motorcycle', skate: 'skateboard skating', bouldering: 'climbing', ink: 'tattoo', bitcoin: 'crypto',
+    stocks: 'investment', mortgage: 'loan', bookkeeping: 'accounting', standup: 'comedy', comedian: 'comedy', scary: 'horror', haunted: 'horror',
+    gallery: 'museum', farewell: 'goodbye', goodbye: 'farewell', cruise: 'ship', boat: 'ship', falls: 'waterfall', techno: 'edm',
+    ballerina: 'ballet', tango: 'salsa ballroom', dhol: 'bhangra', masjid: 'mosque', mandir: 'temple', chapel: 'church', crochet: 'knitting',
+    garage: 'mechanic', newyear: 'nye', nye: 'newyear', iceberg: 'glacier'
   };
   function variants(w) {
     var v = [w];
@@ -717,7 +730,14 @@
     if (!q || !String(q).trim()) return items;
     var words = String(q).toLowerCase().split(/\s+/).filter(Boolean);
     /* A photo template made for the word itself (jungle for "jungle") comes before photo templates that only mention it. */
-    function rank(t) { return t.mine ? 0 : /^lib-photo\d/.test(t.id) ? (t.topic && words.indexOf(t.topic) >= 0 ? 1 : 2) : 3; }
+    /* The words a topic can be named by: each word, its other words ("film" also means movie) and two
+       words run together ("new year" is the newyear topic, "ice cream" the icecream one). */
+    var named = {};
+    words.forEach(function (w, i) {
+      variants(w).forEach(function (x) { named[x] = 1; });
+      if (words[i + 1]) named[w + words[i + 1]] = 1;
+    });
+    function rank(t) { return t.mine ? 0 : /^lib-photo\d/.test(t.id) ? (t.topic && named[t.topic] ? 1 : 2) : 3; }
     /* Within the photo groups, take one of each title before repeating any, and start each title in a
        different size, so the first results differ in both wording and shape. */
     var tIdx = {}, fIdx = {}, nt = 0, nf = 0;
