@@ -718,13 +718,32 @@
     var words = String(q).toLowerCase().split(/\s+/).filter(Boolean);
     /* A photo template made for the word itself (jungle for "jungle") comes before photo templates that only mention it. */
     function rank(t) { return t.mine ? 0 : /^lib-photo\d/.test(t.id) ? (t.topic && words.indexOf(t.topic) >= 0 ? 1 : 2) : 3; }
-    /* Within the photo groups, take one of each title before repeating any, so the first results all differ. */
-    var seen = {};
-    return items.map(function (t, i) {
-      var r = rank(t), k = r + '|' + t.name, n = r === 1 || r === 2 ? (seen[k] = (seen[k] || 0) + 1) : 0;
-      return [r, n, i, t];
-    })
-      .sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; })
-      .map(function (x) { return x[3]; });
+    /* Within the photo groups, take one of each title before repeating any, and start each title in a
+       different size, so the first results differ in both wording and shape. */
+    var tIdx = {}, fIdx = {}, nt = 0, nf = 0;
+    var rows = items.map(function (t, i) {
+      var r = rank(t);
+      if (r === 1 || r === 2) {
+        if (tIdx[r + '|' + t.name] == null) tIdx[r + '|' + t.name] = nt++;
+        if (fIdx[r + '|' + t.typeId] == null) fIdx[r + '|' + t.typeId] = nf++;
+      }
+      return { r: r, i: i, t: t };
+    });
+    var groups = {};
+    rows.forEach(function (x) {
+      if (x.r !== 1 && x.r !== 2) return;
+      var k = x.r + '|' + x.t.name;
+      (groups[k] = groups[k] || []).push(x);
+    });
+    Object.keys(groups).forEach(function (k) {
+      var ti = tIdx[k], g = groups[k], F = Math.max(1, nf);
+      var c = {};
+      g.forEach(function (x) { x.o = ((fIdx[x.r + '|' + x.t.typeId] - ti) % F + F) % F; x.c = c[x.t.typeId] = (c[x.t.typeId] || 0) + 1; });
+      g.sort(function (a, b) { return a.c - b.c || a.o - b.o || a.i - b.i; });
+      g.forEach(function (x, n) { x.n = n + 1; });
+    });
+    return rows
+      .sort(function (a, b) { return a.r - b.r || (a.n || 0) - (b.n || 0) || (a.n ? tIdx[a.r + '|' + a.t.name] - tIdx[b.r + '|' + b.t.name] : 0) || a.i - b.i; })
+      .map(function (x) { return x.t; });
   };
 })();
