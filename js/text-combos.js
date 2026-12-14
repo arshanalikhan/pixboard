@@ -329,7 +329,7 @@
     { name: 'Behind the scenes', tags: 'social media behind the scenes bts video vlog', l: [
       t('behind the', 'Homemade Apple', 50, '#111111', 0, -75),
       t('SCENES', 'Staatliches', 140, '#ffffff', 0, 20, { fx: label('#111111', 0, 30) }),
-      t('EP. 04', 'Space Mono', 28, '#ff3b30', 150, 105, { w: '700' })] },
+      t('EP. 04', 'Space Mono', 30, '#ff3b30', 0, 115, { w: '700', cs: 200 })] },
     { name: 'Stay tuned', tags: 'social media stay tuned coming soon teaser', l: [
       t('STAY', 'Audiowide', 100, '#00e5ff', 0, -50, { fx: ['glitch', { offset: 14 }] }),
       t('TUNED', 'Audiowide', 100, '#111111', 0, 55)] },
@@ -343,8 +343,8 @@
       t('yoga', 'Yeseva One', 120, '#386641', 0, -30),
       t('MORNING FLOW', 'Montserrat', 28, '#ffffff', 0, 60, { w: '700', cs: 400, fx: label('#6a994e', 100) })] },
     { name: 'Glow skin', tags: 'beauty skincare glow skin serum cosmetics', l: [
-      t('GLOW', 'Syne', 130, grad('d', '#f6d365', '#fda085'), 0, -35, { w: '800' }),
-      t('your skin deserves it', 'Playfair Display', 34, '#7f5539', 0, 55, { it: 1 })] },
+      t('GLOW', 'Syne', 130, grad('d', '#f9a03f', '#e5446d'), 0, -35, { w: '800', sh: ['#ffd6a5', 0, 6, 6] }),
+      t('your skin deserves it', 'Playfair Display', 40, '#7f2d3f', 0, 60, { it: 1 })] },
     { name: 'Spa day', tags: 'wellness spa day relax massage beauty', l: [
       t('Spa', 'Allura', 140, '#5e8b7e', -30, -30),
       t('DAY', 'Cinzel', 60, '#2f5d50', 90, 50, { w: '700', cs: 500 })] },
@@ -354,11 +354,11 @@
     { name: 'Clean beauty', tags: 'beauty clean natural organic cosmetics', l: [
       t('CLEAN', 'Bodoni Moda', 110, '#111111', 0, -40, { w: '900', cs: 150 }),
       t('beauty', 'Parisienne', 80, '#b56576', 40, 40, { a: -4 }),
-      t('NEW IN', 'Montserrat', 22, '#ffffff', -150, -105, { w: '800', cs: 300, a: -8, fx: label('#b56576', 100) })] },
+      t('NEW IN', 'Montserrat', 22, '#ffffff', -185, -115, { w: '800', cs: 300, a: -8, fx: label('#b56576', 100) })] },
 
     /* ---- Fashion ---- */
     { name: 'Style edit', tags: 'fashion style edit outfit lookbook magazine', l: [
-      t('the', 'Playfair Display', 44, '#111111', -140, -70, { it: 1 }),
+      t('the', 'Playfair Display', 44, '#e63946', -185, -95, { it: 1 }),
       t('STYLE', 'Bodoni Moda', 130, '#111111', 0, -10, { w: '900' }),
       t('EDIT', 'Bodoni Moda', 130, '#e63946', 0, 90, { w: '900', fx: ['hollow', { thickness: 45 }] })] },
     { name: 'Sold out', tags: 'fashion sold out shop drop stamp', l: [
@@ -368,7 +368,7 @@
       t('LIMITED', 'Rubik Mono One', 60, '#ffffff', 0, -60, { cs: 200, fx: label('#111111', 0, 40) }),
       t('DROP', 'Rubik Mono One', 140, '#ff4d00', 0, 40, { fx: deep('#111111', 22) })] },
     { name: 'Fall collection', tags: 'fashion autumn fall collection season', l: [
-      t('fall', 'Damion', 110, '#bc6c25', -40, -45, { a: -6 }),
+      t('fall', 'Damion', 140, '#bc6c25', -30, -50, { a: -6 }),
       t('COLLECTION', 'Montserrat', 40, '#283618', 0, 50, { w: '800', cs: 500 }),
       t('2027', 'Yeseva One', 40, '#dda15e', 150, -80)] },
     { name: 'Street wear', tags: 'fashion street wear urban graffiti hype', l: [
@@ -382,7 +382,7 @@
     { name: 'Open mic', tags: 'music open mic night comedy poetry event', l: [
       t('OPEN', 'Ultra', 110, '#ffd60a', 0, -50, { fx: line('#111111', 35), sh: ['#111111', 0, 6, 8] }),
       t('MIC', 'Ultra', 110, '#ffffff', -40, 55, { fx: line('#111111', 35), sh: ['#111111', 0, 6, 8] }),
-      t('night', 'Damion', 60, '#e63946', 130, 75, { a: -10 })] },
+      t('night', 'Damion', 64, '#e63946', 175, 110, { a: -10 })] },
     { name: 'Beat drop', tags: 'music beat drop dj edm party dark neon', l: [
       box(560, 320, '#0b0b1f', 0, 0, { r: 28 }),
       t('BEAT', 'Audiowide', 100, '#ffffff', 0, -45, { fx: ['echo', { color: '#7b2cff', offset: 30 }] }),
@@ -391,8 +391,8 @@
       t('acoustic', 'Homemade Apple', 70, '#6f4e37', 0, -40),
       t('SESSIONS', 'Teko', 90, '#6f4e37', 0, 40, { w: '700', cs: 400 })] },
     { name: 'Vinyl night', tags: 'music vinyl records retro night', l: [
-      box(220, 220, '#111111', -120, 0, { r: 110 }),
-      box(70, 70, '#e63946', -120, 0, { r: 35 }),
+      box(220, 220, '#111111', -200, 0, { r: 110 }),
+      box(70, 70, '#e63946', -200, 0, { r: 35 }),
       t('VINYL', 'Limelight', 80, '#111111', 100, -30),
       t('night', 'Yellowtail', 64, '#e63946', 110, 45)] },
 
@@ -410,9 +410,10 @@
       t('OCEAN', 'Passion One', 140, grad('v', '#90e0ef', '#0077b6'), 0, -25, { w: '700' }),
       t('protect it', 'Caveat', 50, '#03045e', 80, 65, { w: '700', a: -5 })] },
     { name: 'Earth day', tags: 'nature earth day planet eco environment holiday', l: [
-      box(240, 240, '#4cc9f0', -140, 0, { r: 120 }),
-      t('EARTH', 'Paytone One', 80, '#2d6a4f', 90, -35),
-      t('DAY', 'Paytone One', 80, '#4361ee', 90, 45, { fx: ['hollow', { thickness: 60 }] })] },
+      box(220, 220, '#4cc9f0', -210, 0, { r: 110 }),
+      box(120, 80, '#52b788', -235, -25, { r: 40, a: -20 }),
+      t('EARTH', 'Paytone One', 90, '#2d6a4f', 90, -40),
+      t('DAY', 'Paytone One', 90, '#4361ee', 90, 50, { fx: line('#ffffff', 30), sh: ['#03045e', 0, 5, 6] })] },
 
     /* ---- Kids ---- */
     { name: 'Playdate', tags: 'kids playdate fun play children cute', l: [
@@ -451,9 +452,9 @@
 
     /* ---- Trendy ---- */
     { name: 'Main character', tags: 'trendy main character energy gen z y2k', l: [
-      t('main', 'Damion', 80, '#ff70a6', -90, -55, { a: -10 }),
-      t('CHARACTER', 'Syne', 80, '#111111', 0, 15, { w: '800' }),
-      t('ENERGY', 'Syne', 40, '#ffffff', 90, 85, { w: '800', cs: 300, fx: label('#ff70a6', 100) })] },
+      t('MAIN', 'Syne', 120, '#111111', 0, -70, { w: '800' }),
+      t('character', 'Damion', 100, '#ff70a6', 20, 15, { a: -5 }),
+      t('ENERGY', 'Syne', 36, '#ffffff', 0, 105, { w: '800', cs: 300, fx: label('#111111', 100) })] },
     { name: 'Bestie', tags: 'trendy bestie friends cute y2k', l: [
       t('bestie', 'Gluten', 130, grad('h', '#ff70a6', '#ffd670', '#70d6ff'), 0, 0, { w: '800', fx: line('#ffffff', 45), sh: ['#7b2cff', 0, 6, 8] })] },
     { name: 'Vibe check', tags: 'trendy vibe check fun mood y2k', l: [
@@ -468,7 +469,7 @@
 
     /* ---- Festivals ---- */
     { name: 'Happy Diwali', tags: 'festival diwali holiday lights india gold', l: [
-      t('Happy', 'Great Vibes', 80, '#ff9e00', -60, -60),
+      t('Happy', 'Great Vibes', 90, '#ff9e00', -110, -80, { a: -6 }),
       t('DIWALI', 'Cinzel', 110, GOLD, 0, 25, { w: '900', fx: ['glow', { color: '#ff9e00', size: 30, transparency: 40 }] }),
       t('FESTIVAL OF LIGHTS', 'Montserrat', 22, '#7b2cff', 0, 100, { w: '700', cs: 400 })] },
     { name: 'Holi colors', tags: 'festival holi colors colours spring india', l: [
@@ -481,10 +482,10 @@
       t('be mine', 'Damion', 110, '#e63946', 0, -25, { fx: line('#ffffff', 50), sh: ['#ffb3c1', 0, 5, 7] }),
       t('VALENTINE', 'Montserrat', 30, '#ffffff', 0, 65, { w: '800', cs: 400, fx: label('#ff8fab', 100) })] },
     { name: 'Hello spring', tags: 'holiday spring season flowers fresh pastel', l: [
-      t('hello', 'Playball', 80, '#f28482', -60, -55, { a: -6 }),
+      t('hello', 'Playball', 90, '#f28482', -90, -70, { a: -6 }),
       t('SPRING', 'Rammetto One', 100, '#84a59d', 0, 35, { fx: line('#ffffff', 40), sh: ['#f6bd60', 0, 5, 7] })] },
     { name: 'Thanksgiving', tags: 'holiday thanksgiving autumn grateful family dinner', l: [
-      t('give', 'Yellowtail', 90, '#bc6c25', -50, -45, { a: -6 }),
+      t('give', 'Yellowtail', 90, '#bc6c25', -90, -70, { a: -6 }),
       t('THANKS', 'Alfa Slab One', 100, '#6f1d1b', 0, 40, { fx: deep('#dda15e', 16) })] },
 
     /* ---- Real estate and shops ---- */
@@ -519,7 +520,7 @@
       t('THIS!', 'Lilita One', 130, '#ffbe0b', 30, 35, { a: -4, fx: line('#111111', 35), sh: ['#111111', 0, 6, 8] })] },
     { name: 'Keep going', tags: 'quote keep going motivation fitness', l: [
       t('KEEP', 'Teko', 120, '#111111', 0, -50, { w: '700', cs: 300 }),
-      t('GOING', 'Teko', 120, '#3a86ff', 0, 50, { w: '700', cs: 300, fx: ['hollow', { thickness: 60 }] })] },
+      t('GOING', 'Teko', 120, '#3a86ff', 0, 50, { w: '700', cs: 300, sh: ['#ffd60a', 0, 6, 6] })] },
     { name: 'Less is more', tags: 'quote less is more minimal simple', l: [
       t('less is', 'Cormorant Garamond', 70, '#333333', 0, -40, { it: 1 }),
       t('MORE', 'Montserrat', 90, '#333333', 0, 40, { w: '500', cs: 800 })] },
@@ -529,13 +530,13 @@
 
     /* ---- Tech ---- */
     { name: 'Ship it', tags: 'tech ship it startup launch developer code', l: [
-      t('SHIP', 'Space Grotesk', 130, '#111111', -20, -40, { w: '700' }),
-      t('IT', 'Space Grotesk', 130, '#ffffff', 140, -40, { w: '700', fx: label('#3a86ff', 20, 25) }),
+      t('SHIP', 'Space Grotesk', 130, '#111111', -70, -40, { w: '700' }),
+      t('IT', 'Space Grotesk', 130, '#ffffff', 175, -40, { w: '700', fx: label('#3a86ff', 20, 25) }),
       t('// v2.0 is live', 'JetBrains Mono', 32, '#3a86ff', 20, 60, { w: '700' })] },
     { name: 'AI powered', tags: 'tech ai powered smart future gradient', l: [
-      t('AI', 'Syne', 160, grad('d', '#7b2cff', '#00c2ff'), -110, 0, { w: '800' }),
-      t('POWERED', 'Space Grotesk', 46, '#111111', 90, -20, { w: '700', cs: 200 }),
-      t('smarter tools', 'Caveat', 44, '#7b2cff', 90, 40, { w: '700' })] },
+      t('AI', 'Syne', 160, grad('d', '#7b2cff', '#00c2ff'), -170, 0, { w: '800' }),
+      t('POWERED', 'Space Grotesk', 46, '#111111', 110, -20, { w: '700', cs: 200 }),
+      t('smarter tools', 'Caveat', 44, '#7b2cff', 110, 40, { w: '700' })] },
     { name: 'Hackathon', tags: 'tech hackathon coding event developer dark neon', l: [
       box(600, 300, '#0d1117', 0, 0, { r: 20 }),
       t('<HACK>', 'Space Mono', 80, '#39ff14', 0, -40, { w: '700', fx: ['neon', { intensity: 45 }] }),
@@ -586,7 +587,7 @@
       t('Dear diary,', 'Special Elite', 70, '#333333', 0, -30),
       t('today was good', 'Homemade Apple', 40, '#e63946', 40, 50, { a: -3 })] },
     { name: 'Top secret', tags: 'typewriter top secret stamp spy confidential', l: [
-      t('TOP SECRET', 'Special Elite', 70, '#c1121f', 0, -20, { a: -6, fx: ['hollow', { thickness: 60 }] }),
+      t('TOP SECRET', 'Special Elite', 70, '#ffffff', 0, -20, { a: -6, fx: label('#c1121f', 6, 30) }),
       t('file no. 27', 'Special Elite', 32, '#333333', 60, 60)] },
     { name: 'Minimal studio', tags: 'minimal studio clean simple brand logo', l: [
       t('studio', 'Syne', 100, '#111111', 0, -15, { w: '800' }),
