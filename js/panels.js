@@ -304,6 +304,7 @@
       var near = function (t) { return Math.abs(t.w / t.h - PB.W() / PB.H()) < 0.12 ? 0 : 1; };
       items = items.map(function (t, i) { return [near(t), i, t]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
     }
+    if (q && window.PIX_TPL_RANK) items = window.PIX_TPL_RANK(items, q);
     $('#tplHint').textContent = items.length.toLocaleString() + ' template' + (items.length === 1 ? '' : 's') + '. Click one to use it on this page.';
     if (!items.length) { grid.appendChild(h('p', { class: 'muted small', text: 'No templates match. Try another word or clear a filter.' })); return; }
     PB.renderInChunks(grid, items, function (t) { return PB.templateCard(t, PB.applyTemplate); }, { masonry: true });

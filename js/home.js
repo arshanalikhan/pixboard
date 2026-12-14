@@ -528,6 +528,7 @@
       if (theme && t.theme !== theme) return false;
       return !q || (window.PIX_TPL_MATCH || matches)(t.name + ' ' + t.tags + ' ' + t.typeName, q);
     });
+    if (q && window.PIX_TPL_RANK) items = window.PIX_TPL_RANK(items, q);
     $('#tplCount').textContent = items.length.toLocaleString() + ' template' + (items.length === 1 ? '' : 's');
     var grid = $('#homeTplGrid'); grid.innerHTML = '';
     if (!items.length) { grid.appendChild(h('p', { class: 'muted', text: 'No templates match. Try another word or clear a filter.' })); return; }
