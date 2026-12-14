@@ -711,4 +711,13 @@
       });
     });
   };
+
+  /* Search results: your own templates first, then the photo templates, then the rest, each in library order. */
+  window.PIX_TPL_RANK = function (items, q) {
+    if (!q || !String(q).trim()) return items;
+    function rank(t) { return t.mine ? 0 : /^lib-photo\d/.test(t.id) ? 1 : 2; }
+    return items.map(function (t, i) { return [rank(t), i, t]; })
+      .sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; })
+      .map(function (x) { return x[2]; });
+  };
 })();
