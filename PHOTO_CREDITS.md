@@ -1533,3 +1533,601 @@ The photo templates use these photos from Pexels, under the Pexels License (http
 - https://www.pexels.com/photo/8423011/
 - https://www.pexels.com/photo/6981004/
 - https://www.pexels.com/photo/5212342/
+
+## Exam exams
+
+- https://www.pexels.com/photo/40490251/
+- https://www.pexels.com/photo/7092579/
+- https://www.pexels.com/photo/7092593/
+- https://www.pexels.com/photo/7092581/
+- https://www.pexels.com/photo/771317/
+- https://www.pexels.com/photo/31155018/
+- https://www.pexels.com/photo/3807755/
+- https://www.pexels.com/photo/34526411/
+- https://www.pexels.com/photo/35545648/
+- https://www.pexels.com/photo/7683732/
+- https://www.pexels.com/photo/40259576/
+- https://www.pexels.com/photo/7092334/
+
+## Library reading
+
+- https://www.pexels.com/photo/41514628/
+- https://www.pexels.com/photo/9572540/
+- https://www.pexels.com/photo/30484324/
+- https://www.pexels.com/photo/31390421/
+- https://www.pexels.com/photo/6549588/
+- https://www.pexels.com/photo/6549372/
+- https://www.pexels.com/photo/6281132/
+- https://www.pexels.com/photo/14917166/
+
+## Math maths
+
+- https://www.pexels.com/photo/39190845/
+- https://www.pexels.com/photo/6325941/
+- https://www.pexels.com/photo/6238050/
+- https://www.pexels.com/photo/39191009/
+- https://www.pexels.com/photo/6238030/
+- https://www.pexels.com/photo/8197538/
+- https://www.pexels.com/photo/3781338/
+- https://www.pexels.com/photo/6325944/
+- https://www.pexels.com/photo/6256253/
+- https://www.pexels.com/photo/6256258/
+
+## Mental health
+
+- https://www.pexels.com/photo/5979734/
+- https://www.pexels.com/photo/6669935/
+- https://www.pexels.com/photo/6669924/
+- https://www.pexels.com/photo/3958401/
+- https://www.pexels.com/photo/7176137/
+- https://www.pexels.com/photo/7176298/
+- https://www.pexels.com/photo/9064327/
+- https://www.pexels.com/photo/8559997/
+- https://www.pexels.com/photo/5336886/
+- https://www.pexels.com/photo/7579189/
+- https://www.pexels.com/photo/7579187/
+- https://www.pexels.com/photo/37331936/
+- https://www.pexels.com/photo/6888687/
+- https://www.pexels.com/photo/31112509/
+- https://www.pexels.com/photo/9032520/
+- https://www.pexels.com/photo/6707086/
+
+## Pharmacy medicine
+
+- https://www.pexels.com/photo/9629685/
+- https://www.pexels.com/photo/16051964/
+- https://www.pexels.com/photo/19471014/
+- https://www.pexels.com/photo/14797864/
+- https://www.pexels.com/photo/31406904/
+- https://www.pexels.com/photo/19471016/
+- https://www.pexels.com/photo/7659891/
+- https://www.pexels.com/photo/14797855/
+- https://www.pexels.com/photo/3850712/
+
+## Mothers day
+
+- https://www.pexels.com/photo/69104/
+- https://www.pexels.com/photo/4589461/
+- https://www.pexels.com/photo/18332326/
+- https://www.pexels.com/photo/5789190/
+- https://www.pexels.com/photo/32878346/
+- https://www.pexels.com/photo/38409254/
+- https://www.pexels.com/photo/40592839/
+- https://www.pexels.com/photo/27087130/
+- https://www.pexels.com/photo/7880815/
+- https://www.pexels.com/photo/7879460/
+
+## Skincare skin
+
+- https://www.pexels.com/photo/12115040/
+- https://www.pexels.com/photo/6925496/
+- https://www.pexels.com/photo/7020247/
+- https://www.pexels.com/photo/5468646/
+- https://www.pexels.com/photo/30809943/
+- https://www.pexels.com/photo/7019484/
+- https://www.pexels.com/photo/3851665/
+- https://www.pexels.com/photo/8076231/
+- https://www.pexels.com/photo/6417924/
+- https://www.pexels.com/photo/17891765/
+- https://www.pexels.com/photo/3762890/
+
+## Motivation success
+
+- https://www.pexels.com/photo/6120395/
+- https://www.pexels.com/photo/7793999/
+- https://www.pexels.com/photo/6250975/
+- https://www.pexels.com/photo/3779409/
+- https://www.pexels.com/photo/3799806/
+- https://www.pexels.com/photo/3778966/
+- https://www.pexels.com/photo/6668815/
+- https://www.pexels.com/photo/5286746/
+- https://www.pexels.com/photo/7793634/
+
+## Fathers day
+
+- https://www.pexels.com/photo/37680736/
+- https://www.pexels.com/photo/4259702/
+- https://www.pexels.com/photo/34188868/
+- https://www.pexels.com/photo/105952/
+- https://www.pexels.com/photo/6624455/
+- https://www.pexels.com/photo/37792723/
+- https://www.pexels.com/photo/7322201/
+- https://www.pexels.com/photo/35688948/
+- https://www.pexels.com/photo/34146084/
+- https://www.pexels.com/photo/8573550/
+- https://www.pexels.com/photo/27177666/
+
+## Children child
+
+- https://www.pexels.com/photo/5275834/
+- https://www.pexels.com/photo/3661452/
+- https://www.pexels.com/photo/8544494/
+- https://www.pexels.com/photo/8535146/
+- https://www.pexels.com/photo/36590336/
+- https://www.pexels.com/photo/10044349/
+- https://www.pexels.com/photo/39485366/
+- https://www.pexels.com/photo/19230217/
+- https://www.pexels.com/photo/17408540/
+- https://www.pexels.com/photo/5278823/
+- https://www.pexels.com/photo/19928160/
+- https://www.pexels.com/photo/29214469/
+
+## Teen teens
+
+- https://www.pexels.com/photo/10505795/
+- https://www.pexels.com/photo/10484489/
+- https://www.pexels.com/photo/7236409/
+- https://www.pexels.com/photo/7236165/
+- https://www.pexels.com/photo/4127410/
+- https://www.pexels.com/photo/7243959/
+- https://www.pexels.com/photo/7243765/
+
+## Men mens
+
+- https://www.pexels.com/photo/39559269/
+- https://www.pexels.com/photo/32329615/
+- https://www.pexels.com/photo/33448216/
+- https://www.pexels.com/photo/9992819/
+- https://www.pexels.com/photo/10123244/
+- https://www.pexels.com/photo/4625626/
+- https://www.pexels.com/photo/35157693/
+- https://www.pexels.com/photo/16997937/
+- https://www.pexels.com/photo/3998407/
+
+## Elderly seniors
+
+- https://www.pexels.com/photo/41491930/
+- https://www.pexels.com/photo/10427839/
+- https://www.pexels.com/photo/37185455/
+- https://www.pexels.com/photo/11890769/
+- https://www.pexels.com/photo/33080796/
+- https://www.pexels.com/photo/37860614/
+- https://www.pexels.com/photo/13600750/
+- https://www.pexels.com/photo/40678540/
+- https://www.pexels.com/photo/17787672/
+- https://www.pexels.com/photo/23995605/
+
+## Anniversary love
+
+- https://www.pexels.com/photo/15198293/
+- https://www.pexels.com/photo/7910654/
+- https://www.pexels.com/photo/6532979/
+- https://www.pexels.com/photo/7911316/
+- https://www.pexels.com/photo/7867767/
+- https://www.pexels.com/photo/6030172/
+- https://www.pexels.com/photo/10075092/
+- https://www.pexels.com/photo/29823308/
+
+## Engagement engaged
+
+- https://www.pexels.com/photo/40559683/
+- https://www.pexels.com/photo/35218299/
+- https://www.pexels.com/photo/40436101/
+- https://www.pexels.com/photo/38274758/
+- https://www.pexels.com/photo/28491852/
+- https://www.pexels.com/photo/15445086/
+- https://www.pexels.com/photo/35315663/
+- https://www.pexels.com/photo/9451085/
+- https://www.pexels.com/photo/3244413/
+
+## Wine winery
+
+- https://www.pexels.com/photo/17313073/
+- https://www.pexels.com/photo/7282898/
+- https://www.pexels.com/photo/11851422/
+- https://www.pexels.com/photo/19721743/
+- https://www.pexels.com/photo/7282942/
+- https://www.pexels.com/photo/7282899/
+- https://www.pexels.com/photo/21967056/
+- https://www.pexels.com/photo/7282935/
+- https://www.pexels.com/photo/14465764/
+- https://www.pexels.com/photo/7270545/
+- https://www.pexels.com/photo/33166888/
+
+## Burger burgers
+
+- https://www.pexels.com/photo/33502810/
+- https://www.pexels.com/photo/36007382/
+- https://www.pexels.com/photo/15010285/
+- https://www.pexels.com/photo/5374420/
+- https://www.pexels.com/photo/40294660/
+- https://www.pexels.com/photo/4628466/
+- https://www.pexels.com/photo/2299981/
+- https://www.pexels.com/photo/34407507/
+- https://www.pexels.com/photo/31148909/
+- https://www.pexels.com/photo/4253700/
+- https://www.pexels.com/photo/4749403/
+- https://www.pexels.com/photo/8162589/
+
+## Juice smoothie
+
+- https://www.pexels.com/photo/12119029/
+- https://www.pexels.com/photo/16096610/
+- https://www.pexels.com/photo/18286721/
+- https://www.pexels.com/photo/6990114/
+- https://www.pexels.com/photo/28117065/
+- https://www.pexels.com/photo/7303426/
+- https://www.pexels.com/photo/5912010/
+- https://www.pexels.com/photo/7656388/
+
+## Vegan plant
+
+- https://www.pexels.com/photo/6327125/
+- https://www.pexels.com/photo/19647374/
+- https://www.pexels.com/photo/9218610/
+- https://www.pexels.com/photo/6327537/
+- https://www.pexels.com/photo/38972076/
+- https://www.pexels.com/photo/5182123/
+- https://www.pexels.com/photo/69482/
+- https://www.pexels.com/photo/6805066/
+- https://www.pexels.com/photo/27534737/
+- https://www.pexels.com/photo/29138860/
+
+## Hotel resort
+
+- https://www.pexels.com/photo/34496701/
+- https://www.pexels.com/photo/36916378/
+- https://www.pexels.com/photo/39894364/
+- https://www.pexels.com/photo/14750394/
+- https://www.pexels.com/photo/39894362/
+- https://www.pexels.com/photo/39894345/
+- https://www.pexels.com/photo/7745929/
+- https://www.pexels.com/photo/28962539/
+- https://www.pexels.com/photo/34496702/
+- https://www.pexels.com/photo/7722164/
+
+## Lake lakes
+
+- https://www.pexels.com/photo/27786306/
+- https://www.pexels.com/photo/17789895/
+- https://www.pexels.com/photo/36292272/
+- https://www.pexels.com/photo/36103492/
+- https://www.pexels.com/photo/17863811/
+- https://www.pexels.com/photo/5236230/
+- https://www.pexels.com/photo/37796954/
+- https://www.pexels.com/photo/16257101/
+- https://www.pexels.com/photo/12810456/
+- https://www.pexels.com/photo/7504909/
+
+## Desert sand
+
+- https://www.pexels.com/photo/11377054/
+- https://www.pexels.com/photo/28911994/
+- https://www.pexels.com/photo/2106194/
+- https://www.pexels.com/photo/4405243/
+- https://www.pexels.com/photo/13118525/
+- https://www.pexels.com/photo/31415631/
+- https://www.pexels.com/photo/9968067/
+- https://www.pexels.com/photo/29147668/
+- https://www.pexels.com/photo/16908866/
+- https://www.pexels.com/photo/8227510/
+- https://www.pexels.com/photo/29147670/
+
+## Horse horses
+
+- https://www.pexels.com/photo/13340063/
+- https://www.pexels.com/photo/13340061/
+- https://www.pexels.com/photo/15383579/
+- https://www.pexels.com/photo/13340057/
+- https://www.pexels.com/photo/13340069/
+- https://www.pexels.com/photo/10823059/
+- https://www.pexels.com/photo/13340068/
+- https://www.pexels.com/photo/13340067/
+- https://www.pexels.com/photo/13340074/
+- https://www.pexels.com/photo/27740073/
+
+## Fish fishing
+
+- https://www.pexels.com/photo/15543254/
+- https://www.pexels.com/photo/27465442/
+- https://www.pexels.com/photo/39894309/
+- https://www.pexels.com/photo/33646306/
+- https://www.pexels.com/photo/10922532/
+- https://www.pexels.com/photo/27947011/
+- https://www.pexels.com/photo/28207764/
+- https://www.pexels.com/photo/294674/
+- https://www.pexels.com/photo/37634247/
+
+## Agriculture farm
+
+- https://www.pexels.com/photo/41369948/
+- https://www.pexels.com/photo/29294526/
+- https://www.pexels.com/photo/34411687/
+- https://www.pexels.com/photo/25945334/
+- https://www.pexels.com/photo/16947354/
+- https://www.pexels.com/photo/18431220/
+- https://www.pexels.com/photo/35505766/
+- https://www.pexels.com/photo/38712514/
+- https://www.pexels.com/photo/11678442/
+- https://www.pexels.com/photo/8542956/
+
+## Shoes sneakers
+
+- https://www.pexels.com/photo/5560288/
+- https://www.pexels.com/photo/4901935/
+- https://www.pexels.com/photo/30063866/
+- https://www.pexels.com/photo/15398044/
+- https://www.pexels.com/photo/5037306/
+- https://www.pexels.com/photo/13450843/
+- https://www.pexels.com/photo/11962269/
+- https://www.pexels.com/photo/9333372/
+
+## Jewelry jewellery
+
+- https://www.pexels.com/photo/29043373/
+- https://www.pexels.com/photo/5301351/
+- https://www.pexels.com/photo/12753202/
+- https://www.pexels.com/photo/13155693/
+- https://www.pexels.com/photo/13340660/
+- https://www.pexels.com/photo/7314466/
+- https://www.pexels.com/photo/7314460/
+- https://www.pexels.com/photo/28933801/
+- https://www.pexels.com/photo/29013500/
+- https://www.pexels.com/photo/8886925/
+- https://www.pexels.com/photo/14587263/
+- https://www.pexels.com/photo/28933799/
+
+## India incredible
+
+- https://www.pexels.com/photo/33448397/
+- https://www.pexels.com/photo/8973669/
+- https://www.pexels.com/photo/37248607/
+- https://www.pexels.com/photo/6522109/
+- https://www.pexels.com/photo/29231350/
+- https://www.pexels.com/photo/17802005/
+- https://www.pexels.com/photo/8840836/
+- https://www.pexels.com/photo/37907473/
+
+## Perfume fragrance
+
+- https://www.pexels.com/photo/10873814/
+- https://www.pexels.com/photo/9790391/
+- https://www.pexels.com/photo/23230653/
+- https://www.pexels.com/photo/15096784/
+- https://www.pexels.com/photo/1666405/
+- https://www.pexels.com/photo/40479988/
+- https://www.pexels.com/photo/13875783/
+- https://www.pexels.com/photo/36389336/
+- https://www.pexels.com/photo/31707005/
+
+## Interior design
+
+- https://www.pexels.com/photo/32579238/
+- https://www.pexels.com/photo/9757618/
+- https://www.pexels.com/photo/33685860/
+- https://www.pexels.com/photo/35189707/
+- https://www.pexels.com/photo/33685863/
+- https://www.pexels.com/photo/38310837/
+- https://www.pexels.com/photo/41389841/
+- https://www.pexels.com/photo/37930117/
+- https://www.pexels.com/photo/12379606/
+- https://www.pexels.com/photo/39733041/
+
+## Leadership leader
+
+- https://www.pexels.com/photo/7644016/
+- https://www.pexels.com/photo/8463151/
+- https://www.pexels.com/photo/684387/
+- https://www.pexels.com/photo/9034228/
+- https://www.pexels.com/photo/7433929/
+- https://www.pexels.com/photo/6285113/
+- https://www.pexels.com/photo/7643753/
+- https://www.pexels.com/photo/4872020/
+- https://www.pexels.com/photo/8730270/
+- https://www.pexels.com/photo/4872019/
+- https://www.pexels.com/photo/5647566/
+- https://www.pexels.com/photo/1367275/
+
+## Election vote
+
+- https://www.pexels.com/photo/5926417/
+- https://www.pexels.com/photo/8846714/
+- https://www.pexels.com/photo/8846070/
+- https://www.pexels.com/photo/5926402/
+- https://www.pexels.com/photo/5926278/
+- https://www.pexels.com/photo/1550337/
+- https://www.pexels.com/photo/7103201/
+- https://www.pexels.com/photo/8847039/
+- https://www.pexels.com/photo/5926265/
+- https://www.pexels.com/photo/5935749/
+- https://www.pexels.com/photo/8846310/
+
+## Law legal
+
+- https://www.pexels.com/photo/7781900/
+- https://www.pexels.com/photo/34817073/
+- https://www.pexels.com/photo/5668806/
+- https://www.pexels.com/photo/8112112/
+- https://www.pexels.com/photo/8111876/
+- https://www.pexels.com/photo/34078745/
+- https://www.pexels.com/photo/7876197/
+- https://www.pexels.com/photo/7876144/
+- https://www.pexels.com/photo/8112198/
+- https://www.pexels.com/photo/7876094/
+
+## Police safety
+
+- https://www.pexels.com/photo/15476182/
+- https://www.pexels.com/photo/7714668/
+- https://www.pexels.com/photo/7714736/
+- https://www.pexels.com/photo/7714710/
+- https://www.pexels.com/photo/7714678/
+- https://www.pexels.com/photo/38339137/
+- https://www.pexels.com/photo/7714732/
+- https://www.pexels.com/photo/7714700/
+
+## Army military
+
+- https://www.pexels.com/photo/19343572/
+- https://www.pexels.com/photo/17446392/
+- https://www.pexels.com/photo/12337624/
+- https://www.pexels.com/photo/41180655/
+- https://www.pexels.com/photo/33482336/
+- https://www.pexels.com/photo/33451097/
+- https://www.pexels.com/photo/34563452/
+- https://www.pexels.com/photo/12357501/
+
+## Firefighter fire
+
+- https://www.pexels.com/photo/19487945/
+- https://www.pexels.com/photo/21838999/
+- https://www.pexels.com/photo/2030190/
+- https://www.pexels.com/photo/20659632/
+- https://www.pexels.com/photo/41210022/
+- https://www.pexels.com/photo/34136296/
+- https://www.pexels.com/photo/19832609/
+- https://www.pexels.com/photo/8215955/
+- https://www.pexels.com/photo/7039939/
+- https://www.pexels.com/photo/34136293/
+
+## Pollution plastic
+
+- https://www.pexels.com/photo/15060366/
+- https://www.pexels.com/photo/16884368/
+- https://www.pexels.com/photo/27798146/
+- https://www.pexels.com/photo/9034663/
+- https://www.pexels.com/photo/27798144/
+- https://www.pexels.com/photo/9034661/
+- https://www.pexels.com/photo/12788174/
+- https://www.pexels.com/photo/12050526/
+- https://www.pexels.com/photo/19660768/
+- https://www.pexels.com/photo/9034664/
+
+## Electric vehicle
+
+- https://www.pexels.com/photo/24376862/
+- https://www.pexels.com/photo/9799991/
+- https://www.pexels.com/photo/33508511/
+- https://www.pexels.com/photo/9799740/
+- https://www.pexels.com/photo/28851165/
+- https://www.pexels.com/photo/9799992/
+- https://www.pexels.com/photo/4678065/
+- https://www.pexels.com/photo/9800006/
+- https://www.pexels.com/photo/3846205/
+- https://www.pexels.com/photo/37576219/
+
+## Ai artificial
+
+- https://www.pexels.com/photo/8566521/
+- https://www.pexels.com/photo/8294792/
+- https://www.pexels.com/photo/35280153/
+- https://www.pexels.com/photo/8566470/
+- https://www.pexels.com/photo/29054364/
+- https://www.pexels.com/photo/8386437/
+- https://www.pexels.com/photo/8438972/
+- https://www.pexels.com/photo/8439093/
+- https://www.pexels.com/photo/40793083/
+- https://www.pexels.com/photo/8439064/
+
+## Computer computers
+
+- https://www.pexels.com/photo/34804001/
+- https://www.pexels.com/photo/4218883/
+- https://www.pexels.com/photo/9553905/
+- https://www.pexels.com/photo/9553909/
+- https://www.pexels.com/photo/4974920/
+- https://www.pexels.com/photo/12902862/
+- https://www.pexels.com/photo/6805152/
+- https://www.pexels.com/photo/6805148/
+- https://www.pexels.com/photo/12899149/
+- https://www.pexels.com/photo/7988086/
+- https://www.pexels.com/photo/7988089/
+
+## Phone mobile
+
+- https://www.pexels.com/photo/4910129/
+- https://www.pexels.com/photo/9366612/
+- https://www.pexels.com/photo/7278805/
+- https://www.pexels.com/photo/39853321/
+- https://www.pexels.com/photo/8217298/
+- https://www.pexels.com/photo/11285682/
+- https://www.pexels.com/photo/6611926/
+- https://www.pexels.com/photo/8276190/
+- https://www.pexels.com/photo/26772287/
+- https://www.pexels.com/photo/8217290/
+- https://www.pexels.com/photo/10225663/
+- https://www.pexels.com/photo/7970825/
+
+## Cyber security
+
+- https://www.pexels.com/photo/5483248/
+- https://www.pexels.com/photo/5474024/
+- https://www.pexels.com/photo/3949101/
+- https://www.pexels.com/photo/5203849/
+- https://www.pexels.com/photo/4373997/
+- https://www.pexels.com/photo/3520679/
+- https://www.pexels.com/photo/7241421/
+- https://www.pexels.com/photo/34054502/
+
+## Data analytics
+
+- https://www.pexels.com/photo/6248959/
+- https://www.pexels.com/photo/8204311/
+- https://www.pexels.com/photo/7693218/
+- https://www.pexels.com/photo/7693745/
+- https://www.pexels.com/photo/8837507/
+- https://www.pexels.com/photo/6476261/
+- https://www.pexels.com/photo/6248987/
+- https://www.pexels.com/photo/6829536/
+- https://www.pexels.com/photo/7876664/
+- https://www.pexels.com/photo/7691759/
+- https://www.pexels.com/photo/7794050/
+
+## Sunset sunrise
+
+- https://www.pexels.com/photo/34234384/
+- https://www.pexels.com/photo/30876682/
+- https://www.pexels.com/photo/30876679/
+- https://www.pexels.com/photo/33926926/
+- https://www.pexels.com/photo/34638990/
+- https://www.pexels.com/photo/7822341/
+- https://www.pexels.com/photo/33057232/
+- https://www.pexels.com/photo/8763752/
+- https://www.pexels.com/photo/40036829/
+- https://www.pexels.com/photo/17725058/
+- https://www.pexels.com/photo/39621554/
+- https://www.pexels.com/photo/29355703/
+
+## Fashion clothing
+
+- https://www.pexels.com/photo/11844304/
+- https://www.pexels.com/photo/8676432/
+- https://www.pexels.com/photo/28698700/
+- https://www.pexels.com/photo/29980468/
+- https://www.pexels.com/photo/5673958/
+- https://www.pexels.com/photo/12008287/
+- https://www.pexels.com/photo/29271917/
+- https://www.pexels.com/photo/907670/
+
+## Technology tech
+
+- https://www.pexels.com/photo/6913227/
+- https://www.pexels.com/photo/6913311/
+- https://www.pexels.com/photo/8439002/
+- https://www.pexels.com/photo/8438995/
+- https://www.pexels.com/photo/5203849/
+- https://www.pexels.com/photo/3520679/
+- https://www.pexels.com/photo/34054502/
+- https://www.pexels.com/photo/4373997/
+- https://www.pexels.com/photo/4955393/
+- https://www.pexels.com/photo/7241421/

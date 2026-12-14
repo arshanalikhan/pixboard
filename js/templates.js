@@ -718,8 +718,13 @@
     var words = String(q).toLowerCase().split(/\s+/).filter(Boolean);
     /* A photo template made for the word itself (jungle for "jungle") comes before photo templates that only mention it. */
     function rank(t) { return t.mine ? 0 : /^lib-photo\d/.test(t.id) ? (t.topic && words.indexOf(t.topic) >= 0 ? 1 : 2) : 3; }
-    return items.map(function (t, i) { return [rank(t), i, t]; })
-      .sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; })
-      .map(function (x) { return x[2]; });
+    /* Within the photo groups, take one of each title before repeating any, so the first results all differ. */
+    var seen = {};
+    return items.map(function (t, i) {
+      var r = rank(t), k = r + '|' + t.name, n = r === 1 || r === 2 ? (seen[k] = (seen[k] || 0) + 1) : 0;
+      return [r, n, i, t];
+    })
+      .sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; })
+      .map(function (x) { return x[3]; });
   };
 })();
